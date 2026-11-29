@@ -102,7 +102,15 @@ export function createProductionPageMiddleware(
       res.setHeader('X-Robots-Tag', seo.robots);
     }
 
-    const html = renderSeoHtml(loadTemplate(), seo);
+    const prerenderedPath =
+      seo.statusCode === 200 && (seo.kind === 'blog-index' || seo.kind === 'blog-article')
+        ? path.resolve(distPath, normalizedPath.replace(/^\//, ''), 'index.html')
+        : null;
+
+    const html =
+      prerenderedPath && !options?.templateHtml && fs.existsSync(prerenderedPath)
+        ? fs.readFileSync(prerenderedPath, 'utf-8')
+        : renderSeoHtml(loadTemplate(), seo);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache');
     res.status(seo.statusCode).send(html);

@@ -43,9 +43,9 @@ export default function Sidebar({ marketStatus, open, onClose }) {
               <path d="M8 13l2-2.5 2 1.5 2.5-3" />
             </svg>
           </div>
-          <div>
-            <div className="sb-title">Stock Screener</div>
-            <div className="sb-tag">Tradedia · NSE 500</div>
+          <div className="sb-brand-text">
+            <div className="sb-title">AI Stock Screener</div>
+            <div className="sb-tag">Tradedia · NIFTY 500</div>
           </div>
           <button className="sb-close icon-btn" onClick={onClose} aria-label="Close menu">
             <X size={18} />

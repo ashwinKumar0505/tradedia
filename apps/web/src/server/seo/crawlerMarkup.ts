@@ -3,9 +3,11 @@ import {
   getPatternCatalogEntries,
   getPublicPatternEntries,
 } from '../../features/quiz/utils/patternCatalog';
+import { getRecentBlogPosts } from '../../lib/blog/generated/blogIndex';
 import { LEGAL_LAST_UPDATED_DISPLAY, SUPPORT_EMAIL } from '../../lib/seo/constants';
 import type { LegalRouteKey, RouteSeoMetadata } from '../../lib/seo/routeMetadata';
 import { SUBSCRIPTION_PLANS } from '../../lib/subscription';
+import { renderBlogArticleBody, renderBlogListBody } from './blogCrawlerMarkup';
 import { renderFeatureLandingBody } from './featureCrawlerMarkup';
 
 export function escapeHtml(value: string): string {
@@ -26,6 +28,7 @@ function renderShellNav(): string {
     '<a href="/ai-stock-screener">AI Stock Screener</a> · ',
     '<a href="/guess-the-chart">Guess the Chart</a> · ',
     '<a href="/learn">Learn Chart Patterns</a> · ',
+    '<a href="/blog">Blog</a> · ',
     '<a href="/pricing">Pricing &amp; Plans</a>',
     '</nav>',
     '</header>',
@@ -51,6 +54,9 @@ function renderHomeBody(): string {
   const publicPatterns = getPublicPatternEntries()
     .map((p) => `<li><a href="/learn/${escapeHtml(p.slug)}">${escapeHtml(p.shortTitle)}</a> — ${escapeHtml(p.template.simpleName)}</li>`)
     .join('');
+  const recentPosts = getRecentBlogPosts(3)
+    .map((post) => `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a> — ${escapeHtml(post.excerpt)}</li>`)
+    .join('');
 
   return [
     '<main>',
@@ -59,6 +65,7 @@ function renderHomeBody(): string {
     '<section><h2>1. Risk-Free NSE Paper Trading</h2><p>Practice trading Indian stocks with ₹1,00,000 to ₹50,00,000 in virtual capital, realistic statutory charges, Market, Limit, SL, SL-M, and After-Market Orders (AMO). <a href="/paper-trading-india">Learn more about Paper Trading in India</a>.</p></section>',
     '<section><h2>2. AI-Powered Nifty 500 Stock Screener</h2><p>Discover swing and 15-minute intraday setups using backtested strategies, multi-indicator chart analysis, 2-year historical strategy backtests, and rule-based technical commentary. <a href="/ai-stock-screener">Learn more about AI-Powered Stock Screener</a>.</p></section>',
     `<section><h2>3. Learn Chart Patterns &amp; Guess the Chart</h2><p>Study 21 reversal, continuation, bilateral, and candlestick patterns with entry, stop-loss, and target rules, or test your skills in <a href="/guess-the-chart">Guess the Chart</a>.</p><ul>${publicPatterns}</ul><p><a href="/learn">Explore the Chart Pattern Library</a></p></section>`,
+    `<section><h2>Learn the Stock Market with Tradedia</h2><p>Explore practical guides, trading concepts and educational resources designed for Indian stock market learners.</p><ul>${recentPosts}</ul><p><a href="/blog">View All Articles</a></p></section>`,
     '<section><h2>Simple, Transparent Plans</h2><p>Start free with ₹1,00,000 virtual capital or upgrade to Beginner (₹299/month) or Advanced (₹699/month). <a href="/pricing">Compare all Tradedia plans</a>.</p></section>',
     '</main>',
   ].join('');
@@ -167,7 +174,10 @@ export function buildCrawlerRootMarkup(seo: RouteSeoMetadata): string {
     if (content) body = renderFeatureLandingBody(content, escapeHtml);
   } else if (seo.kind === 'learn-hub') body = renderLearnHubBody();
   else if (seo.kind === 'learn-pattern') body = renderPatternBody(seo);
-  else if (seo.kind === 'pricing') body = renderPricingBody();
+  else if (seo.kind === 'blog-index') body = renderBlogListBody(escapeHtml);
+  else if (seo.kind === 'blog-article' && seo.blogPost) {
+    body = renderBlogArticleBody(seo.blogPost.slug, escapeHtml);
+  } else if (seo.kind === 'pricing') body = renderPricingBody();
   else if (seo.kind === 'legal') body = renderLegalBody(seo);
 
   if (!body) return '';

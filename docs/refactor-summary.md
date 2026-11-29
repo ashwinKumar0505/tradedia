@@ -452,3 +452,50 @@ Per `AGENTS.md`, the only files in the repository exceeding 200 nonblank/non-com
   - All modified application files remain under 200 total lines (`<= 196` lines).
 - **Checks NOT Executed**:
   - Live interactive browser click-through was not run locally; no git commits were created.
+
+---
+
+## 20. Tradedia Static Blog System, SEO Infrastructure & Initial Five Articles (2026-11-29)
+
+- **Static Build-Time Blog Architecture**:
+  - Added file-based Markdown blog pipeline in `apps/web/src/lib/blog/` (`types.ts`, `frontmatter.ts`, `markdownCompiler.ts`, `blogRoutes.ts`) and build scripts `apps/web/scripts/generateBlogArtifacts.ts` and `apps/web/scripts/prerenderBlog.ts`.
+  - Wired `build:blog` and `prerender:blog` into `apps/web/package.json` (`build:client`), generating lightweight metadata (`blogIndex.ts`), per-article lazy client chunks (`articleLoaders.ts`, `articles/*.ts`), server-only full content (`articleServerMap.ts`), and static prerendered HTML files (`dist/blog/index.html`, `dist/blog/<slug>/index.html`).
+  - Added reusable template (`apps/web/src/content/blog/_template.md`) and five complete original Indian stock market educational articles (`practise-stock-trading-without-real-money`, `paper-trading-vs-real-trading`, `ai-stock-screener-for-swing-trading`, `intraday-stock-screener-guide`, `how-to-read-candlestick-charts`).
+- **Assets & Native Tradedia UI**:
+  - Moved and optimized all five provided blog cover PNGs (~1.6 MB each) into `apps/web/public/images/blog/<slug>.webp` (`1200×630`, `74–86 KB`, >46 dB PSNR) and `apps/web/public/images/blog/<slug>-og.jpg` (`1200×630`).
+  - Created four original dark-theme candlestick SVG illustrations under `apps/web/public/images/blog/illustrations/`.
+  - Implemented reusable dark/light-themed blog components (`BlogCard`, `BlogFeaturedCard`, `BlogCategoryFilter`, `BlogToc`, `BlogReadingProgress`, `BlogShareBar`, `BlogProductCta`, `BlogFaqAccordion`, `BlogDisclaimer`, `BlogArticleContent`, `BlogArticleFooterSections`, `HomepageBlogSection`, `useBlogArticleTracking`) and pages (`BlogListPage`, `BlogArticlePage`, `BlogNotFoundPage`), preserving full uncropped `1200×630` cover image aspect ratios (`object-contain`), 220 WPM reading time calculation, and mid-article contextual CTA placement.
+  - Added `HomepageBlogSection` to `LandingPage.tsx`, `Blog` link to `WorkspaceHeader.tsx`, and `Resources & Learn` links to `LandingFooter.tsx`.
+- **Technical SEO, Sitemap & GA4 Analytics**:
+  - Extended `structuredData.ts`, `routeMetadata.ts`, `useRouteSeo.ts`, `htmlRenderer.ts`, `crawlerMarkup.ts`, `blogCrawlerMarkup.ts`, `sitemapAndRobots.ts`, and `seoRoutes.ts` for `/blog` and `/blog/:slug` (unique SEO metadata, omitted obsolete `<meta name="keywords">` on blog pages, `Blog`/`CollectionPage`, `BlogPosting`, `BreadcrumbList`, automatic XML sitemap inclusion, strict HTTP 404 for invalid/draft slugs).
+  - Added consent-gated GA4 events (`blog_list_view`, `blog_article_view`, `blog_search`, `blog_category_filter`, `blog_cta_click`, `blog_share`, `blog_read_progress`) in `src/lib/analytics/` with PII sanitization and zero impact on Google Ads signup conversion rules.
+- **Documentation**:
+  - Created `docs/blog-implementation-summary.md`, `docs/blog-publishing-guide.md`, and `docs/blog-seo-checklist.md`.
+- **Tests & Verification**:
+  - Updated `apps/web/src/utils/seo.test.ts` and added `apps/web/src/utils/blog.test.ts`.
+  - `cd apps/web && npm run lint` (`tsc --noEmit`; ESLint is not configured): **PASS** (0 errors).
+  - `cd apps/web && npm test`: **PASS** (130 / 130 passed).
+  - `cd apps/web && npm run build`: **PASS** (5 articles compiled, client built with per-article chunks, 6 static blog HTML files prerendered, server bundle built).
+  - Justified oversized files (>200 nonblank lines): cohesive zero-dependency Markdown/YAML parser & validator modules (`frontmatter.ts` 264, `markdownCompiler.ts` 212) and top-level blog page shells (`BlogArticlePage.tsx` 205, `BlogListPage.tsx` 215); all other new components and modules are 22–103 nonblank lines.
+- **Checks NOT Executed**:
+  - Live interactive browser viewport checks (desktop/tablet/mobile), Lighthouse CWV runs, and production Railway deployment were not executed locally; no git commits were created.
+
+---
+
+## 21. Responsive Shared Header & Mobile Navigation Drawer (2026-11-29)
+
+- **Single-Row Shared Header (`HeaderFrame.tsx` & `WorkspaceHeader.tsx`)**:
+  - Replaced the two-row mobile horizontally scrolling navigation bar (`124px` tall on `< 1280px`) with a unified single-row `65px` sticky header across every route (`--workspace-header-height: 65px` in `apps/web/src/index.css`).
+  - Selected `lg` (`1024px`) as the desktop/mobile breakpoint based on 5-item pill navigation + logo + right utility width budgets (eliminating collisions at `768px` tablet width).
+  - Desktop (`>= 1024px`): Uses `lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]` so the primary pill navigation (`Paper Trading`, `Stock Screener`, `Learn`, `Blog`, `Pricing`) stays mathematically centered between the left Tradedia brand logo and right utilities (`ThemeToggle` + `UserProfileMenu`) at `1024px`, `1440px`, and `1920px`.
+  - Mobile & Tablet (`< 1024px`, `320px–768px`): Single-row header with `BrandLogo` on the left and `ThemeToggle`, `UserProfileMenu`, and accessible `40×40px` hamburger button (`aria-expanded`, `aria-controls`, `aria-label`) on the right. Opening the hamburger reveals a full-width dark/light-themed dropdown drawer with `min-h-[44px]` touch targets, green active-route highlighting (`aria-current="page"`), automatic close on route change / link click / backdrop click / desktop resize, `Escape` key close with focus return, and `ArrowUp`/`ArrowDown`/`Home`/`End` keyboard navigation.
+  - SEO Crawlability: Desktop `<nav>` remains in the rendered HTML DOM with standard `<a href>` anchors across all five routes even while the mobile drawer is closed.
+- **Responsive Profile & Brand Sizing**:
+  - Tightened mobile logo sizing (`w-7 h-7`, `text-[15px]` on `< sm`) and `UserProfileMenu.tsx` responsive density (`Sign In` hidden at `< 375px` in the top bar and placed inside the mobile drawer for `320px` overflow safety; compact virtual balance shown at `1024px` `lg` and full name/tier/balance + `Upgrade` button at `1280px+` `xl`; virtual cash balance added inside `UserProfileDropdown.tsx` with `Escape` close + `role="menu"`).
+- **Tests & Verification**:
+  - Added `apps/web/src/utils/headerNavigation.test.ts`.
+  - `cd apps/web && npm run lint` (`tsc --noEmit`; ESLint is not configured): **PASS** (0 errors).
+  - `cd apps/web && npm test`: **PASS** (132 / 132 passed).
+  - `cd apps/web && npm run build`: **PASS** (client Vite build, 6 static blog prerendered routes, and server esbuild bundle succeeded).
+- **Checks NOT Executed**:
+  - Live Chrome browser visual verification at `320px`, `375px`, `390px`, `430px`, `768px`, `1024px`, `1440px`, and `1920px` could not connect (`DevToolsActivePort` missing / Chrome remote debugging not enabled locally); pixel width budgets were computed analytically and structural/ARIA assertions were verified via automated tests. No git commits were created.

@@ -85,6 +85,47 @@ return (
             </AppLink>
           </div>
 
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+            <span className="font-extrabold uppercase tracking-wider text-[10px] text-[#5B7066] dark:text-[#7F9C8E]">
+              Resources &amp; Learn:
+            </span>
+            <AppLink
+              href="/blog"
+              onClick={() => trackFooterGuide('/blog')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Blog
+            </AppLink>
+            <AppLink
+              href="/blog/practise-stock-trading-without-real-money"
+              onClick={() => trackFooterGuide('/blog/practise-stock-trading-without-real-money')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Paper Trading Guide
+            </AppLink>
+            <AppLink
+              href="/blog/ai-stock-screener-for-swing-trading"
+              onClick={() => trackFooterGuide('/blog/ai-stock-screener-for-swing-trading')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Swing Trading Screener Guide
+            </AppLink>
+            <AppLink
+              href="/blog/intraday-stock-screener-guide"
+              onClick={() => trackFooterGuide('/blog/intraday-stock-screener-guide')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Intraday Stock Screener Guide
+            </AppLink>
+            <AppLink
+              href="/blog/how-to-read-candlestick-charts"
+              onClick={() => trackFooterGuide('/blog/how-to-read-candlestick-charts')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Candlestick Chart Guide
+            </AppLink>
+          </div>
+
           <div className="space-y-2 text-[11px] leading-relaxed text-[#5B7066] dark:text-[#7F9C8E]">
             <p>
               <strong>Disclaimer:</strong> Tradedia is an educational stock screening, rule-based technical chart analysis, pattern learning, and paper trading platform created strictly for informational and strategy backtesting purposes. Historical backtesting and quantitative insights do not guarantee future profits. No real securities, equities, derivatives, commodities, or currencies are purchased or sold. All financial balances, portfolio holdings, orders, and gains or losses displayed are 100% simulated paper credits.

@@ -1,4 +1,5 @@
 import type { PatternCatalogEntry } from '../../features/quiz/utils/patternCatalog';
+import type { BlogPostSummary } from '../blog/types';
 import { SUBSCRIPTION_PLANS } from '../subscription';
 import {
   BRAND_NAME,
@@ -178,6 +179,70 @@ export function buildFaqPageSchema(
         text: faq.a,
       },
     })),
+  };
+}
+
+export function buildBlogCollectionSchema(
+  posts: ReadonlyArray<BlogPostSummary>
+): JsonLdObject {
+  const url = buildCanonicalUrl('/blog');
+  return {
+    '@type': ['Blog', 'CollectionPage'],
+    '@id': `${url}#blog`,
+    name: `${BRAND_NAME} Blog`,
+    url,
+    description:
+      'Educational guides on paper trading in India, AI-assisted stock screening, technical analysis, and candlestick chart patterns.',
+    inLanguage: 'en-IN',
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': ORG_ID },
+    blogPost: posts.map((post) => ({
+      '@type': 'BlogPosting',
+      headline: post.title,
+      url: buildCanonicalUrl(`/blog/${post.slug}`),
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt || post.publishedAt,
+      image: `${CANONICAL_ORIGIN}${post.ogImage}`,
+    })),
+  };
+}
+
+export function buildBlogPostingSchema(post: BlogPostSummary): JsonLdObject {
+  const url = buildCanonicalUrl(`/blog/${post.slug}`);
+  return {
+    '@type': 'BlogPosting',
+    '@id': `${url}#article`,
+    headline: post.title,
+    description: post.seoDescription,
+    url,
+    inLanguage: 'en-IN',
+    isAccessibleForFree: true,
+    articleSection: post.category,
+    wordCount: post.wordCount,
+    datePublished: post.publishedAt,
+    dateModified: post.updatedAt || post.publishedAt,
+    image: {
+      '@type': 'ImageObject',
+      url: `${CANONICAL_ORIGIN}${post.ogImage}`,
+      width: 1200,
+      height: 630,
+    },
+    author: {
+      '@type': 'Organization',
+      name: post.author,
+      url: `${CANONICAL_ORIGIN}/`,
+    },
+    publisher: { '@id': ORG_ID },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': url,
+    },
+    isPartOf: {
+      '@type': 'Blog',
+      '@id': `${buildCanonicalUrl('/blog')}#blog`,
+      name: `${BRAND_NAME} Blog`,
+      url: buildCanonicalUrl('/blog'),
+    },
   };
 }
 

@@ -33,11 +33,13 @@ test('pattern catalog generates 21 unique slugs and exposes exactly 8 public fre
 test('dynamic sitemap includes only valid public canonical URLs and accurate lastmod values', () => {
   const entries = getSitemapEntries();
   const locs = entries.map((e) => e.loc);
-  assert.equal(entries.length, 19);
-  assert.equal(new Set(locs).size, 19);
+  assert.equal(entries.length, 25);
+  assert.equal(new Set(locs).size, 25);
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/paper-trading-india`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/ai-stock-screener`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/guess-the-chart`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog/practise-stock-trading-without-real-money`));
 
   for (const loc of locs) {
     assert.ok(loc.startsWith(`${CANONICAL_ORIGIN}/`), `Expected canonical origin: ${loc}`);
@@ -63,13 +65,13 @@ test('dynamic sitemap includes only valid public canonical URLs and accurate las
       { loc: `${CANONICAL_ORIGIN}/learn/custom-guide`, lastmod: '2026-11-27' },
     ],
   });
-  assert.equal(withDynamic.length, 20);
+  assert.equal(withDynamic.length, 26);
   assert.ok(withDynamic.some((e) => e.loc === `${CANONICAL_ORIGIN}/learn/custom-guide` && e.lastmod === '2026-11-27'));
 
   const xml = renderSitemapXml(entries);
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.ok(xml.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
-  assert.equal((xml.match(/<url>/g) || []).length, 19);
+  assert.equal((xml.match(/<url>/g) || []).length, 25);
   assert.ok(!xml.includes('TradeDia'));
 });
 
@@ -144,7 +146,11 @@ test('all public sitemap URLs have unique metadata, canonical URLs, Tradedia cas
     assert.equal(seo.indexable, true);
     assert.equal(seo.robots, 'index, follow');
     assert.equal(seo.canonicalUrl, entry.loc);
-    assert.equal(seo.ogImage, `${CANONICAL_ORIGIN}/images/landing/tradedia-social-share-card.png`);
+    if (seo.kind === 'blog-article') {
+      assert.match(seo.ogImage, /^https:\/\/www\.tradedia\.in\/images\/blog\/[a-z0-9-]+-og\.jpg$/);
+    } else {
+      assert.equal(seo.ogImage, `${CANONICAL_ORIGIN}/images/landing/tradedia-social-share-card.png`);
+    }
     assert.ok(seo.title.includes('Tradedia'), `Missing Tradedia brand in title: ${seo.title}`);
     assert.ok(!seo.title.includes('TradeDia'), `Incorrect casing in title: ${seo.title}`);
     assert.ok(!seo.description.includes('TradeDia'), `Incorrect casing in description: ${seo.description}`);

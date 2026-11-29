@@ -20,6 +20,9 @@ export function canonicalPath(path: string): string {
   if (normalized.startsWith('/learn/')) {
     return `/learn/${normalized.slice('/learn/'.length).toLowerCase()}`;
   }
+  if (normalized.startsWith('/blog/')) {
+    return `/blog/${normalized.slice('/blog/'.length).toLowerCase()}`;
+  }
   return aliases[normalized] || normalized;
 }
 

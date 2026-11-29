@@ -4,6 +4,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import MarketStatusBadge from '../features/screener/components/MarketStatusBadge.jsx';
 import RecommendationTable from '../features/screener/components/RecommendationTable.jsx';
+import Sidebar from '../features/screener/components/Sidebar.jsx';
 import { AnalysisViewControls } from '../features/screener/components/AnalysisViewControls.jsx';
 import { IntradayResultsSection } from '../features/screener/components/IntradayResultsSection.jsx';
 import { DrawerTradePlan } from '../features/screener/components/DrawerTradePlan.jsx';
@@ -13,6 +14,7 @@ import { SUBSCRIPTION_PLANS } from '../lib/subscription.ts';
 
 const MarketStatusBadgeCmp = MarketStatusBadge as unknown as React.ComponentType<Record<string, unknown>>;
 const RecommendationTableCmp = RecommendationTable as unknown as React.ComponentType<Record<string, unknown>>;
+const SidebarCmp = Sidebar as unknown as React.ComponentType<Record<string, unknown>>;
 const AnalysisViewControlsCmp = AnalysisViewControls as unknown as React.ComponentType<Record<string, unknown>>;
 const IntradayResultsSectionCmp = IntradayResultsSection as unknown as React.ComponentType<Record<string, unknown>>;
 const DrawerTradePlanCmp = DrawerTradePlan as unknown as React.ComponentType<Record<string, unknown>>;
@@ -295,4 +297,23 @@ test('AnalysisViewControls renders Trade in Paper Desk unlocked for Free Starter
   const lockedTradeButton = lockedHtml.match(/<button[^>]*title="Open this stock in Paper Trading Desk"[^>]*>[\s\S]*?<\/button>/)?.[0] || '';
   assert.match(lockedTradeButton, /Trade HDFCBANK in Paper Desk/);
   assert.match(lockedTradeButton, /lucide-lock/);
+});
+
+test('Screener Sidebar renders AI Stock Screener branding, Tradedia · NIFTY 500 subtitle, and unchanged nav items', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(SidebarCmp, {
+      marketStatus: { is_market_open: false, session_phase: 'POST_CLOSE' },
+      open: false,
+      onClose: () => {},
+    })
+  );
+
+  assert.match(html, /class="sb-title">AI Stock Screener<\/div>/);
+  assert.match(html, /class="sb-tag">Tradedia · NIFTY 500<\/div>/);
+  assert.doesNotMatch(html, /Tradedia · NSE 500/);
+  assert.match(html, /<span>Swing screener<\/span>/);
+  assert.match(html, /<span>Intraday scanner<\/span>/);
+  assert.match(html, /<span>Stock analysis<\/span>/);
+  assert.match(html, /<span>Paper trading<\/span>/);
+  assert.match(html, /<span>Learn chart patterns<\/span>/);
 });

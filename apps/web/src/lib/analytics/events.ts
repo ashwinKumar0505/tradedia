@@ -1,8 +1,15 @@
 import { consumeLandingOrigin } from './attribution';
 import { trackEvent } from './ga4';
-import { sanitizePagePath, toAnalyticsSlug } from './sanitize';
+import { containsSensitiveValue, sanitizePagePath, toAnalyticsSlug } from './sanitize';
 import type {
   AuthAnalyticsMethod,
+  BlogArticleViewPayload,
+  BlogCategoryFilterPayload,
+  BlogCtaClickPayload,
+  BlogListViewPayload,
+  BlogReadProgressPayload,
+  BlogSearchPayload,
+  BlogSharePayload,
   ChartPatternLearningPayload,
   FeatureCtaClickPayload,
   PaperTradeActivityPayload,
@@ -88,5 +95,68 @@ export function trackSubscriptionCompleted(payload: SubscriptionCompletedPayload
     billing_cycle: payload.billingCycle,
     payment_type: payload.paymentType,
     previous_tier: payload.previousTier,
+  });
+}
+
+export function trackBlogListView(payload: BlogListViewPayload): boolean {
+  return trackEvent('blog_list_view', {
+    source_page: sanitizePagePath(payload.sourcePage),
+  });
+}
+
+export function trackBlogArticleView(payload: BlogArticleViewPayload): boolean {
+  return trackEvent('blog_article_view', {
+    article_slug: toAnalyticsSlug(payload.articleSlug, 80),
+    article_title: payload.articleTitle.slice(0, 100),
+    category: toAnalyticsSlug(payload.category),
+    source_page: sanitizePagePath(payload.sourcePage),
+  });
+}
+
+export function trackBlogSearch(payload: BlogSearchPayload): boolean {
+  const safeTerm = containsSensitiveValue(payload.query)
+    ? undefined
+    : toAnalyticsSlug(payload.query, 48);
+  return trackEvent('blog_search', {
+    source_page: sanitizePagePath(payload.sourcePage),
+    search_term: safeTerm,
+    result_count: payload.resultCount,
+  });
+}
+
+export function trackBlogCategoryFilter(payload: BlogCategoryFilterPayload): boolean {
+  return trackEvent('blog_category_filter', {
+    category: toAnalyticsSlug(payload.category),
+    source_page: sanitizePagePath(payload.sourcePage),
+  });
+}
+
+export function trackBlogCtaClick(payload: BlogCtaClickPayload): boolean {
+  return trackEvent('blog_cta_click', {
+    article_slug: toAnalyticsSlug(payload.articleSlug, 80),
+    category: toAnalyticsSlug(payload.category),
+    cta_type: toAnalyticsSlug(payload.ctaType),
+    destination_path: sanitizePagePath(payload.destinationPath),
+    source_page: sanitizePagePath(payload.sourcePage),
+  });
+}
+
+export function trackBlogShare(payload: BlogSharePayload): boolean {
+  return trackEvent('blog_share', {
+    article_slug: toAnalyticsSlug(payload.articleSlug, 80),
+    article_title: payload.articleTitle.slice(0, 100),
+    category: toAnalyticsSlug(payload.category),
+    share_method: payload.shareMethod,
+    source_page: sanitizePagePath(payload.sourcePage),
+  });
+}
+
+export function trackBlogReadProgress(payload: BlogReadProgressPayload): boolean {
+  return trackEvent('blog_read_progress', {
+    article_slug: toAnalyticsSlug(payload.articleSlug, 80),
+    article_title: payload.articleTitle.slice(0, 100),
+    category: toAnalyticsSlug(payload.category),
+    scroll_percentage: payload.scrollPercentage,
+    source_page: sanitizePagePath(payload.sourcePage),
   });
 }

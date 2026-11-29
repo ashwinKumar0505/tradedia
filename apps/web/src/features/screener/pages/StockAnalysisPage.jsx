@@ -39,7 +39,7 @@ export default function StockAnalysisPage({ marketStatus }) {
         <ScreenerHeader
           eyebrow="Deep-Dive Research · Nifty 500"
           title="Stock Analysis"
-          description="Explore price charts, technical indicators, financial performance, and historical pattern insights with AI Powered."
+          description="Explore price charts, technical indicators, financial performance, historical backtesting and AI-assisted analysis."
           methodologyNote="Combines 2-year historical backtested patterns, multi-indicator chart analysis, and quarterly/annual financial trends."
         />
       }

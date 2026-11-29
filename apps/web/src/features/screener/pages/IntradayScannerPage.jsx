@@ -26,7 +26,7 @@ export default function IntradayScannerPage({ marketStatus }) {
         <ScreenerHeader
           eyebrow={`15-Minute Setups · ${planConfig.name}`}
           title="Intraday Signals"
-          description="Explore 15-minute chart setups using VWAP, volume trends, and backtested patterns."
+          description="Explore rule-based 15-minute technical setups identified through VWAP, volume trends, intraday momentum and historical backtesting."
           methodologyNote="Scans the 100 most liquid Nifty stocks on 15-minute candles using VWAP breakouts, relative volume surges, and intraday momentum."
           actions={
             !isLocked ? (

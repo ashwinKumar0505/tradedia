@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="880" height="390" role="img" aria-labelledby="single-title single-desc">
+  <title id="single-title">Single-Candle Patterns: Doji, Hammer, and Shooting Star</title>
+  <desc id="single-desc">Educational diagram comparing three single-candlestick patterns: Doji showing indecision, Hammer after a downtrend with a long lower wick, and Shooting Star after an uptrend with a long upper wick.</desc>
+  <rect width="880" height="390" rx="20" fill="#0B1410" stroke="#20332A" stroke-width="2" />
+
+  <text x="440" y="38" text-anchor="middle" fill="#E9F2EE" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="19" font-weight="800">Three Foundational Single-Candle Patterns</text>
+  <text x="440" y="60" text-anchor="middle" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5">Single candles highlight temporary shifts in buying or selling pressure and require confirmation</text>
+
+  <!-- Card 1: DOJI -->
+  <rect x="28" y="82" width="260" height="272" rx="16" fill="#111C17" stroke="#20332A" stroke-width="1.5" />
+  <rect x="108" y="98" width="100" height="24" rx="12" fill="#9AB0A5" fill-opacity="0.16" />
+  <text x="158" y="114" text-anchor="middle" fill="#E9F2EE" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">INDECISION</text>
+  <text x="158" y="144" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="16" font-weight="800">Doji</text>
+  <!-- Doji geometry -->
+  <line x1="158" y1="162" x2="158" y2="278" stroke="#9AB0A5" stroke-width="3.5" stroke-linecap="round" />
+  <rect x="134" y="218" width="48" height="4.5" rx="2" fill="#E9F2EE" />
+  <text x="158" y="304" text-anchor="middle" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">Open ≈ Close</text>
+  <text x="158" y="324" text-anchor="middle" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11">Buyers &amp; sellers reach a stalemate;</text>
+  <text x="158" y="340" text-anchor="middle" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11">wait for the next candle for direction</text>
+
+  <!-- Card 2: HAMMER -->
+  <rect x="310" y="82" width="260" height="272" rx="16" fill="#111C17" stroke="#20332A" stroke-width="1.5" />
+  <rect x="366" y="98" width="148" height="24" rx="12" fill="#00D09C" fill-opacity="0.15" />
+  <text x="440" y="114" text-anchor="middle" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">BULLISH REVERSAL CLUE</text>
+  <text x="440" y="144" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="16" font-weight="800">Hammer</text>
+  <!-- Prior decline mini candles -->
+  <line x1="364" y1="168" x2="364" y2="210" stroke="#F87171" stroke-width="2" />
+  <rect x="357" y="176" width="14" height="24" rx="2" fill="#F87171" fill-opacity="0.6" />
+  <line x1="392" y1="190" x2="392" y2="238" stroke="#F87171" stroke-width="2" />
+  <rect x="385" y="198" width="14" height="28" rx="2" fill="#F87171" fill-opacity="0.6" />
+  <!-- Hammer candle -->
+  <line x1="444" y1="194" x2="444" y2="282" stroke="#00D09C" stroke-width="3.5" stroke-linecap="round" />
+  <rect x="424" y="198" width="40" height="26" rx="4" fill="#00D09C" />
+  <!-- Annotation -->
+  <text x="502" y="255" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="600">Lower wick</text>
+  <text x="502" y="269" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">≥ 2× body</text>
+  <text x="440" y="304" text-anchor="middle" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">Appears after a decline near support</text>
+  <text x="440" y="324" text-anchor="middle" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11">Lower prices were rejected before</text>
+  <text x="440" y="340" text-anchor="middle" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11">the candle closed near its high</text>
+
+  <!-- Card 3: SHOOTING STAR -->
+  <rect x="592" y="82" width="260" height="272" rx="16" fill="#111C17" stroke="#20332A" stroke-width="1.5" />
+  <rect x="648" y="98" width="148" height="24" rx="12" fill="#EB5B5B" fill-opacity="0.15" />
+  <text x="722" y="114" text-anchor="middle" fill="#F87171" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">BEARISH REVERSAL CLUE</text>
+  <text x="722" y="144" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="16" font-weight="800">Shooting Star</text>
+  <!-- Prior rally mini candles -->
+  <line x1="646" y1="234" x2="646" y2="278" stroke="#00D09C" stroke-width="2" />
+  <rect x="639" y="242" width="14" height="26" rx="2" fill="#00D09C" fill-opacity="0.6" />
+  <line x1="674" y1="208" x2="674" y2="254" stroke="#00D09C" stroke-width="2" />
+  <rect x="667" y="216" width="14" height="28" rx="2" fill="#00D09C" fill-opacity="0.6" />
+  <!-- Shooting Star candle -->
+  <line x1="726" y1="164" x2="726" y2="252" stroke="#F87171" stroke-width="3.5" stroke-linecap="round" />
+  <rect x="706" y="222" width="40" height="26" rx="4" fill="#F87171" />
+  <!-- Annotation -->
+  <text x="784" y="186" fill="#F87171" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="600">Upper wick</text>
+  <text x="784" y="200" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">≥ 2× body</text>
+  <text x="722" y="304" text-anchor="middle" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">Appears after a rally near resistance</text>
+  <text x="722" y="324" text-anchor="middle" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11">Higher prices were rejected before</text>
+  <text x="722" y="340" text-anchor="middle" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11">the candle closed near its low</text>
+
+  <text x="440" y="374" text-anchor="middle" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11">Tradedia Educational Illustration · Patterns are contextual signals, never guarantees</text>
+</svg>

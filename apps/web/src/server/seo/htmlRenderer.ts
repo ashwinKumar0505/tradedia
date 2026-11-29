@@ -19,9 +19,14 @@ export function buildSeoHeadTags(seo: RouteSeoMetadata): string {
   const lines: string[] = [
     `<title>${escapeHtml(seo.title)}</title>`,
     `<meta name="description" content="${escapeHtml(seo.description)}" />`,
-    `<meta name="keywords" content="${escapeHtml(seo.keywords)}" />`,
-    `<meta name="robots" content="${escapeHtml(seo.robots)}" />`,
   ];
+
+  if (seo.keywords) {
+    lines.push(`<meta name="keywords" content="${escapeHtml(seo.keywords)}" />`);
+  }
+
+  lines.push(`<meta name="author" content="${escapeHtml(seo.articleAuthor || BRAND_NAME)}" />`);
+  lines.push(`<meta name="robots" content="${escapeHtml(seo.robots)}" />`);
 
   if (seo.canonicalUrl) {
     lines.push(`<link rel="canonical" href="${escapeHtml(seo.canonicalUrl)}" />`);
@@ -43,8 +48,21 @@ export function buildSeoHeadTags(seo: RouteSeoMetadata): string {
     `<meta property="og:image:alt" content="${escapeHtml(seo.ogImageAlt)}" />`,
     `<meta property="og:image:width" content="${DEFAULT_OG_IMAGE_WIDTH}" />`,
     `<meta property="og:image:height" content="${DEFAULT_OG_IMAGE_HEIGHT}" />`,
-    `<meta property="og:image:type" content="${DEFAULT_OG_IMAGE_TYPE}" />`,
-    `<meta property="og:locale" content="en_IN" />`,
+    `<meta property="og:image:type" content="${escapeHtml(seo.ogImageType || DEFAULT_OG_IMAGE_TYPE)}" />`,
+    `<meta property="og:locale" content="en_IN" />`
+  );
+
+  if (seo.articlePublishedAt) {
+    lines.push(`<meta property="article:published_time" content="${escapeHtml(seo.articlePublishedAt)}" />`);
+  }
+  if (seo.articleModifiedAt) {
+    lines.push(`<meta property="article:modified_time" content="${escapeHtml(seo.articleModifiedAt)}" />`);
+  }
+  if (seo.articleSection) {
+    lines.push(`<meta property="article:section" content="${escapeHtml(seo.articleSection)}" />`);
+  }
+
+  lines.push(
     `<meta name="twitter:card" content="${TWITTER_CARD_TYPE}" />`,
     `<meta name="twitter:title" content="${escapeHtml(seo.title)}" />`,
     `<meta name="twitter:description" content="${escapeHtml(seo.description)}" />`,

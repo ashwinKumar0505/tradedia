@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 540" width="880" height="540" role="img" aria-labelledby="multi-title multi-desc">
+  <title id="multi-title">Multi-Candle Reversal Patterns: Bullish Engulfing, Bearish Engulfing, Morning Star, and Evening Star</title>
+  <desc id="multi-desc">Four-panel diagram illustrating Bullish Engulfing, Bearish Engulfing, Morning Star, and Evening Star candlestick formations with clear open-close relationships.</desc>
+  <rect width="880" height="540" rx="20" fill="#0B1410" stroke="#20332A" stroke-width="2" />
+
+  <text x="440" y="38" text-anchor="middle" fill="#E9F2EE" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="19" font-weight="800">Multi-Candle Patterns: Engulfing &amp; Star Formations</text>
+  <text x="440" y="60" text-anchor="middle" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5">Multi-candle structures combine two or three consecutive sessions to show shifting momentum</text>
+
+  <!-- Panel 1: Bullish Engulfing -->
+  <rect x="28" y="82" width="400" height="206" rx="16" fill="#111C17" stroke="#20332A" stroke-width="1.5" />
+  <text x="48" y="110" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">2-CANDLE BULLISH REVERSAL</text>
+  <text x="48" y="132" fill="#FFFFFF" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="16" font-weight="800">Bullish Engulfing</text>
+  <text x="48" y="156" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">Candle 2 opens at or below</text>
+  <text x="48" y="174" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">Candle 1’s close and closes</text>
+  <text x="48" y="192" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">above Candle 1’s open, fully</text>
+  <text x="48" y="210" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">engulfing the prior red body.</text>
+  <text x="48" y="264" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11">Context: After a downtrend</text>
+  <!-- Candles -->
+  <line x1="286" y1="154" x2="286" y2="232" stroke="#F87171" stroke-width="3" />
+  <rect x="272" y="168" width="28" height="48" rx="4" fill="#F87171" />
+  <line x1="344" y1="120" x2="344" y2="256" stroke="#00D09C" stroke-width="3.5" />
+  <rect x="326" y="138" width="36" height="98" rx="5" fill="#00D09C" />
+  <text x="286" y="272" text-anchor="middle" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">1</text>
+  <text x="344" y="272" text-anchor="middle" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="700">2</text>
+
+  <!-- Panel 2: Bearish Engulfing -->
+  <rect x="452" y="82" width="400" height="206" rx="16" fill="#111C17" stroke="#20332A" stroke-width="1.5" />
+  <text x="472" y="110" fill="#F87171" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">2-CANDLE BEARISH REVERSAL</text>
+  <text x="472" y="132" fill="#FFFFFF" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="16" font-weight="800">Bearish Engulfing</text>
+  <text x="472" y="156" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">Candle 2 opens at or above</text>
+  <text x="472" y="174" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">Candle 1’s close and closes</text>
+  <text x="472" y="192" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">below Candle 1’s open, fully</text>
+  <text x="472" y="210" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">engulfing the prior green body.</text>
+  <text x="472" y="264" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11">Context: After an uptrend</text>
+  <!-- Candles -->
+  <line x1="710" y1="154" x2="710" y2="232" stroke="#00D09C" stroke-width="3" />
+  <rect x="696" y="168" width="28" height="48" rx="4" fill="#00D09C" />
+  <line x1="768" y1="120" x2="768" y2="256" stroke="#F87171" stroke-width="3.5" />
+  <rect x="750" y="138" width="36" height="98" rx="5" fill="#F87171" />
+  <text x="710" y="272" text-anchor="middle" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">1</text>
+  <text x="768" y="272" text-anchor="middle" fill="#F87171" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="700">2</text>
+
+  <!-- Panel 3: Morning Star -->
+  <rect x="28" y="308" width="400" height="198" rx="16" fill="#111C17" stroke="#20332A" stroke-width="1.5" />
+  <text x="48" y="336" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">3-CANDLE BULLISH REVERSAL</text>
+  <text x="48" y="358" fill="#FFFFFF" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="16" font-weight="800">Morning Star</text>
+  <text x="48" y="382" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">1. Tall red bearish candle</text>
+  <text x="48" y="400" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">2. Small pause/indecision star</text>
+  <text x="48" y="418" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">3. Strong green candle closing</text>
+  <text x="48" y="436" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">above Candle 1’s midpoint.</text>
+  <!-- Candles -->
+  <line x1="266" y1="348" x2="266" y2="458" stroke="#F87171" stroke-width="3" />
+  <rect x="253" y="362" width="26" height="82" rx="4" fill="#F87171" />
+  <line x1="316" y1="436" x2="316" y2="480" stroke="#9AB0A5" stroke-width="2.5" />
+  <rect x="305" y="450" width="22" height="16" rx="3" fill="#9AB0A5" />
+  <line x1="366" y1="352" x2="366" y2="462" stroke="#00D09C" stroke-width="3" />
+  <rect x="353" y="368" width="26" height="78" rx="4" fill="#00D09C" />
+  <line x1="246" y1="403" x2="386" y2="403" stroke="#00D09C" stroke-opacity="0.45" stroke-dasharray="4 4" />
+  <text x="266" y="494" text-anchor="middle" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">1</text>
+  <text x="316" y="494" text-anchor="middle" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">2</text>
+  <text x="366" y="494" text-anchor="middle" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="700">3</text>
+
+  <!-- Panel 4: Evening Star -->
+  <rect x="452" y="308" width="400" height="198" rx="16" fill="#111C17" stroke="#20332A" stroke-width="1.5" />
+  <text x="472" y="336" fill="#F87171" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">3-CANDLE BEARISH REVERSAL</text>
+  <text x="472" y="358" fill="#FFFFFF" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="16" font-weight="800">Evening Star</text>
+  <text x="472" y="382" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">1. Tall green bullish candle</text>
+  <text x="472" y="400" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">2. Small pause/indecision star</text>
+  <text x="472" y="418" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">3. Strong red candle closing</text>
+  <text x="472" y="436" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12">below Candle 1’s midpoint.</text>
+  <!-- Candles -->
+  <line x1="690" y1="366" x2="690" y2="476" stroke="#00D09C" stroke-width="3" />
+  <rect x="677" y="382" width="26" height="80" rx="4" fill="#00D09C" />
+  <line x1="740" y1="340" x2="740" y2="384" stroke="#9AB0A5" stroke-width="2.5" />
+  <rect x="729" y="354" width="22" height="16" rx="3" fill="#9AB0A5" />
+  <line x1="790" y1="364" x2="790" y2="476" stroke="#F87171" stroke-width="3" />
+  <rect x="777" y="382" width="26" height="78" rx="4" fill="#F87171" />
+  <line x1="670" y1="422" x2="810" y2="422" stroke="#F87171" stroke-opacity="0.45" stroke-dasharray="4 4" />
+  <text x="690" y="494" text-anchor="middle" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">1</text>
+  <text x="740" y="494" text-anchor="middle" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">2</text>
+  <text x="790" y="494" text-anchor="middle" fill="#F87171" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="700">3</text>
+
+  <text x="440" y="524" text-anchor="middle" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11">Tradedia Educational Illustration · Dashed lines mark Candle 1’s midpoint reference</text>
+</svg>

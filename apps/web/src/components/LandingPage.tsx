@@ -1,5 +1,6 @@
 import React from 'react';
 import { LearningSection } from './LearningSection';
+import { HomepageBlogSection } from './blog/HomepageBlogSection';
 import { LandingCTA } from './landing/LandingCTA';
 import { LandingFAQ } from './landing/LandingFAQ';
 import { LandingFooter } from './landing/LandingFooter';
@@ -33,6 +34,8 @@ return (
       <LandingPricing {...model} />
 
       <LandingFAQ {...model} />
+
+      <HomepageBlogSection />
 
       <LandingCTA {...model} />
 

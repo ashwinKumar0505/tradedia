@@ -1,4 +1,6 @@
 import { resolvePatternBySlug } from '../../features/quiz/utils/patternCatalog';
+import { getBlogSlugFromPath } from '../blog/blogRoutes';
+import { getBlogPostSummaryBySlug } from '../blog/generated/blogIndex';
 import { canonicalPath, getLearnPatternSlugFromPath } from '../navigation';
 import type { AnalyticsPrimitive, SanitizedPageData } from './types';
 
@@ -10,6 +12,7 @@ const GA4_EVENT_NAME_RE = /^[a-z][a-z0-9_]{0,39}$/;
 
 const ALLOWED_STATIC_ROUTES = new Set<string>([
   '/',
+  '/blog',
   '/paper-trading-india',
   '/ai-stock-screener',
   '/guess-the-chart',
@@ -39,6 +42,7 @@ const ALLOWED_QUERY_PARAMS = new Set<string>([
 
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'Tradedia – One Place to Learn Trading',
+  '/blog': 'Tradedia Blog – Stock Market Guides & Trading Education',
   '/paper-trading-india': 'Paper Trading in India | Tradedia',
   '/ai-stock-screener': 'AI-Powered Stock Screener | Tradedia',
   '/guess-the-chart': 'Guess the Chart Quiz | Tradedia',
@@ -126,6 +130,10 @@ export function sanitizePagePath(rawPathname: string): string {
     const matched = resolvePatternBySlug(getLearnPatternSlugFromPath(canonical));
     return matched ? `/learn/${matched.slug}` : '/not-found';
   }
+  if (canonical.startsWith('/blog/')) {
+    const matched = getBlogPostSummaryBySlug(getBlogSlugFromPath(canonical));
+    return matched ? `/blog/${matched.slug}` : '/not-found';
+  }
   return ALLOWED_STATIC_ROUTES.has(canonical) ? canonical : '/not-found';
 }
 
@@ -133,6 +141,10 @@ export function getSanitizedPageTitle(sanitizedPath: string): string {
   if (sanitizedPath.startsWith('/learn/')) {
     const matched = resolvePatternBySlug(getLearnPatternSlugFromPath(sanitizedPath));
     if (matched) return `${matched.shortTitle} Chart Pattern | Tradedia`;
+  }
+  if (sanitizedPath.startsWith('/blog/')) {
+    const matched = getBlogPostSummaryBySlug(getBlogSlugFromPath(sanitizedPath));
+    if (matched) return `${matched.title} | Tradedia Blog`;
   }
   return ROUTE_TITLES[sanitizedPath] || ROUTE_TITLES['/not-found'];
 }

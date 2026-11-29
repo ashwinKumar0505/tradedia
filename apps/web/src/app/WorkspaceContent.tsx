@@ -7,10 +7,14 @@ import { ProfilePage } from '../components/ProfilePage';
 import { useTrading } from '../context/TradingContext';
 import { resolvePatternBySlug } from '../features/quiz/utils/patternCatalog';
 import TradingWorkspace from '../features/virtual-trading/components/TradingWorkspace';
+import { getBlogSlugFromPath } from '../lib/blog/blogRoutes';
 import { AppLink, getLearnPatternSlugFromPath, usePathname } from '../lib/navigation';
+import { BlogNotFoundPage } from '../pages/blog/BlogNotFoundPage';
 
 const QuizApp = lazy(() => import('../features/quiz/QuizApp'));
 const ScreenerApp = lazy(() => import('../features/screener/App'));
+const BlogListPage = lazy(() => import('../pages/blog/BlogListPage'));
+const BlogArticlePage = lazy(() => import('../pages/blog/BlogArticlePage'));
 const PaperTradingLandingPage = lazy(
   () => import('../features/feature-landing/pages/PaperTradingLandingPage')
 );
@@ -46,6 +50,36 @@ export const WorkspaceContent: React.FC = () => {
         ) : (
           <GuessChartLandingPage />
         )}
+      </Suspense>
+    );
+  }
+
+  if (pathname === '/blog') {
+    return (
+      <Suspense
+        fallback={
+          <LoadingState className="p-12 text-center text-slate-500 dark:text-[#9ab0a5]">
+            Loading Tradedia Blog…
+          </LoadingState>
+        }
+      >
+        <BlogListPage />
+      </Suspense>
+    );
+  }
+
+  if (pathname.startsWith('/blog/')) {
+    const blogSlug = getBlogSlugFromPath(pathname);
+    if (!blogSlug) return <BlogNotFoundPage />;
+    return (
+      <Suspense
+        fallback={
+          <LoadingState className="p-12 text-center text-slate-500 dark:text-[#9ab0a5]">
+            Loading article…
+          </LoadingState>
+        }
+      >
+        <BlogArticlePage slug={blogSlug} />
       </Suspense>
     );
   }

@@ -1,8 +1,21 @@
 import { getFeatureLandingContent } from '../../features/feature-landing/data/featureContentMap';
 import type { FeatureLandingRoute } from '../../features/feature-landing/types';
 import { resolvePatternBySlug, type PatternCatalogEntry } from '../../features/quiz/utils/patternCatalog';
+import { getBlogSlugFromPath } from '../blog/blogRoutes';
+import {
+  getBlogPostSummaryBySlug,
+  getPublishedBlogPosts,
+} from '../blog/generated/blogIndex';
+import type { BlogPostSummary } from '../blog/types';
 import { canonicalPath, getLearnPatternSlugFromPath } from '../routePaths';
-import { BRAND_NAME, DEFAULT_OG_IMAGE_ALT, DEFAULT_OG_IMAGE_URL, buildCanonicalUrl } from './constants';
+import {
+  BRAND_NAME,
+  CANONICAL_ORIGIN,
+  DEFAULT_OG_IMAGE_ALT,
+  DEFAULT_OG_IMAGE_TYPE,
+  DEFAULT_OG_IMAGE_URL,
+  buildCanonicalUrl,
+} from './constants';
 import {
   AUTH_GATED_META,
   CORE_KEYWORDS,
@@ -12,6 +25,8 @@ import {
   type LegalRouteKey,
 } from './staticRouteMeta';
 import {
+  buildBlogCollectionSchema,
+  buildBlogPostingSchema,
   buildBreadcrumbSchema,
   buildFaqPageSchema,
   buildJsonLdGraph,
@@ -26,6 +41,7 @@ export type { LegalRouteKey };
 
 export type RouteSeoKind =
   | 'home' | 'feature-landing' | 'learn-hub' | 'learn-pattern'
+  | 'blog-index' | 'blog-article'
   | 'pricing' | 'legal' | 'auth-gated' | 'not-found';
 
 export interface RouteSeoMetadata {
@@ -35,14 +51,20 @@ export interface RouteSeoMetadata {
   canonicalUrl: string | null;
   title: string;
   description: string;
-  keywords: string;
+  keywords?: string;
   robots: 'index, follow' | 'noindex, follow' | 'noindex, nofollow';
   indexable: boolean;
   ogType: 'website' | 'article';
   ogImage: string;
   ogImageAlt: string;
+  ogImageType?: 'image/png' | 'image/jpeg' | 'image/webp';
+  articleAuthor?: string;
+  articlePublishedAt?: string;
+  articleModifiedAt?: string;
+  articleSection?: string;
   structuredData: JsonLdGraph | null;
   patternEntry?: PatternCatalogEntry;
+  blogPost?: BlogPostSummary;
   legalKind?: LegalRouteKey;
   featureRoute?: FeatureLandingRoute;
 }
@@ -70,9 +92,46 @@ function makeSeo(
     ogType: 'website',
     ogImage: DEFAULT_OG_IMAGE_URL,
     ogImageAlt: DEFAULT_OG_IMAGE_ALT,
+    ogImageType: DEFAULT_OG_IMAGE_TYPE,
     structuredData: null,
     ...overrides,
   };
+}
+
+function inferImageMime(imagePath: string): 'image/png' | 'image/jpeg' | 'image/webp' {
+  if (imagePath.endsWith('.jpg') || imagePath.endsWith('.jpeg')) return 'image/jpeg';
+  if (imagePath.endsWith('.webp')) return 'image/webp';
+  return 'image/png';
+}
+
+function buildBlogArticleSeo(post: BlogPostSummary): RouteSeoMetadata {
+  const path = `/blog/${post.slug}`;
+  return makeSeo({
+    kind: 'blog-article',
+    canonicalPath: path,
+    title: post.seoTitle,
+    description: post.seoDescription,
+    keywords: undefined,
+    robots: 'index, follow',
+    ogType: 'article',
+    ogImage: `${CANONICAL_ORIGIN}${post.ogImage}`,
+    ogImageAlt: post.coverImageAlt,
+    ogImageType: inferImageMime(post.ogImage),
+    articleAuthor: post.author,
+    articlePublishedAt: post.publishedAt,
+    articleModifiedAt: post.updatedAt || post.publishedAt,
+    articleSection: post.category,
+    structuredData: buildJsonLdGraph([
+      buildOrganizationSchema(),
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Blog', path: '/blog' },
+        { name: post.title, path },
+      ]),
+      buildBlogPostingSchema(post),
+    ]),
+    blogPost: post,
+  });
 }
 
 function buildPatternSeo(entry: PatternCatalogEntry): RouteSeoMetadata {
@@ -152,6 +211,30 @@ export function resolveRouteSeo(rawPathname: string): RouteSeoMetadata {
   if (path.startsWith('/learn/')) {
     const matched = resolvePatternBySlug(getLearnPatternSlugFromPath(path));
     if (matched) return buildPatternSeo(matched);
+  }
+
+  if (path === '/blog') {
+    const posts = getPublishedBlogPosts();
+    return makeSeo({
+      kind: 'blog-index',
+      canonicalPath: '/blog',
+      title: `${BRAND_NAME} Blog – Paper Trading, Stock Screener & Chart Guides`,
+      description:
+        'Explore practical guides on paper trading, AI stock screening, technical analysis and chart patterns for Indian stock market learners on Tradedia.',
+      keywords: undefined,
+      ogImageAlt: `${BRAND_NAME} Blog – Indian Stock Market Education & Guides`,
+      structuredData: buildJsonLdGraph([
+        buildOrganizationSchema(),
+        buildWebSiteSchema(),
+        buildBreadcrumbSchema([homeCrumb, { name: 'Blog', path: '/blog' }]),
+        buildBlogCollectionSchema(posts),
+      ]),
+    });
+  }
+
+  if (path.startsWith('/blog/')) {
+    const matched = getBlogPostSummaryBySlug(getBlogSlugFromPath(path));
+    if (matched) return buildBlogArticleSeo(matched);
   }
 
   if (path === '/pricing') {

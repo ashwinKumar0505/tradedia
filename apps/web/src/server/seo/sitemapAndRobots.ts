@@ -1,5 +1,9 @@
 import { getPublicPatternEntries } from '../../features/quiz/utils/patternCatalog';
 import {
+  BLOG_LATEST_MODIFIED_ISO,
+  getPublishedBlogPosts,
+} from '../../lib/blog/generated/blogIndex';
+import {
   CANONICAL_ORIGIN,
   LEGAL_LAST_UPDATED_ISO,
   buildCanonicalUrl,
@@ -46,6 +50,14 @@ export function getSitemapEntries(options?: {
     { loc: buildCanonicalUrl('/learn') },
     ...getPublicPatternEntries().map((pattern) => ({
       loc: buildCanonicalUrl(`/learn/${pattern.slug}`),
+    })),
+    {
+      loc: buildCanonicalUrl('/blog'),
+      ...(BLOG_LATEST_MODIFIED_ISO ? { lastmod: BLOG_LATEST_MODIFIED_ISO } : {}),
+    },
+    ...getPublishedBlogPosts().map((post) => ({
+      loc: buildCanonicalUrl(`/blog/${post.slug}`),
+      lastmod: post.updatedAt || post.publishedAt,
     })),
     { loc: buildCanonicalUrl('/pricing') },
     { loc: buildCanonicalUrl('/contact'), lastmod: LEGAL_LAST_UPDATED_ISO },
@@ -106,6 +118,7 @@ export function renderRobotsTxt(options?: { host?: string }): string {
     'Allow: /paper-trading-india',
     'Allow: /ai-stock-screener',
     'Allow: /guess-the-chart',
+    'Allow: /blog',
     'Allow: /images/',
     'Allow: /assets/',
     'Disallow: /api/',

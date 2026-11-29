@@ -73,7 +73,53 @@ export interface FeatureCtaClickPayload {
 export interface ProductNavigationPayload {
   sourcePage: string;
   targetPage: string;
-  navLocation: 'homepage_section' | 'feature_related' | 'footer' | 'inline';
+  navLocation: 'homepage_section' | 'feature_related' | 'footer' | 'inline' | 'blog';
+}
+
+export interface BlogListViewPayload {
+  sourcePage: string;
+}
+
+export interface BlogArticleViewPayload {
+  articleSlug: string;
+  articleTitle: string;
+  category: string;
+  sourcePage: string;
+}
+
+export interface BlogSearchPayload {
+  sourcePage: string;
+  query: string;
+  resultCount: number;
+}
+
+export interface BlogCategoryFilterPayload {
+  category: string;
+  sourcePage: string;
+}
+
+export interface BlogCtaClickPayload {
+  articleSlug?: string;
+  category?: string;
+  ctaType: string;
+  destinationPath: string;
+  sourcePage: string;
+}
+
+export interface BlogSharePayload {
+  articleSlug: string;
+  articleTitle: string;
+  category: string;
+  shareMethod: 'native' | 'copy_link';
+  sourcePage: string;
+}
+
+export interface BlogReadProgressPayload {
+  articleSlug: string;
+  articleTitle: string;
+  category: string;
+  scrollPercentage: 50 | 90;
+  sourcePage: string;
 }
 
 export interface PaperTradeActivityPayload {

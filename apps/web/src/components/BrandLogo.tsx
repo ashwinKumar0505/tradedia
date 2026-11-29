@@ -12,7 +12,7 @@ export const BrandLogo: React.FC<LogoProps> = ({
   return (
     <div
       onClick={onClick}
-      className={`flex items-center gap-2 sm:gap-2.5 select-none transition-transform active:scale-[0.98] ${
+      className={`flex items-center gap-1.5 sm:gap-2.5 select-none transition-transform active:scale-[0.98] ${
         onClick ? 'cursor-pointer hover:opacity-95' : ''
       } ${className}`}
     >
@@ -24,12 +24,12 @@ export const BrandLogo: React.FC<LogoProps> = ({
         width={36}
         height={36}
         decoding="async"
-        className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 object-contain drop-shadow-xs"
+        className="w-7 h-7 sm:w-9 sm:h-9 shrink-0 object-contain drop-shadow-xs"
       />
 
       {/* Tradedia Wordmark */}
       <div className="flex items-center gap-1.5">
-        <span className="font-extrabold text-base sm:text-xl tracking-tight whitespace-nowrap text-[#15241D] dark:text-white font-sans">
+        <span className="font-extrabold text-[15px] sm:text-xl tracking-tight whitespace-nowrap text-[#15241D] dark:text-white font-sans">
           Tradedia
         </span>
       </div>

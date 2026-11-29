@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Crown, LogOut, User, Wallet } from 'lucide-react';
 import type { SubscriptionPlanConfig, SubscriptionTier } from '../../lib/subscription';
 import { navigate } from '../../lib/navigation';
@@ -6,6 +6,7 @@ import type { UserProfile } from '../../types/market';
 
 interface UserProfileDropdownProps {
   user: UserProfile;
+  balance: number;
   planConfig: SubscriptionPlanConfig;
   subscriptionTier: SubscriptionTier;
   tierBadgeClass: string;
@@ -16,6 +17,7 @@ interface UserProfileDropdownProps {
 
 export const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
   user,
+  balance,
   planConfig,
   subscriptionTier,
   tierBadgeClass,
@@ -23,6 +25,14 @@ export const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
   onOpenWallet,
   onLogOut,
 }) => {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   const upgradeLabel =
     subscriptionTier === 'advanced'
       ? 'Manage Subscription'
@@ -33,7 +43,11 @@ export const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
   return (
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
-      <div className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-[#111C17] rounded-2xl shadow-2xl border border-emerald-900/15 dark:border-[#20332A] py-2 z-50 text-left">
+      <div
+        role="menu"
+        aria-label="Account menu"
+        className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-[#111C17] rounded-2xl shadow-2xl border border-emerald-900/15 dark:border-[#20332A] py-2 z-50 text-left"
+      >
         {/* Account Header */}
         <div className="px-4 py-3 border-b border-emerald-900/10 dark:border-[#20332A] space-y-1">
           <div className="flex items-center justify-between gap-2">
@@ -46,6 +60,12 @@ export const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
           </div>
           <div className="text-xs text-[#5B7066] dark:text-[#9AB0A5] truncate">
             {user.email || (user.phone ? `+91 ${user.phone}` : 'Tradedia Account')}
+          </div>
+          <div className="flex items-center justify-between pt-1 text-xs">
+            <span className="text-[#5B7066] dark:text-[#8EA69A]">Virtual Cash</span>
+            <span className="font-mono font-bold text-[#00B386] dark:text-[#00D09C]">
+              ₹{balance.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+            </span>
           </div>
         </div>
 

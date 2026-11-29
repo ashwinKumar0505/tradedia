@@ -64,7 +64,12 @@ export function useRouteSeo(pathname: string): void {
     document.title = seo.title;
 
     upsertMeta('name', 'description', seo.description);
-    upsertMeta('name', 'keywords', seo.keywords);
+    if (seo.keywords) {
+      upsertMeta('name', 'keywords', seo.keywords);
+    } else {
+      removeMeta('name', 'keywords');
+    }
+    upsertMeta('name', 'author', seo.articleAuthor || BRAND_NAME);
     upsertMeta('name', 'robots', seo.robots);
     upsertCanonical(seo.canonicalUrl);
 
@@ -76,8 +81,24 @@ export function useRouteSeo(pathname: string): void {
     upsertMeta('property', 'og:image:alt', seo.ogImageAlt);
     upsertMeta('property', 'og:image:width', String(DEFAULT_OG_IMAGE_WIDTH));
     upsertMeta('property', 'og:image:height', String(DEFAULT_OG_IMAGE_HEIGHT));
-    upsertMeta('property', 'og:image:type', DEFAULT_OG_IMAGE_TYPE);
+    upsertMeta('property', 'og:image:type', seo.ogImageType || DEFAULT_OG_IMAGE_TYPE);
     upsertMeta('property', 'og:locale', 'en_IN');
+
+    if (seo.articlePublishedAt) {
+      upsertMeta('property', 'article:published_time', seo.articlePublishedAt);
+    } else {
+      removeMeta('property', 'article:published_time');
+    }
+    if (seo.articleModifiedAt) {
+      upsertMeta('property', 'article:modified_time', seo.articleModifiedAt);
+    } else {
+      removeMeta('property', 'article:modified_time');
+    }
+    if (seo.articleSection) {
+      upsertMeta('property', 'article:section', seo.articleSection);
+    } else {
+      removeMeta('property', 'article:section');
+    }
 
     if (seo.canonicalUrl) {
       upsertMeta('property', 'og:url', seo.canonicalUrl);
