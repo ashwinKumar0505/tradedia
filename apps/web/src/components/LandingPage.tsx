@@ -16,25 +16,27 @@ export const LandingPage: React.FC = () => {
   const model = useLandingPage();
   return (
     <div className="min-h-[calc(100dvh-var(--workspace-header-height,65px))] w-full max-w-full overflow-x-clip bg-[#F3F6F4] dark:bg-[#0B1310] text-[#15241D] dark:text-[#E9F2EE] font-sans transition-colors selection:bg-[#00D09C]/20 selection:text-[#00D09C]">
-      <LandingHero {...model} />
+      <main>
+        <LandingHero {...model} />
 
-      <LandingTicker {...model} />
+        <LandingTicker {...model} />
 
-      <LandingTrading {...model} />
+        <LandingTrading {...model} />
 
-      <LandingScreener {...model} />
+        <LandingScreener {...model} />
 
-      <LandingLearn />
+        <LandingLearn />
 
-      <LearningSection onStartTrading={model.handleGetStarted} />
+        <LearningSection onStartTrading={model.handleGetStarted} />
 
-      <LandingPricing {...model} />
+        <LandingPricing {...model} />
 
-      <LandingFAQ {...model} />
+        <LandingFAQ {...model} />
 
-      <HomepageBlogSection />
+        <HomepageBlogSection />
 
-      <LandingCTA {...model} />
+        <LandingCTA {...model} />
+      </main>
 
       <LandingFooter />
     </div>

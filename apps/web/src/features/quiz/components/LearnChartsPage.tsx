@@ -1,17 +1,20 @@
 import {
-ArrowRight,
-GraduationCap,
-Menu,
-Sparkles
+  ArrowRight,
+  FileText,
+  GraduationCap,
+  Menu,
+  Sparkles,
 } from 'lucide-react';
 import { LockedFeatureCard } from '../../../components/LockedFeatureCard';
 import { Button } from '../../../components/ui/button';
-import { navigate } from '../../../lib/navigation';
-import { DifficultyLevel,GameMode } from '../types/trading';
+import { AppLink, navigate, usePathname } from '../../../lib/navigation';
+import { LEARN_CHARTS_SEO_INTRO } from '../data/learnChartsGuideData';
+import type { DifficultyLevel, GameMode } from '../types/trading';
 import { PATTERN_TEMPLATES } from '../utils/dataGenerator';
 
 import { usePatternLesson } from '../hooks/usePatternLesson';
 import { shortName } from '../utils/patternCatalog';
+import { LearnChartsSeoGuide } from './LearnChartsSeoGuide';
 import { PatternCatalog } from './PatternCatalog';
 import { PatternDemonstration } from './PatternDemonstration';
 import { PatternExplanation } from './PatternExplanation';
@@ -22,6 +25,8 @@ interface Props {
 }
 
 export function LearnChartsPage({ onStartQuiz }: Props) {
+  const pathname = usePathname();
+  const isLearnHub = pathname === '/learn';
   const lesson = usePatternLesson();
   const { setSidebarOpen, pattern, isCurrentPatternLocked } = lesson;
   return (
@@ -74,6 +79,25 @@ export function LearnChartsPage({ onStartQuiz }: Props) {
 
         {/* Ordered Lesson Content: 1. Title -> 2. Description -> 3. Why the Chart -> 4. Interactive Chart */}
         <main className="mx-auto w-full max-w-[1920px] px-4 py-6 sm:px-8 lg:px-10 sm:py-8 space-y-6">
+          {isLearnHub && (
+            <header className="rounded-2xl border border-[#e2eae6] dark:border-[#20332a] bg-white dark:bg-[#111c17] p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-1.5 max-w-3xl">
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#15241d] dark:text-white">
+                  {LEARN_CHARTS_SEO_INTRO.h1}
+                </h1>
+                <p className="text-xs sm:text-sm leading-relaxed text-[#5b7066] dark:text-[#9ab0a5]">
+                  {LEARN_CHARTS_SEO_INTRO.subtitle}
+                </p>
+              </div>
+              <AppLink
+                href="/chart-patterns-pdf"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#00b386]/40 dark:border-[#00d09c]/40 bg-[#00b386]/10 dark:bg-[#00d09c]/10 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#008f6b] dark:text-[#00d09c] hover:bg-[#00b386]/20 transition-colors shrink-0 w-fit"
+              >
+                <FileText className="w-4 h-4" aria-hidden="true" />
+                <span>Free Chart Patterns PDF</span>
+              </AppLink>
+            </header>
+          )}
           {isCurrentPatternLocked ? (
             <LockedFeatureCard
               requiredTier="beginner"
@@ -86,11 +110,12 @@ export function LearnChartsPage({ onStartQuiz }: Props) {
               ]}
             />
           ) : (
-          <>
-      <PatternExplanation {...lesson} />
-      <PatternDemonstration {...lesson} />
-          </>
+            <>
+              <PatternExplanation {...lesson} headingLevel={isLearnHub ? 'h2' : 'h1'} />
+              <PatternDemonstration {...lesson} />
+            </>
           )}
+          <LearnChartsSeoGuide />
         </main>
       </div>
     </div>

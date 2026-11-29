@@ -63,6 +63,17 @@ export interface FeatureLandingContent {
   audienceTitle: string;
   audienceSubtitle: string;
   audience: readonly FeatureCardItem[];
+  insightsSection?: {
+    id: string;
+    title: string;
+    subtitle: string;
+    items: readonly FeatureCardItem[];
+  };
+  readingSection?: {
+    title: string;
+    subtitle: string;
+    links: readonly RelatedLinkItem[];
+  };
   faqsTitle: string;
   faqs: readonly FeatureFaqItem[];
   relatedLinks: readonly RelatedLinkItem[];

@@ -14,7 +14,10 @@ export function WorkspaceHeader() {
   const isScreener = pathname.startsWith('/screener') || pathname === '/ai-stock-screener';
   const isTrade =
     pathname === '/trade' || pathname.startsWith('/trade/') || pathname === '/paper-trading-india';
-  const isLearn = pathname === '/learn' || pathname.startsWith('/learn/');
+  const isLearn =
+    pathname === '/learn' ||
+    pathname.startsWith('/learn/') ||
+    pathname === '/chart-patterns-pdf';
   const isQuiz = pathname === '/quiz' || pathname === '/quiz/play' || pathname === '/guess-the-chart';
   const isBlog = pathname === '/blog' || pathname.startsWith('/blog/');
   const isPricing = pathname === '/pricing';

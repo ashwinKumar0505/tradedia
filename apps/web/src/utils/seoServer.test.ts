@@ -112,11 +112,12 @@ test('Express serves sitemap.xml, robots.txt, per-route SEO HTML, canonical redi
   assert.ok(pattern.body.includes('"@type":"LearningResource"'));
   assert.ok(pattern.body.includes('Entry Trigger:'));
 
-  // 3b. Dedicated public feature landing pages
+  // 3b. Dedicated public feature landing pages & educational resources
   for (const [route, heading, ctaHref] of [
-    ['/paper-trading-india', 'Paper Trading in India.', 'href="/trade"'],
-    ['/ai-stock-screener', 'AI-Powered Stock Screener', 'href="/screener"'],
-    ['/guess-the-chart', 'Guess the Chart.', 'href="/quiz"'],
+    ['/paper-trading-india', 'Free Paper Trading Platform in India', 'href="/trade"'],
+    ['/ai-stock-screener', 'AI Stock Screener for Indian Stocks', 'href="/screener"'],
+    ['/guess-the-chart', 'Guess the Chart – Test Your Chart Reading Skills', 'href="/quiz"'],
+    ['/chart-patterns-pdf', 'Free Trading Chart Patterns PDF', 'href="/downloads/tradedia-chart-patterns-cheat-sheet.pdf"'],
   ]) {
     const res = await invokeExpress(app, route, { Host: 'www.tradedia.in' });
     assert.equal(res.status, 200);
@@ -126,6 +127,12 @@ test('Express serves sitemap.xml, robots.txt, per-route SEO HTML, canonical redi
     assert.ok(res.body.includes(heading));
     assert.ok(res.body.includes(ctaHref));
   }
+
+  const learnHub = await invokeExpress(app, '/learn', { Host: 'www.tradedia.in' });
+  assert.equal(learnHub.status, 200);
+  assert.ok(learnHub.body.includes('<h1>Learn Stock Market Chart Patterns</h1>'));
+  assert.ok(learnHub.body.includes('href="/chart-patterns-pdf"'));
+  assert.ok(learnHub.body.includes('href="/blog/how-to-read-candlestick-charts"'));
 
   // 4. Canonical redirects (apex -> www, alias -> canonical, trailing slash)
   const apex = await invokeExpress(app, '/pricing', { Host: 'tradedia.in' });

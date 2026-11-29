@@ -8,24 +8,39 @@ import type { FeatureLandingContent, FeatureLandingRoute, RelatedLinkItem } from
 export const FeatureRelatedSection: React.FC<{
   sourceRoute: FeatureLandingRoute;
   links: readonly RelatedLinkItem[];
-}> = ({ sourceRoute, links }) => (
+  heading?: string;
+  subtitle?: string;
+  headingId?: string;
+  surfaceTint?: boolean;
+}> = ({
+  sourceRoute,
+  links,
+  heading = 'Explore More Tradedia Learning Tools',
+  subtitle = 'Every module connects inside one unified Indian stock market education workspace.',
+  headingId = 'related-tools-heading',
+  surfaceTint = true,
+}) => (
   <section
-    aria-labelledby="related-tools-heading"
-    className="py-14 px-4 sm:px-6 lg:px-8 bg-white dark:bg-[#0E1713] border-t border-emerald-900/10 dark:border-[#20332A]"
+    aria-labelledby={headingId}
+    className={`py-14 px-4 sm:px-6 lg:px-8 border-t border-emerald-900/10 dark:border-[#20332A] ${
+      surfaceTint ? 'bg-white dark:bg-[#0E1713]' : ''
+    }`}
   >
     <div className="max-w-[1880px] mx-auto space-y-6 text-left">
       <div className="space-y-1">
         <h2
-          id="related-tools-heading"
+          id={headingId}
           className={`text-xl sm:text-2xl font-extrabold tracking-tight ${textStrong}`}
         >
-          Explore More Tradedia Learning Tools
+          {heading}
         </h2>
-        <p className={`text-sm ${textMuted}`}>
-          Every module connects inside one unified Indian stock market education workspace.
-        </p>
+        <p className={`text-sm ${textMuted}`}>{subtitle}</p>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div
+        className={`grid grid-cols-1 gap-5 ${
+          links.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'
+        }`}
+      >
         {links.map((item) => (
           <div key={item.href} className={`rounded-2xl p-5 flex flex-col justify-between gap-4 ${surface}`}>
             <div className="space-y-1.5">

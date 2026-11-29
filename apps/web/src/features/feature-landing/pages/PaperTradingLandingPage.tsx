@@ -42,10 +42,28 @@ export const PaperTradingLandingPage: React.FC = () => (
         subtitle={PAPER_TRADING_CONTENT.audienceSubtitle}
         items={PAPER_TRADING_CONTENT.audience}
       />
+      {PAPER_TRADING_CONTENT.insightsSection && (
+        <FeatureCardsSection
+          id={PAPER_TRADING_CONTENT.insightsSection.id}
+          title={PAPER_TRADING_CONTENT.insightsSection.title}
+          subtitle={PAPER_TRADING_CONTENT.insightsSection.subtitle}
+          items={PAPER_TRADING_CONTENT.insightsSection.items}
+        />
+      )}
       <FeatureFaqSection
         title={PAPER_TRADING_CONTENT.faqsTitle}
         faqs={PAPER_TRADING_CONTENT.faqs}
       />
+      {PAPER_TRADING_CONTENT.readingSection && (
+        <FeatureRelatedSection
+          sourceRoute={PAPER_TRADING_CONTENT.route}
+          links={PAPER_TRADING_CONTENT.readingSection.links}
+          heading={PAPER_TRADING_CONTENT.readingSection.title}
+          subtitle={PAPER_TRADING_CONTENT.readingSection.subtitle}
+          headingId="paper-reading-guides-heading"
+          surfaceTint={false}
+        />
+      )}
       <FeatureRelatedSection
         sourceRoute={PAPER_TRADING_CONTENT.route}
         links={PAPER_TRADING_CONTENT.relatedLinks}

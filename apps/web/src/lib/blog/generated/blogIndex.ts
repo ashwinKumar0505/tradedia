@@ -201,7 +201,7 @@ export const BLOG_POSTS: readonly BlogPostSummary[] = [
       "paper-trading-vs-real-trading",
       "ai-stock-screener-for-swing-trading"
     ],
-    "wordCount": 1209,
+    "wordCount": 1227,
     "readingTime": 6,
     "readingTimeLabel": "6 min read"
   }

@@ -24,6 +24,21 @@ export function renderFeatureLandingBody(
         `<li><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.description)}</p></li>`
     )
     .join('');
+  const insightsHtml = content.insightsSection
+    ? `<section><h2>${escapeHtml(content.insightsSection.title)}</h2><p>${escapeHtml(content.insightsSection.subtitle)}</p><ul>${content.insightsSection.items
+        .map(
+          (i) => `<li><h3>${escapeHtml(i.title)}</h3><p>${escapeHtml(i.description)}</p></li>`
+        )
+        .join('')}</ul></section>`
+    : '';
+  const readingHtml = content.readingSection
+    ? `<section><h2>${escapeHtml(content.readingSection.title)}</h2><p>${escapeHtml(content.readingSection.subtitle)}</p><ul>${content.readingSection.links
+        .map(
+          (r) =>
+            `<li><a href="${escapeHtml(r.href)}">${escapeHtml(r.title)}</a> — ${escapeHtml(r.description)}</li>`
+        )
+        .join('')}</ul></section>`
+    : '';
   const faqs = content.faqs
     .map(
       (f) =>
@@ -44,7 +59,9 @@ export function renderFeatureLandingBody(
     `<section><h2>${escapeHtml(content.featuresTitle)}</h2><p>${escapeHtml(content.featuresSubtitle)}</p><ul>${features}</ul></section>`,
     `<section><h2>${escapeHtml(content.stepsTitle)}</h2><p>${escapeHtml(content.stepsSubtitle)}</p><ol>${steps}</ol></section>`,
     `<section><h2>${escapeHtml(content.audienceTitle)}</h2><p>${escapeHtml(content.audienceSubtitle)}</p><ul>${audience}</ul></section>`,
+    insightsHtml,
     `<section><h2>${escapeHtml(content.faqsTitle)}</h2>${faqs}</section>`,
+    readingHtml,
     `<section><h2>Explore More Tradedia Learning Tools</h2><ul>${related}</ul></section>`,
     `<section><h2>${escapeHtml(content.finalCta.title)}</h2><p>${escapeHtml(content.finalCta.description)}</p><p><a href="${escapeHtml(content.primaryCta.href)}">${escapeHtml(content.primaryCta.label)}</a></p><p>${escapeHtml(content.finalCta.disclaimer)}</p></section>`,
     '</main>',

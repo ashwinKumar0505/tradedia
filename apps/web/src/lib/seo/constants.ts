@@ -22,6 +22,7 @@ export const TWITTER_CARD_TYPE = 'summary_large_image';
 
 export const LEGAL_LAST_UPDATED_DISPLAY = 'November 14, 2026';
 export const LEGAL_LAST_UPDATED_ISO = '2026-11-14';
+export const CHART_PATTERNS_PDF_UPDATED_ISO = '2026-11-29';
 
 export function buildCanonicalUrl(pathname: string): string {
   const normalized = pathname.startsWith('/') ? pathname : `/${pathname}`;

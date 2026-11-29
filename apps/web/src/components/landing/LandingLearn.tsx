@@ -122,6 +122,20 @@ return (
                   <span>Play Guess the Chart →</span>
                 </AppLink>
                 <AppLink
+                  href="/chart-patterns-pdf"
+                  onClick={() =>
+                    trackProductNavigation({
+                      sourcePage: '/',
+                      targetPage: '/chart-patterns-pdf',
+                      navLocation: 'homepage_section',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-2 py-2 text-xs sm:text-sm font-extrabold text-[#00B386] dark:text-[#00D09C] hover:underline"
+                >
+                  <span>Free Chart Patterns PDF</span>
+                  <ArrowRight className="w-4 h-4" />
+                </AppLink>
+                <AppLink
                   href="/guess-the-chart"
                   onClick={() =>
                     trackProductNavigation({

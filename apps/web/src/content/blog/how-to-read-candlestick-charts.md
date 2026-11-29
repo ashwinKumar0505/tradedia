@@ -152,6 +152,6 @@ A pattern in the middle of random sideways chop carries little weight compared w
 
 Passive reading fades quickly; active visual repetition builds real chart fluency:
 
-1. **Study structured pattern rules:** Explore Tradedia's [Learn Chart Patterns Library](/learn) — 8 beginner patterns are open free without login (and 21 reversal, continuation, bilateral, and candlestick patterns are available across plans) with entry, stop-loss, and target rules.
+1. **Study structured pattern rules:** Explore Tradedia's [Learn Chart Patterns Library](/learn) — 8 beginner patterns are open free without login (and 21 reversal, continuation, bilateral, and candlestick patterns are available across plans) with entry, stop-loss, and target rules. You can also download our [free Trading Chart Patterns PDF cheat sheet](/chart-patterns-pdf) for quick offline or printed reference.
 2. **Train active recall with Guess the Chart:** In [Guess the Chart](/guess-the-chart), inspect synthetic developing setups, commit to UP or DOWN *before* seeing the outcome, watch the next 20 candles play out, and beat hindsight bias.
 3. **Apply chart study virtually:** Combine chart reading with risk-free simulated orders on the [Tradedia Paper Trading platform](/paper-trading-india) or follow our [7-day paper trading plan](/blog/practise-stock-trading-without-real-money).

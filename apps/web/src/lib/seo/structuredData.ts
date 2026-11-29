@@ -166,6 +166,33 @@ export function buildPatternLearningResourceSchema(entry: PatternCatalogEntry): 
   };
 }
 
+export function buildChartPatternsPdfSchema(options: {
+  pagePath: string;
+  pdfPath: string;
+  imagePath: string;
+  dateModified: string;
+}): JsonLdObject {
+  const pageUrl = buildCanonicalUrl(options.pagePath);
+  return {
+    '@type': ['LearningResource', 'DigitalDocument'],
+    '@id': `${pageUrl}#document`,
+    name: `${BRAND_NAME} Chart Patterns Cheat Sheet (PDF)`,
+    description:
+      'Download a free trading chart patterns PDF from Tradedia featuring candlestick, bullish, bearish, reversal and continuation patterns with visual examples.',
+    url: pageUrl,
+    encodingFormat: 'application/pdf',
+    contentUrl: `${CANONICAL_ORIGIN}${options.pdfPath}`,
+    image: `${CANONICAL_ORIGIN}${options.imagePath}`,
+    inLanguage: 'en-IN',
+    isAccessibleForFree: true,
+    learningResourceType: 'Cheat Sheet',
+    educationalLevel: 'Beginner to Intermediate',
+    dateModified: options.dateModified,
+    publisher: { '@id': ORG_ID },
+    provider: { '@id': ORG_ID },
+  };
+}
+
 export function buildFaqPageSchema(
   faqs: ReadonlyArray<{ q: string; a: string }>
 ): JsonLdObject {

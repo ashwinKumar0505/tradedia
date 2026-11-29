@@ -24,6 +24,9 @@ const ScreenerLandingPage = lazy(
 const GuessChartLandingPage = lazy(
   () => import('../features/feature-landing/pages/GuessChartLandingPage')
 );
+const ChartPatternsPdfPage = lazy(
+  () => import('../features/resources/pages/ChartPatternsPdfPage')
+);
 
 export const WorkspaceContent: React.FC = () => {
   const { user } = useTrading();
@@ -50,6 +53,20 @@ export const WorkspaceContent: React.FC = () => {
         ) : (
           <GuessChartLandingPage />
         )}
+      </Suspense>
+    );
+  }
+
+  if (pathname === '/chart-patterns-pdf') {
+    return (
+      <Suspense
+        fallback={
+          <LoadingState className="p-12 text-center text-slate-500 dark:text-[#9ab0a5]">
+            Loading Chart Patterns PDF…
+          </LoadingState>
+        }
+      >
+        <ChartPatternsPdfPage />
       </Suspense>
     );
   }

@@ -14,9 +14,13 @@ import { navigate } from '../../../lib/navigation';
 
 import type { PatternLesson } from '../hooks/usePatternLesson';
 
-type Props = Pick<PatternLesson, 'category' | 'pattern' | 'isBullish'>;
+type Props = Pick<PatternLesson, 'category' | 'pattern' | 'isBullish'> & {
+  headingLevel?: 'h1' | 'h2';
+};
 
-export function PatternExplanation({ category, pattern, isBullish }: Props) {
+export function PatternExplanation({ pattern, isBullish, headingLevel = 'h1' }: Props) {
+  const TitleTag = headingLevel;
+  const SectionTag = headingLevel === 'h1' ? 'h2' : 'h3';
   return <>
           {/* 1. TITLE SECTION */}
           <section className="rounded-2xl border border-[#1d3a2d] bg-gradient-to-br from-[#0f2a1f] via-[#133628] to-[#0d241b] p-6 sm:p-7 text-white shadow-md">
@@ -41,9 +45,9 @@ export function PatternExplanation({ category, pattern, isBullish }: Props) {
                   </span>
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                  { pattern.name }
-                </h1>
+                <TitleTag className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                  {pattern.name}
+                </TitleTag>
                 <p className="text-sm text-[#9ab0a5]">
                   Plain-English meaning: <strong className="text-white">{pattern.simpleName}</strong> · Category:{' '}
                   <strong className="text-white">{pattern.category}</strong>
@@ -65,10 +69,10 @@ export function PatternExplanation({ category, pattern, isBullish }: Props) {
 
           {/* 2. DESCRIPTION SECTION */}
           <section className="rounded-2xl border border-[#e2eae6] dark:border-[#20332a] bg-white dark:bg-[#111c17] p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#00b386] dark:text-[#00d09c]">
-              <BookOpen className="w-4 h-4" />
+            <SectionTag className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#00b386] dark:text-[#00d09c]">
+              <BookOpen className="w-4 h-4" aria-hidden="true" />
               <span>Pattern Description</span>
-            </div>
+            </SectionTag>
             <p className="text-sm sm:text-[15px] leading-7 text-[#15241d] dark:text-[#e9f2ee]">
               {pattern.explanation}
             </p>
@@ -86,10 +90,10 @@ export function PatternExplanation({ category, pattern, isBullish }: Props) {
           {/* 3. WHY THIS CHART WORKS & TRADE PLAN */}
           <section className="rounded-2xl border border-[#e2eae6] dark:border-[#20332a] bg-white dark:bg-[#111c17] p-5 sm:p-6 shadow-xs space-y-5">
             <div>
-              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#00b386] dark:text-[#00d09c]">
-                <Eye className="w-4 h-4" />
+              <SectionTag className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#00b386] dark:text-[#00d09c]">
+                <Eye className="w-4 h-4" aria-hidden="true" />
                 <span>Why This Chart Pattern Works</span>
-              </div>
+              </SectionTag>
               <p className="mt-2.5 text-sm sm:text-[15px] leading-7 text-[#15241d] dark:text-[#e9f2ee]">
                 {pattern.keyObservation}
               </p>

@@ -9,57 +9,65 @@ export const FEATURE_LANDING_META: Record<
 > = {
   '/paper-trading-india': {
     label: 'Paper Trading India',
-    title: `Paper Trading in India – Virtual Stock Trading Simulator | ${BRAND_NAME}`,
+    title: `Free Paper Trading in India – Virtual Trading | ${BRAND_NAME}`,
     description:
-      "Practise stock trading with virtual money on Tradedia, India's paper trading platform. Start free with ₹1,00,000 virtual capital and realistic NSE charges.",
+      'Practice stock trading with virtual money on Tradedia. Explore paper trading in India, test trading strategies and build confidence without risking real money.',
     keywords:
-      'paper trading India, paper trading platform, virtual stock trading, stock market simulator, paper trading for beginners, practise stock trading with virtual money, Tradedia',
-    ogImageAlt: `${BRAND_NAME} Paper Trading platform for Indian stocks`,
+      'paper trading India, free paper trading website India, virtual stock trading India, free paper trading account India, best paper trading platform in India, Tradedia',
+    ogImageAlt: `${BRAND_NAME} Free Paper Trading platform for Indian stocks`,
   },
   '/ai-stock-screener': {
-    label: 'AI-Powered Stock Screener',
-    title: `AI-Powered Stock Screener India – Swing, Intraday & Analysis | ${BRAND_NAME}`,
+    label: 'AI Stock Screener',
+    title: `AI Stock Screener India – Intraday & Swing | ${BRAND_NAME}`,
     description:
-      "Scan Nifty 500 stocks with Tradedia's AI-powered stock screener for India. Study swing setups, 15-minute intraday signals, indicators, and 2-year backtests.",
+      "Explore Tradedia's AI-powered stock screener for Indian stocks. Discover intraday and swing trading setups using technical indicators and chart patterns.",
     keywords:
-      'AI-powered stock screener, stock screener India, technical analysis stock screener, swing trading stock screener, intraday stock screener, AI stock analysis, Tradedia',
-    ogImageAlt: `${BRAND_NAME} AI-Powered Stock Screener for NSE equities`,
+      'AI stock screener, AI stock screener India, stock screener Indian stocks, intraday stock screener, swing stock screener, bullish stock screener, Tradedia',
+    ogImageAlt: `${BRAND_NAME} AI Stock Screener for Indian equities`,
   },
   '/guess-the-chart': {
     label: 'Guess the Chart Quiz',
-    title: `Guess the Chart – Interactive Candlestick & Chart Pattern Quiz | ${BRAND_NAME}`,
+    title: `Guess the Chart – Stock Market Chart Quiz | ${BRAND_NAME}`,
     description:
-      "Test your instincts with Tradedia's Guess the Chart stock market quiz. Practice 21 candlestick and chart patterns interactively with instant reveals and rules.",
+      "Test your chart reading skills with Tradedia's Guess the Chart stock market quiz. Practice 21 candlestick and chart patterns with instant candle reveals.",
     keywords:
-      'Guess the Chart, stock market quiz, chart pattern quiz, candlestick pattern quiz, technical analysis quiz, interactive chart pattern learning, Tradedia',
-    ogImageAlt: `${BRAND_NAME} Guess the Chart interactive candlestick pattern quiz`,
+      'Guess the Chart, chart pattern quiz, stock market quiz, candlestick quiz, trading quiz, trading practice game, Tradedia',
+    ogImageAlt: `${BRAND_NAME} Guess the Chart interactive stock market chart quiz`,
   },
 };
 
 export const CORE_KEYWORDS =
-  'Tradedia, paper trading in India, virtual trading India, AI-powered stock screener, NSE stock screener, learn chart patterns, candlestick patterns, Nifty 500 analysis';
+  'Tradedia, paper trading in India, virtual trading India, AI stock screener India, NSE stock screener, learn chart patterns, candlestick patterns, Nifty 500 analysis';
 
 export const PUBLIC_PAGE_COPY = {
   home: {
-    title: `${BRAND_NAME} – Paper Trading in India, AI-Powered Stock Screener & Chart Patterns`,
+    title: `${BRAND_NAME} – Paper Trading in India, AI Stock Screener & Chart Patterns`,
     description:
-      'Practice paper trading in India with virtual capital, scan Nifty 500 stocks using the Tradedia AI-powered stock screener, and learn chart patterns interactively.',
+      'Practice paper trading in India with virtual capital, scan Nifty 500 stocks using the Tradedia AI stock screener, and learn chart patterns interactively.',
     keywords: CORE_KEYWORDS,
   },
   learnHub: {
-    title: `Learn Chart Patterns – 21 Candlestick & Price Action Guides | ${BRAND_NAME}`,
+    title: `Learn Trading Chart & Candlestick Patterns | ${BRAND_NAME}`,
     description:
-      'Learn chart patterns with the Tradedia interactive library. Study 21 reversal, continuation, bilateral, and candlestick setups with entry, stop-loss, and target rules.',
+      'Learn stock market chart patterns and candlestick setups on Tradedia. Study bullish, bearish, reversal, continuation, and breakout patterns with clear rules.',
     keywords:
-      'learn chart patterns, candlestick pattern library, reversal patterns, continuation patterns, price action guide India, Tradedia',
-    ogImageAlt: `Learn Chart Patterns on ${BRAND_NAME}`,
+      'chart patterns, trading chart patterns, stock market chart patterns, candlestick trading chart patterns, bullish chart patterns, bearish chart patterns, reversal chart patterns, continuation chart patterns, breakout chart patterns, Tradedia',
+    ogImageAlt: `Learn Stock Market Chart Patterns on ${BRAND_NAME}`,
+  },
+  chartPatternsPdf: {
+    title: `Free Trading Chart Patterns PDF & Cheat Sheet | ${BRAND_NAME}`,
+    description:
+      'Download a free trading chart patterns PDF from Tradedia featuring candlestick, bullish, bearish, reversal and continuation patterns with visual examples.',
+    keywords:
+      'chart patterns PDF, candle chart patterns PDF, trading chart patterns PDF, all chart patterns PDF, chart patterns cheat sheet, Tradedia',
+    ogImageAlt: `${BRAND_NAME} Free Trading Chart Patterns PDF & Cheat Sheet`,
   },
   pricing: {
     title: `Pricing & Plans – Paper Trading & AI Stock Screener | ${BRAND_NAME}`,
     description:
       'Compare Tradedia Free, Beginner, and Advanced plans for virtual paper trading in India, AI-powered Nifty 500 stock screening, and interactive chart pattern lessons.',
     keywords:
-      'Tradedia pricing, paper trading app India plans, AI stock screener subscription, virtual trading India, chart pattern library',
+      'Tradedia pricing, paper trading India plans, AI stock screener subscription, virtual trading India, chart pattern library',
     ogImageAlt: `${BRAND_NAME} Pricing & Membership Plans`,
   },
 } as const;

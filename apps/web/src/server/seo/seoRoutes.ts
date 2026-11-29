@@ -103,7 +103,7 @@ export function createProductionPageMiddleware(
     }
 
     const prerenderedPath =
-      seo.statusCode === 200 && (seo.kind === 'blog-index' || seo.kind === 'blog-article')
+      seo.statusCode === 200 && seo.indexable && normalizedPath !== '/'
         ? path.resolve(distPath, normalizedPath.replace(/^\//, ''), 'index.html')
         : null;
 

@@ -2,20 +2,20 @@ import type { FeatureLandingContent } from '../types';
 
 export const SCREENER_LANDING_CONTENT: FeatureLandingContent = {
   route: '/ai-stock-screener',
-  breadcrumbLabel: 'AI-Powered Stock Screener',
-  eyebrow: 'Nifty 500 Technical & AI-Assisted Research',
-  heroTitleStart: 'AI-Powered Stock Screener',
-  heroTitleAccent: 'for Indian Equities.',
+  breadcrumbLabel: 'AI Stock Screener',
+  eyebrow: 'NIFTY 500 Technical & Quantitative Stock Screener',
+  heroTitleStart: 'AI Stock Screener',
+  heroTitleAccent: 'for Indian Stocks',
   heroDescription:
-    'Scan Nifty 500 stocks faster with rule-based technical indicators, 2-year historical strategy backtests, and AI-powered stock analysis — built to help Indian market learners study swing and intraday chart setups objectively.',
+    'Scan Indian stocks faster with Tradedia’s AI-powered stock screener. Discover intraday and swing trading setups across NSE equities using rule-based technical indicators, classical chart pattern recognition, 2-year historical backtests, and plain-English quantitative commentary.',
   heroBullets: [
-    'Swing Scanner across Nifty 500 daily setups',
-    '15-Min Intraday Scanner on top 100 liquid stocks',
-    'AI-assisted Stock Analysis with 2-year backtests',
+    'Swing Stock Screener on daily EOD candles (up to NIFTY 500 coverage)',
+    '15-Min Intraday Stock Screener across the top 100 liquid NSE stocks',
+    'AI Stock Analysis with technical indicators, financials & 2-year backtests',
   ],
   illustration: {
     src: '/images/landing/stock-screener.webp',
-    alt: 'Tradedia AI-Powered Stock Screener illustration showcasing Swing Trading, Intraday Signals, and Stock Analysis with confidence scores and backtest metrics',
+    alt: 'Tradedia AI Stock Screener for Indian stocks showcasing intraday stock screener, swing stock screener, technical indicators, confidence scores, and historical backtests',
     glowVariant: 'blue-cyan',
   },
   primaryCta: {
@@ -28,119 +28,166 @@ export const SCREENER_LANDING_CONTENT: FeatureLandingContent = {
     href: '/pricing',
     ctaId: 'screener_view_pricing',
   },
-  whatIsTitle: 'What Is a Technical Stock Screener?',
+  whatIsTitle: 'What Is an AI Stock Screener for Indian Stocks?',
   whatIsParagraphs: [
-    'A stock screener filters hundreds of listed equities using objective price, volume, and indicator rules so you do not have to inspect 500 charts manually every evening. Instead of relying on tips or guesswork, a technical analysis stock screener surfaces stocks whose current chart structure matches repeatable historical conditions.',
-    'Tradedia combines quantitative multi-indicator scoring, candlestick and breakout pattern detection, 2-year historical strategy backtests, and plain-English AI-powered commentary across Indian NSE stocks — strictly for educational research and chart study.',
+    'A stock screener filters hundreds of NSE-listed equities using objective price, volume, and indicator rules so you do not have to inspect 500 charts manually. Instead of relying on unverified tips, an intraday and swing stock screener highlights Indian stocks whose current chart structure aligns with repeatable technical conditions.',
+    'Tradedia combines quantitative multi-indicator scoring (0–100), classical chart pattern recognition (such as Ascending Triangles, Double Bottoms, Bullish Engulfing, Morning Star, and 20-Day or 55-Day range breakouts), 2-year historical strategy backtests, and plain-English AI-assisted commentary — strictly for educational research.',
   ],
-  featuresTitle: 'Three Integrated Screening & Stock Analysis Modules',
+  featuresTitle: 'Intraday, Swing & Quantitative Stock Screening Modules',
   featuresSubtitle:
-    'Each module inside Tradedia serves a distinct learning timeframe, with clear plan-level access tiers.',
+    'Three integrated modules built for Indian equity research, with transparent plan coverage and refresh rules.',
   features: [
     {
       title: 'Swing Trading Stock Screener',
       badge: 'Daily EOD Candles',
       description:
-        'Evaluates NSE stocks on daily closes for breakout, trend-following, and momentum setups with 0–100 confidence scores, Confirmed vs Watchlist states, and reference entry, target, and stop-loss levels. Free shows Top 3 previews; Beginner unlocks Top 15 (Nifty 200); Advanced unlocks all Nifty 500 + live force refresh.',
+        'Evaluates NSE stocks on daily end-of-day closes for breakout, trend-following, and bullish momentum setups with 0–100 confidence scores, Confirmed vs Watchlist states, and reference entry, target, and stop-loss levels. Free includes Top 3 previews; Beginner unlocks Top 15 across Nifty 200; Advanced covers full NIFTY 500 plus live force refresh.',
     },
     {
       title: '15-Min Intraday Stock Screener',
       badge: 'Top 100 Liquid NSE',
       description:
-        'Scans the 100 most liquid NSE stocks on 15-minute candles during market hours (9:15 AM – 3:30 PM IST) using Session VWAP, EMA-9 pullbacks, opening range breakouts, and volume surges. Beginner unlocks Top 5 picks; Advanced unlocks full results with 5-minute auto-refresh.',
+        'Scans the top 100 liquid NSE stocks on 15-minute candles during market hours (9:15 AM – 3:30 PM IST) using Session VWAP, EMA-9 institutional pullbacks, opening range breakouts (ORB), and Bollinger expansion with volume surges. Beginner unlocks Top 5 signals; Advanced unlocks full results with 5-minute auto-refresh.',
     },
     {
-      title: 'AI Stock Analysis (Any Nifty 500 Symbol)',
+      title: 'AI Stock Analysis (Any NIFTY 500 Symbol)',
       badge: 'Technical + Financials',
       description:
-        'Search any Nifty 500 company for a confidence-scored technical outlook, weighted indicator readings, support and resistance levels, quarterly/annual financials, 2-year historical strategy backtests, and plain-English commentary. Includes 3/day on Free, 15/day on Beginner, and unlimited Advanced Mode on Advanced.',
+        'Search any NIFTY 500 stock for a quantitative technical outlook (Bullish technical setup, Neutral / Wait, or Bearish / Caution), weighted indicator table, support and resistance zones, quarterly/annual financials, and 2-year strategy backtests. Free includes 3 Simple-Mode analyses/day; Beginner unlocks 15/day; Advanced unlocks unlimited Advanced Mode.',
     },
   ],
-  stepsTitle: 'How Stock Screening Works on Tradedia',
-  stepsSubtitle: 'A transparent, repeatable pipeline from raw NSE price history to plain-English study notes.',
+  stepsTitle: 'Quantitative Screening Methodology on Tradedia',
+  stepsSubtitle: 'A transparent, rule-based pipeline from NSE candle history to plain-English technical study notes.',
   steps: [
     {
       step: '01',
-      title: 'Multi-Indicator & Pattern Scanning',
+      title: 'Technical Indicator & Pattern Detection',
       description:
-        'The analytics engine computes moving averages, momentum oscillators, volatility squeezes, VWAP alignment, relative volume, and classical chart structures across NSE data.',
+        'The analytics engine computes EMA 20/50/200, EMA 9, RSI, MACD, Bollinger Bands, 20-day and Session VWAP, relative volume, and classical chart patterns on daily or 15-minute NSE candles.',
     },
     {
       step: '02',
-      title: 'Confidence Scoring & Historical Backtesting',
+      title: 'Weighted Confidence Score & 2-Year Backtests',
       description:
-        'Aligned technical checks are weighted into a 0–100 confidence score alongside reference risk-reward levels and 2-year historical strategy context.',
+        'Aligned technical checks are combined into a 0–100 confidence score with Confirmed or Watchlist tagging, reference risk-reward levels, and 2-year historical strategy context.',
     },
     {
       step: '03',
-      title: 'Plain-English Commentary & Paper Practice',
+      title: 'Plain-English Insights & Paper Trading Handoff',
       description:
-        'Review clear explanations for why a setup triggered, inspect company financials, and optionally test the setup risk-free on the Tradedia Paper Trading Desk.',
+        'Read clear explanations for every indicator weight, check company financials, and send screened setups into the Tradedia Paper Trading Desk to test execution without real risk.',
     },
   ],
-  audienceTitle: 'How the Stock Screener Helps Market Learners',
-  audienceSubtitle: 'Built to shorten the gap between reading indicator definitions and studying live Indian charts.',
+  audienceTitle: 'Available Free Features & Why Learners Use the Screener',
+  audienceSubtitle: 'Explore core Indian stock screening tools for free before deciding whether you need expanded limits.',
   audience: [
     {
-      title: 'Save Hours of Manual Chart Filtering',
+      title: 'Free Plan Screening Access',
+      badge: 'Included Free',
       description:
-        'Focus your study sessions on NSE stocks showing structured trends, consolidations, or breakouts instead of scrolling through 500 symbols blindly.',
+        'Every Free Starter account includes Top 3 Swing Screener signal previews, 3 Simple-Mode AI Stock Analyses per day on NIFTY 500 stocks, and 1-click handoff to Paper Trading.',
     },
     {
-      title: 'Understand Why Each Indicator Matters',
+      title: 'Transparent Indicator Weights',
+      badge: 'Educational Clarity',
       description:
-        'Every technical reading is paired with plain-English explanations and indicator weights so beginners learn how EMA, RSI, MACD, and VWAP work together.',
+        'Instead of opaque scores, each analysis breaks down trend, momentum, volume, and chart pattern contributions in plain English so beginners learn how indicators interact.',
     },
     {
-      title: 'Connect Research Directly to Paper Trading',
+      title: 'Direct Bridge to Virtual Execution',
+      badge: 'Screen → Practise',
       description:
-        'Jump directly from Swing Screener setups and Stock Analysis into the virtual trading desk with one click on every plan (with intraday signal handoff unlocked on Advanced) so you can test execution discipline without real risk.',
+        'Move from Swing Screener setups or Stock Analysis straight to the Paper Trading Desk on every plan (with intraday handoff on Advanced) to rehearse entries and exits safely.',
     },
   ],
-  faqsTitle: 'AI-Powered Stock Screener — Frequently Asked Questions',
+  insightsSection: {
+    id: 'screener-limitations',
+    title: 'Screening Limitations & Risk Disclosures',
+    subtitle:
+      'Quantitative screeners organize market data objectively, but every technical tool carries important boundaries.',
+    items: [
+      {
+        title: 'No Guaranteed Accuracy or Profits',
+        badge: 'Probabilistic Only',
+        description:
+          'Technical indicators and chart patterns reflect historical price and volume behavior. Tradedia never guarantees profitable signals, breakout success, or future stock returns.',
+      },
+      {
+        title: 'Data Cadence & Backtest Limits',
+        badge: 'Methodology',
+        description:
+          'Swing scans rely on daily EOD closes, intraday scans evaluate 15-minute bars (with 5-minute refresh on Advanced), and 2-year backtests cannot anticipate sudden news, earnings gaps, or regime shifts.',
+      },
+      {
+        title: 'Educational Research, Not SEBI Advice',
+        badge: 'Compliance',
+        description:
+          'Tradedia is an educational screening and simulation platform — not a SEBI-registered Research Analyst or Investment Adviser. Always perform independent due diligence.',
+      },
+    ],
+  },
+  faqsTitle: 'AI Stock Screener India — Frequently Asked Questions',
   faqs: [
     {
-      q: 'Are Tradedia screener signals buy/sell tips or SEBI investment advice?',
-      a: 'No. Tradedia is not SEBI-registered and does not provide investment advice or guaranteed calls. All screener outputs, confidence scores, and AI-assisted technical notes are automated educational research based on historical price and volume rules.',
+      q: 'What is included for free in the Tradedia stock screener?',
+      a: 'Free Starter accounts include Top 3 Swing Screener setup previews on daily NSE candles, 3 Simple-Mode Stock Analyses per day across NIFTY 500 stocks, and 1-click handoff into Paper Trading. Beginner (₹299/mo) unlocks Top 15 Nifty 200 swing setups, Top 5 intraday signals, and 15 analyses/day with financials and 2-year backtests. Advanced (₹699/mo) unlocks full NIFTY 500 swing coverage, full Top 100 liquid intraday results with 5-minute auto-refresh, and unlimited Advanced Mode analyses.',
     },
     {
-      q: 'Which Indian stocks and timeframes are supported?',
-      a: 'The Swing Screener and Stock Analysis cover up to Nifty 500 NSE equities using daily candles (with 2-year historical strategy backtests on Beginner and Advanced). The Intraday Screener monitors the top 100 liquid NSE stocks on 15-minute candles during market hours.',
+      q: 'Which timeframes, indicators, and chart patterns does the screener evaluate?',
+      a: 'The Swing Screener uses daily EOD candles and the Intraday Screener uses 15-minute candles during NSE hours (9:15 AM – 3:30 PM IST). Indicators include EMA 20/50/200, EMA 9, RSI, MACD, Bollinger Bands, 20-day and Session VWAP, and relative volume, alongside patterns such as Ascending Triangle, Double Bottom, Bullish Engulfing, Morning Star, Bullish Marubozu, and 20-day or 55-day range breakouts.',
     },
     {
-      q: 'What is included on the Free plan versus Beginner and Advanced?',
-      a: 'Free accounts get Top 3 Swing Screener previews and 3 Simple-Mode Stock Analyses per day. Beginner (₹299/mo) unlocks Top 15 Nifty 200 swing setups, Top 5 intraday signals, and 15 analyses/day with financials and 2-year backtests. Advanced (₹699/mo) unlocks full Nifty 500 scans, 5-minute intraday auto-refresh, and unlimited Advanced Mode analyses.',
+      q: 'Are screener signals guaranteed profitable trades or SEBI stock tips?',
+      a: 'No. Tradedia is not SEBI-registered and does not offer stock tips, personalized investment advice, or guaranteed returns. All confidence scores, reference entry/target/stop-loss levels, and AI-assisted notes are automated educational research.',
     },
     {
-      q: 'Do historical strategy backtests guarantee future stock performance?',
-      a: 'Never. Historical backtests show how fixed technical rules behaved on past NSE price series, but market regimes change and past accuracy never guarantees future results.',
+      q: 'Do 2-year historical strategy backtests predict future stock performance?',
+      a: 'Never. Backtests illustrate how fixed technical rules performed on historical NSE price series, but market conditions evolve and historical win rates do not guarantee future performance.',
     },
   ],
+  readingSection: {
+    title: 'In-Depth Stock Screener Guides',
+    subtitle: 'Learn how to interpret swing and 15-minute intraday screening signals responsibly.',
+    links: [
+      {
+        href: '/blog/ai-stock-screener-for-swing-trading',
+        title: 'How to Use an AI Stock Screener for Swing Trading in India',
+        description: 'Step-by-step guide to filtering daily EOD NSE setups with moving averages, RSI, volume, and backtests.',
+        ctaLabel: 'Read Swing Screener Guide',
+      },
+      {
+        href: '/blog/intraday-stock-screener-guide',
+        title: 'How to Use an Intraday Stock Screener in India',
+        description: 'Understand 15-minute candle scanning, Session VWAP, ORB breakouts, and intraday risk timing rules.',
+        ctaLabel: 'Read Intraday Screener Guide',
+      },
+    ],
+  },
   relatedLinks: [
     {
       href: '/paper-trading-india',
-      title: 'Paper Trading in India',
+      title: 'Free Paper Trading in India',
       description: 'Test screened swing and intraday setups using ₹1L–₹50L virtual capital before risking real money.',
       ctaLabel: 'Explore Paper Trading',
     },
     {
       href: '/learn',
-      title: 'Learn Chart Patterns Library',
-      description: 'Master the exact reversal, continuation, and candlestick structures detected by technical screeners.',
-      ctaLabel: 'Browse Chart Patterns',
+      title: 'Learn Stock Market Chart Patterns',
+      description: 'Master the reversal, continuation, breakout, and candlestick structures detected by technical screeners.',
+      ctaLabel: 'Open Learn Charts',
     },
     {
       href: '/guess-the-chart',
       title: 'Guess the Chart Quiz',
-      description: 'Train your visual chart recognition with interactive candlestick prediction challenges.',
+      description: 'Train your visual chart pattern recognition with interactive candlestick prediction challenges.',
       ctaLabel: 'Explore Guess the Chart',
     },
   ],
   finalCta: {
-    title: 'Ready to Study Nifty 500 Charts with Objective Rules?',
+    title: 'Ready to Screen Indian Stocks with Quantitative Rules?',
     description:
-      'Sign in with a free Tradedia account to preview the Swing Screener and run AI-assisted stock analysis on NSE stocks.',
+      'Create a free Tradedia account in your browser to preview the Swing Stock Screener and run AI-assisted technical analysis on NIFTY 500 stocks.',
     disclaimer:
-      'SEBI & Research Disclaimer: Tradedia is an educational screening and technical analysis platform, not a SEBI-registered Research Analyst, Investment Adviser, or Stock Broker. Screener readings and historical backtests are informational only and never guarantee future returns.',
+      'SEBI & Research Disclaimer: Tradedia is an educational screening and technical analysis platform, not a SEBI-registered Research Analyst, Investment Adviser, or Stock Broker. Screener outputs, technical indicators, and historical backtests are educational only and never guarantee accuracy or future returns.',
   },
 };

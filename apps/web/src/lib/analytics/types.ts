@@ -73,7 +73,14 @@ export interface FeatureCtaClickPayload {
 export interface ProductNavigationPayload {
   sourcePage: string;
   targetPage: string;
-  navLocation: 'homepage_section' | 'feature_related' | 'footer' | 'inline' | 'blog';
+  navLocation: 'homepage_section' | 'feature_related' | 'footer' | 'inline' | 'blog' | 'resource';
+}
+
+export interface ResourceDownloadPayload {
+  resourceId: string;
+  fileType: 'pdf';
+  placement: 'hero' | 'preview' | 'final_cta';
+  sourcePage: string;
 }
 
 export interface BlogListViewPayload {

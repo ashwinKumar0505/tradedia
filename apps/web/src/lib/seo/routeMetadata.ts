@@ -1,6 +1,12 @@
 import { getFeatureLandingContent } from '../../features/feature-landing/data/featureContentMap';
 import type { FeatureLandingRoute } from '../../features/feature-landing/types';
 import { resolvePatternBySlug, type PatternCatalogEntry } from '../../features/quiz/utils/patternCatalog';
+import {
+  CHART_PATTERNS_PDF_CONTENT,
+  CHART_PATTERNS_PDF_FILE,
+  CHART_PATTERNS_PDF_OG_IMAGE,
+  CHART_PATTERNS_PDF_ROUTE,
+} from '../../features/resources/data/chartPatternsPdfContent';
 import { getBlogSlugFromPath } from '../blog/blogRoutes';
 import {
   getBlogPostSummaryBySlug,
@@ -11,6 +17,7 @@ import { canonicalPath, getLearnPatternSlugFromPath } from '../routePaths';
 import {
   BRAND_NAME,
   CANONICAL_ORIGIN,
+  CHART_PATTERNS_PDF_UPDATED_ISO,
   DEFAULT_OG_IMAGE_ALT,
   DEFAULT_OG_IMAGE_TYPE,
   DEFAULT_OG_IMAGE_URL,
@@ -28,6 +35,7 @@ import {
   buildBlogCollectionSchema,
   buildBlogPostingSchema,
   buildBreadcrumbSchema,
+  buildChartPatternsPdfSchema,
   buildFaqPageSchema,
   buildJsonLdGraph,
   buildOrganizationSchema,
@@ -40,7 +48,7 @@ import {
 export type { LegalRouteKey };
 
 export type RouteSeoKind =
-  | 'home' | 'feature-landing' | 'learn-hub' | 'learn-pattern'
+  | 'home' | 'feature-landing' | 'learn-hub' | 'learn-pattern' | 'educational-resource'
   | 'blog-index' | 'blog-article'
   | 'pricing' | 'legal' | 'auth-gated' | 'not-found';
 
@@ -211,6 +219,31 @@ export function resolveRouteSeo(rawPathname: string): RouteSeoMetadata {
   if (path.startsWith('/learn/')) {
     const matched = resolvePatternBySlug(getLearnPatternSlugFromPath(path));
     if (matched) return buildPatternSeo(matched);
+  }
+
+  if (path === CHART_PATTERNS_PDF_ROUTE) {
+    return makeSeo({
+      kind: 'educational-resource',
+      canonicalPath: CHART_PATTERNS_PDF_ROUTE,
+      ...PUBLIC_PAGE_COPY.chartPatternsPdf,
+      ogImage: `${CANONICAL_ORIGIN}${CHART_PATTERNS_PDF_OG_IMAGE}`,
+      ogImageType: inferImageMime(CHART_PATTERNS_PDF_OG_IMAGE),
+      structuredData: buildJsonLdGraph([
+        buildOrganizationSchema(),
+        buildBreadcrumbSchema([
+          homeCrumb,
+          { name: 'Learn Chart Patterns', path: '/learn' },
+          { name: 'Chart Patterns PDF', path: CHART_PATTERNS_PDF_ROUTE },
+        ]),
+        buildChartPatternsPdfSchema({
+          pagePath: CHART_PATTERNS_PDF_ROUTE,
+          pdfPath: CHART_PATTERNS_PDF_FILE,
+          imagePath: CHART_PATTERNS_PDF_OG_IMAGE,
+          dateModified: CHART_PATTERNS_PDF_UPDATED_ISO,
+        }),
+        buildFaqPageSchema(CHART_PATTERNS_PDF_CONTENT.faqs),
+      ]),
+    });
   }
 
   if (path === '/blog') {

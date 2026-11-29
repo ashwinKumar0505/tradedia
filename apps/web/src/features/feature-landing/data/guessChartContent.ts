@@ -3,19 +3,19 @@ import type { FeatureLandingContent } from '../types';
 export const GUESS_CHART_CONTENT: FeatureLandingContent = {
   route: '/guess-the-chart',
   breadcrumbLabel: 'Guess the Chart Quiz',
-  eyebrow: 'Interactive Chart Pattern Quiz Arena',
-  heroTitleStart: 'Guess the Chart.',
-  heroTitleAccent: 'Master Candlestick Patterns by Doing.',
+  eyebrow: 'Interactive Stock Market & Candlestick Quiz',
+  heroTitleStart: 'Guess the Chart –',
+  heroTitleAccent: 'Test Your Chart Reading Skills',
   heroDescription:
-    'Turn passive reading into active skill with Tradedia’s stock market quiz. Study synthetic educational candlestick charts, predict whether price breaks up or down, reveal the next candles, and learn the trading logic behind every setup.',
+    'Turn passive reading into active skill with Tradedia’s interactive chart pattern quiz and trading practice game. Study developing synthetic candlestick charts, predict whether price breaks up or down, watch the outcome unfold candle by candle, and learn the trading logic behind every setup.',
   heroBullets: [
-    '21 classic reversal, continuation & price-action setups',
-    'Instant candle-by-candle outcome reveal & explanation',
+    '21 classic reversal, continuation, breakout & price-action setups',
+    'Instant candle-by-candle outcome reveal & playbook explanation',
     'Practice, 3-Life Survival & 10-Round Cash Challenge modes',
   ],
   illustration: {
     src: '/images/landing/interactive-learning.webp',
-    alt: 'Tradedia Guess the Chart and interactive chart pattern learning illustration featuring candlestick patterns, quiz controls, and chart replay',
+    alt: 'Tradedia Guess the Chart stock market quiz and candlestick pattern recognition game illustration',
     glowVariant: 'indigo-emerald',
   },
   primaryCta: {
@@ -30,52 +30,52 @@ export const GUESS_CHART_CONTENT: FeatureLandingContent = {
   },
   whatIsTitle: 'What Is Guess the Chart?',
   whatIsParagraphs: [
-    'Guess the Chart is Tradedia’s interactive technical analysis quiz designed to help learners recognize candlestick and chart patterns under realistic decision pressure. Instead of only memorizing static textbook diagrams, you inspect a developing setup, make a directional call, and immediately watch the follow-through candles unfold.',
-    'Every scenario is procedurally generated as a synthetic educational chart based on 21 classic reversal, continuation, bilateral, and institutional price-action templates — paired with plain-English explanations, entry triggers, stop-loss levels, and target logic after each call.',
+    'Guess the Chart is Tradedia’s interactive stock market quiz and trading practice game built to sharpen your candlestick and chart pattern recognition before you risk real money. Instead of memorizing static textbook diagrams in hindsight, you inspect a developing setup, make an UP (Buy) or DOWN (Sell) call, and immediately watch the next 20 candles play out.',
+    'Every round in this candlestick quiz is procedurally generated as a synthetic educational chart based on 21 classic reversal, continuation, bilateral breakout, and liquidity trap templates — followed by plain-English explanations covering why the pattern formed, its entry trigger, invalidation level, and measured target.',
   ],
-  featuresTitle: 'Quiz Modes, Difficulty Levels & Learning Tools',
+  featuresTitle: 'Quiz Modes, Difficulty Levels & What You Can Learn',
   featuresSubtitle:
-    'Start free with daily Beginner practice and unlock deeper quiz modes as your pattern reading improves.',
+    'Start free with daily Beginner practice and unlock deeper trading quiz challenges as your chart-reading consistency improves.',
   features: [
     {
       title: 'Practice Mode (Free & Paid)',
       badge: 'Free: 5/Day · Paid: Unlimited',
       description:
-        'Build pattern recognition one synthetic chart at a time with zero countdown pressure, live accuracy and streak counters, and detailed post-answer pattern lessons.',
+        'Build chart pattern recognition one synthetic setup at a time with zero countdown pressure, live accuracy and streak counters, and detailed post-answer lessons.',
     },
     {
       title: '3-Life Survival Mode',
       badge: 'Beginner & Advanced Plans',
       description:
-        'Test consistency under pressure: you start with three lives, each wrong call costs one life, and consecutive correct reads build score combos toward your personal best.',
+        'Test discipline under pressure: start with three lives, lose one life on an incorrect read, and chain accurate calls to beat your personal best streak.',
     },
     {
       title: '10-Round Cash Challenge',
       badge: 'Advanced Plan',
       description:
-        'Single-player 10-round challenge with ₹10,000 separate challenge cash, dynamic position sizing per round, and a complete end-of-session scorecard.',
+        'Single-player 10-round trading practice game with ₹10,000 separate challenge cash, dynamic position sizing per round, and a complete end-of-session scorecard.',
     },
     {
       title: '4 Structured Difficulty Levels',
       badge: 'Beginner to Mixed',
       description:
-        'Progress from Beginner (clear shapes and trends, Free+) to Intermediate (Beginner+), Advanced (sharp institutional traps and sweeps), and Mixed Levels (Advanced).',
+        'Progress from Beginner (clean shapes and trends, Free+) to Intermediate (Beginner+), Advanced (institutional sweeps and traps), and Mixed Levels (Advanced).',
     },
     {
-      title: 'Interactive Indicator & View Toggles',
+      title: 'Interactive Indicator & Chart Toggles',
       badge: 'EMA · SMA · Vol · RSI',
       description:
-        'Switch between candlestick and line chart styles and toggle optional EMA 20, SMA 50, support/resistance levels, volume bars, and RSI momentum guides while studying setups.',
+        'Switch between candlestick and line chart styles and toggle optional EMA 20, SMA 50, support/resistance lines, volume bars, and RSI momentum guides while reading setups.',
     },
     {
       title: 'Post-Answer Playbook & Performance Journal',
       badge: 'Learn Every Call',
       description:
-        'Every question explains why the pattern worked, its entry trigger, stop-loss invalidation, and target rule — plus an Advanced Quiz Performance Journal tracking category win rates.',
+        'Every question explains the underlying chart structure, entry trigger, stop-loss invalidation, and target rule — plus an Advanced Performance Journal tracking category win rates.',
     },
   ],
-  stepsTitle: 'How the Interactive Candlestick Pattern Quiz Works',
-  stepsSubtitle: 'Three quick steps to build sharper chart-reading instincts.',
+  stepsTitle: 'How the Guess the Chart Challenge Works',
+  stepsSubtitle: 'Three quick steps that turn chart theory into active visual judgment.',
   steps: [
     {
       step: '01',
@@ -85,41 +85,67 @@ export const GUESS_CHART_CONTENT: FeatureLandingContent = {
     },
     {
       step: '02',
-      title: 'Predict UP (Buy) or DOWN (Sell)',
+      title: 'Commit to UP (Buy) or DOWN (Sell)',
       description:
-        'Commit to your read using the on-screen buttons or B / S keyboard shortcuts — building decision discipline instead of hindsight bias.',
+        'Make your directional call using on-screen buttons or B / S keyboard shortcuts — practicing decisive analysis instead of hindsight bias.',
     },
     {
       step: '03',
-      title: 'Watch the Reveal & Review the Pattern Rules',
+      title: 'Watch the Reveal & Review Pattern Rules',
       description:
-        'See the next 20 candles play out step by step, review whether your call matched the pattern bias, and learn the exact entry, stop-loss, and target rules.',
+        'See the next 20 candles play out step by step, compare your call against the pattern bias, and review the exact entry, stop-loss, and target rules.',
     },
   ],
-  audienceTitle: 'Why Interactive Chart Pattern Learning Beats Passive Reading',
-  audienceSubtitle: 'Active recall helps traders spot real structures faster when live markets move.',
+  audienceTitle: 'Interactive Stock Market Learning That Builds Pattern Fluency',
+  audienceSubtitle: 'Active recall strengthens visual chart pattern recognition far faster than passive reading.',
   audience: [
     {
-      title: 'Overcome Hindsight Bias',
+      title: 'Beat Hindsight Bias on Real Structures',
       description:
-        'Patterns always look obvious after the move finishes. Making a call before the right side of the chart appears trains real-time visual judgment.',
+        'Patterns look obvious after a move finishes. Committing to a call before the right side of the chart appears trains real-time visual recognition.',
     },
     {
-      title: 'Reinforce All 21 Core Patterns',
+      title: 'Master All 21 Core Chart Setups',
       description:
-        'Revisit Double Tops, Double Bottoms, Head & Shoulders, Wedges, Rectangles, Pennants, Triangles, and liquidity traps across randomized variations.',
+        'Reinforce Double Tops, Double Bottoms, Head & Shoulders, Wedges, Rectangles, Pennants, Triangles, and liquidity sweeps across randomized variations.',
     },
     {
-      title: 'Bridge Directly to Paper Trading',
+      title: 'Learn Risk Invalidation Along With Entries',
       description:
-        'Pair your pattern intuition from Guess the Chart with structured screening and risk-free execution on the Tradedia Paper Trading Desk.',
+        'Every post-round breakdown highlights where a setup fails, reinforcing stop-loss thinking alongside breakout confirmation.',
     },
   ],
+  insightsSection: {
+    id: 'guess-chart-ecosystem',
+    title: 'How Guess the Chart Complements Learn Charts & Paper Trading',
+    subtitle:
+      'Use Tradedia’s educational modules together as a three-step path from concept to virtual execution.',
+    items: [
+      {
+        title: '1. Study Rules in Learn Charts & the PDF',
+        badge: 'Learn First',
+        description:
+          'Start in the Learn Charts interactive library or download the free Chart Patterns PDF Cheat Sheet to learn candlestick anatomy, support/resistance, and pattern rules.',
+      },
+      {
+        title: '2. Drill Recognition in Guess the Chart',
+        badge: 'Test Recall',
+        description:
+          'Use Guess the Chart as a focused candlestick and chart pattern quiz to see whether you can spot setups quickly before the breakout candles print.',
+      },
+      {
+        title: '3. Apply Execution in Paper Trading',
+        badge: 'Practise Virtually',
+        description:
+          'Move to the Tradedia Paper Trading Desk to rehearse real NSE order types, position sizing, statutory charges, and portfolio management with virtual money.',
+      },
+    ],
+  },
   faqsTitle: 'Guess the Chart — Frequently Asked Questions',
   faqs: [
     {
-      q: 'Can I try Guess the Chart before creating an account?',
-      a: 'Yes. You can try up to 2 interactive synthetic chart challenges right on this page without signing in, and you can also study 8 foundational beginner chart patterns for free in the Learn Chart Patterns library with no login required.',
+      q: 'Can I try this stock market chart quiz before creating an account?',
+      a: 'Yes. You can try up to 2 interactive synthetic chart challenges right on this page without signing in, and you can also study 8 foundational beginner chart patterns for free in Learn Charts or download the free Chart Patterns PDF with no login required.',
     },
     {
       q: 'Are Guess the Chart scenarios real historical stock charts?',
@@ -134,30 +160,48 @@ export const GUESS_CHART_CONTENT: FeatureLandingContent = {
       a: 'No. The ₹10,000 challenge balance inside the 10-Round Cash Challenge is completely separate from your virtual paper trading portfolio on /trade.',
     },
   ],
+  readingSection: {
+    title: 'Study Before You Play',
+    subtitle: 'Brush up on candlestick reading and keep a printable reference beside your quiz sessions.',
+    links: [
+      {
+        href: '/chart-patterns-pdf',
+        title: 'Free Trading Chart Patterns PDF & Cheat Sheet',
+        description: 'Download our free 10-page printable guide covering candlestick, bullish, bearish, reversal, and continuation patterns.',
+        ctaLabel: 'Download Free PDF',
+      },
+      {
+        href: '/blog/how-to-read-candlestick-charts',
+        title: 'How to Read Candlestick Charts for Beginners',
+        description: 'Learn OHLC anatomy, Doji, Hammer, Shooting Star, Engulfing, Morning Star, and support/resistance basics.',
+        ctaLabel: 'Read Candlestick Guide',
+      },
+    ],
+  },
   relatedLinks: [
     {
-      href: '/learn',
-      title: 'Learn Chart Patterns Library',
-      description: 'Read step-by-step guides and interactive demonstrations for 21 classic candlestick and chart setups.',
-      ctaLabel: 'Open Pattern Library',
-    },
-    {
       href: '/paper-trading-india',
-      title: 'Paper Trading in India',
-      description: 'Apply your chart-reading instincts on NSE stocks using ₹1L–₹50L in virtual capital.',
+      title: 'Free Paper Trading in India',
+      description: 'Apply your chart-reading instincts on NSE stocks in your browser using ₹1L–₹50L in virtual capital.',
       ctaLabel: 'Explore Paper Trading',
     },
     {
       href: '/ai-stock-screener',
-      title: 'AI-Powered Stock Screener',
-      description: 'Discover daily swing and 15-minute intraday setups across Nifty 500 using rule-based chart analysis.',
+      title: 'AI Stock Screener India',
+      description: 'Discover daily swing and 15-minute intraday setups across NIFTY 500 using rule-based chart analysis.',
       ctaLabel: 'Explore AI Stock Screener',
+    },
+    {
+      href: '/learn',
+      title: 'Learn Stock Market Chart Patterns',
+      description: 'Read step-by-step guides and interactive demonstrations for 21 classic candlestick and chart setups.',
+      ctaLabel: 'Open Learn Charts',
     },
   ],
   finalCta: {
-    title: 'Ready to Test Your Chart-Reading Instincts?',
+    title: 'Ready to Test Your Chart-Reading Skills?',
     description:
-      'Launch the Guess the Chart Arena with a free Tradedia account or study our free chart pattern guides first.',
+      'Launch the Guess the Chart Arena with a free Tradedia account or review our free Learn Charts library first.',
     disclaimer:
       'Educational Disclaimer: Guess the Chart uses synthetic educational chart scenarios for pattern learning only. Recognizing chart patterns never guarantees future price movement, and nothing on Tradedia constitutes SEBI investment advice.',
   },

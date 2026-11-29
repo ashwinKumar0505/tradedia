@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import {
   getPatternCatalogEntries,
@@ -6,7 +8,11 @@ import {
   resolvePatternBySlug,
 } from '../features/quiz/utils/patternCatalog';
 import { sanitizePagePath } from '../lib/analytics/sanitize';
-import { CANONICAL_ORIGIN, LEGAL_LAST_UPDATED_ISO } from '../lib/seo/constants';
+import {
+  CANONICAL_ORIGIN,
+  CHART_PATTERNS_PDF_UPDATED_ISO,
+  LEGAL_LAST_UPDATED_ISO,
+} from '../lib/seo/constants';
 import { resolveRouteSeo } from '../lib/seo/routeMetadata';
 import {
   getSitemapEntries,
@@ -33,13 +39,19 @@ test('pattern catalog generates 21 unique slugs and exposes exactly 8 public fre
 test('dynamic sitemap includes only valid public canonical URLs and accurate lastmod values', () => {
   const entries = getSitemapEntries();
   const locs = entries.map((e) => e.loc);
-  assert.equal(entries.length, 25);
-  assert.equal(new Set(locs).size, 25);
+  assert.equal(entries.length, 26);
+  assert.equal(new Set(locs).size, 26);
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/paper-trading-india`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/ai-stock-screener`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/guess-the-chart`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/chart-patterns-pdf`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog/practise-stock-trading-without-real-money`));
+  assert.equal(
+    locs.filter((loc) => loc.startsWith(`${CANONICAL_ORIGIN}/blog/`)).length,
+    5,
+    'Must preserve exactly five published blog articles in sitemap'
+  );
 
   for (const loc of locs) {
     assert.ok(loc.startsWith(`${CANONICAL_ORIGIN}/`), `Expected canonical origin: ${loc}`);
@@ -52,6 +64,8 @@ test('dynamic sitemap includes only valid public canonical URLs and accurate las
     assert.ok(!loc.includes('/learn/head-and-shoulders'), `Locked pattern must not be in sitemap`);
   }
 
+  const pdfEntry = entries.find((e) => e.loc === `${CANONICAL_ORIGIN}/chart-patterns-pdf`);
+  assert.equal(pdfEntry?.lastmod, CHART_PATTERNS_PDF_UPDATED_ISO);
   const legalEntry = entries.find((e) => e.loc === `${CANONICAL_ORIGIN}/disclaimer`);
   assert.equal(legalEntry?.lastmod, LEGAL_LAST_UPDATED_ISO);
   const homeEntry = entries.find((e) => e.loc === `${CANONICAL_ORIGIN}/`);
@@ -65,13 +79,13 @@ test('dynamic sitemap includes only valid public canonical URLs and accurate las
       { loc: `${CANONICAL_ORIGIN}/learn/custom-guide`, lastmod: '2026-11-27' },
     ],
   });
-  assert.equal(withDynamic.length, 26);
+  assert.equal(withDynamic.length, 27);
   assert.ok(withDynamic.some((e) => e.loc === `${CANONICAL_ORIGIN}/learn/custom-guide` && e.lastmod === '2026-11-27'));
 
   const xml = renderSitemapXml(entries);
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.ok(xml.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
-  assert.equal((xml.match(/<url>/g) || []).length, 25);
+  assert.equal((xml.match(/<url>/g) || []).length, 26);
   assert.ok(!xml.includes('TradeDia'));
 });
 
@@ -111,6 +125,8 @@ test('robots.txt allows public routes including feature landing pages and blocks
     '/guess-the-chart',
     '/learn',
     '/learn/double-top',
+    '/chart-patterns-pdf',
+    '/downloads/tradedia-chart-patterns-cheat-sheet.pdf',
     '/pricing',
     '/images/landing/virtual-trading.webp',
   ]) {
@@ -148,6 +164,8 @@ test('all public sitemap URLs have unique metadata, canonical URLs, Tradedia cas
     assert.equal(seo.canonicalUrl, entry.loc);
     if (seo.kind === 'blog-article') {
       assert.match(seo.ogImage, /^https:\/\/www\.tradedia\.in\/images\/blog\/[a-z0-9-]+-og\.jpg$/);
+    } else if (seo.kind === 'educational-resource') {
+      assert.equal(seo.ogImage, `${CANONICAL_ORIGIN}/images/resources/chart-patterns-pdf-og.jpg`);
     } else {
       assert.equal(seo.ogImage, `${CANONICAL_ORIGIN}/images/landing/tradedia-social-share-card.png`);
     }
@@ -182,6 +200,35 @@ test('all public sitemap URLs have unique metadata, canonical URLs, Tradedia cas
     );
     assert.deepEqual(types, ['Organization', 'WebApplication', 'BreadcrumbList', 'FAQPage']);
   }
+
+  // Exact keyword-researched SEO titles across core features and PDF resource
+  assert.equal(
+    resolveRouteSeo('/paper-trading-india').title,
+    'Free Paper Trading in India – Virtual Trading | Tradedia'
+  );
+  assert.equal(
+    resolveRouteSeo('/ai-stock-screener').title,
+    'AI Stock Screener India – Intraday & Swing | Tradedia'
+  );
+  assert.equal(
+    resolveRouteSeo('/learn').title,
+    'Learn Trading Chart & Candlestick Patterns | Tradedia'
+  );
+  assert.equal(
+    resolveRouteSeo('/chart-patterns-pdf').title,
+    'Free Trading Chart Patterns PDF & Cheat Sheet | Tradedia'
+  );
+  assert.equal(
+    resolveRouteSeo('/guess-the-chart').title,
+    'Guess the Chart – Stock Market Chart Quiz | Tradedia'
+  );
+
+  // Verify static Chart Patterns PDF asset integrity
+  const pdfPath = path.resolve(process.cwd(), 'public/downloads/tradedia-chart-patterns-cheat-sheet.pdf');
+  assert.equal(fs.existsSync(pdfPath), true, 'Static Chart Patterns PDF must exist in public/downloads');
+  const pdfLatin = fs.readFileSync(pdfPath).toString('latin1');
+  assert.ok(pdfLatin.startsWith('%PDF-'), 'Chart Patterns PDF must have valid PDF header');
+  assert.equal((pdfLatin.match(/\/Type\s*\/Page[^s]/g) || []).length, 10);
 });
 
 test('private, paywalled, and unknown routes emit accurate noindex and 404 metadata', () => {

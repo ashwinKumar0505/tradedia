@@ -96,10 +96,28 @@ export const ScreenerLandingPage: React.FC = () => (
         subtitle={SCREENER_LANDING_CONTENT.audienceSubtitle}
         items={SCREENER_LANDING_CONTENT.audience}
       />
+      {SCREENER_LANDING_CONTENT.insightsSection && (
+        <FeatureCardsSection
+          id={SCREENER_LANDING_CONTENT.insightsSection.id}
+          title={SCREENER_LANDING_CONTENT.insightsSection.title}
+          subtitle={SCREENER_LANDING_CONTENT.insightsSection.subtitle}
+          items={SCREENER_LANDING_CONTENT.insightsSection.items}
+        />
+      )}
       <FeatureFaqSection
         title={SCREENER_LANDING_CONTENT.faqsTitle}
         faqs={SCREENER_LANDING_CONTENT.faqs}
       />
+      {SCREENER_LANDING_CONTENT.readingSection && (
+        <FeatureRelatedSection
+          sourceRoute={SCREENER_LANDING_CONTENT.route}
+          links={SCREENER_LANDING_CONTENT.readingSection.links}
+          heading={SCREENER_LANDING_CONTENT.readingSection.title}
+          subtitle={SCREENER_LANDING_CONTENT.readingSection.subtitle}
+          headingId="screener-reading-guides-heading"
+          surfaceTint={false}
+        />
+      )}
       <FeatureRelatedSection
         sourceRoute={SCREENER_LANDING_CONTENT.route}
         links={SCREENER_LANDING_CONTENT.relatedLinks}

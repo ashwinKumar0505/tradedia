@@ -5,6 +5,7 @@ import {
 } from '../../lib/blog/generated/blogIndex';
 import {
   CANONICAL_ORIGIN,
+  CHART_PATTERNS_PDF_UPDATED_ISO,
   LEGAL_LAST_UPDATED_ISO,
   buildCanonicalUrl,
 } from '../../lib/seo/constants';
@@ -51,6 +52,10 @@ export function getSitemapEntries(options?: {
     ...getPublicPatternEntries().map((pattern) => ({
       loc: buildCanonicalUrl(`/learn/${pattern.slug}`),
     })),
+    {
+      loc: buildCanonicalUrl('/chart-patterns-pdf'),
+      lastmod: CHART_PATTERNS_PDF_UPDATED_ISO,
+    },
     {
       loc: buildCanonicalUrl('/blog'),
       ...(BLOG_LATEST_MODIFIED_ISO ? { lastmod: BLOG_LATEST_MODIFIED_ISO } : {}),
@@ -118,7 +123,10 @@ export function renderRobotsTxt(options?: { host?: string }): string {
     'Allow: /paper-trading-india',
     'Allow: /ai-stock-screener',
     'Allow: /guess-the-chart',
+    'Allow: /learn',
+    'Allow: /chart-patterns-pdf',
     'Allow: /blog',
+    'Allow: /downloads/',
     'Allow: /images/',
     'Allow: /assets/',
     'Disallow: /api/',

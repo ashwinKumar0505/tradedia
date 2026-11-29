@@ -92,10 +92,28 @@ export const GuessChartLandingPage: React.FC = () => (
         subtitle={GUESS_CHART_CONTENT.audienceSubtitle}
         items={GUESS_CHART_CONTENT.audience}
       />
+      {GUESS_CHART_CONTENT.insightsSection && (
+        <FeatureCardsSection
+          id={GUESS_CHART_CONTENT.insightsSection.id}
+          title={GUESS_CHART_CONTENT.insightsSection.title}
+          subtitle={GUESS_CHART_CONTENT.insightsSection.subtitle}
+          items={GUESS_CHART_CONTENT.insightsSection.items}
+        />
+      )}
       <FeatureFaqSection
         title={GUESS_CHART_CONTENT.faqsTitle}
         faqs={GUESS_CHART_CONTENT.faqs}
       />
+      {GUESS_CHART_CONTENT.readingSection && (
+        <FeatureRelatedSection
+          sourceRoute={GUESS_CHART_CONTENT.route}
+          links={GUESS_CHART_CONTENT.readingSection.links}
+          heading={GUESS_CHART_CONTENT.readingSection.title}
+          subtitle={GUESS_CHART_CONTENT.readingSection.subtitle}
+          headingId="guess-chart-reading-heading"
+          surfaceTint={false}
+        />
+      )}
       <FeatureRelatedSection
         sourceRoute={GUESS_CHART_CONTENT.route}
         links={GUESS_CHART_CONTENT.relatedLinks}

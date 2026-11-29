@@ -45,6 +45,7 @@ export {
   trackPaperTradeActivity,
   trackProductNavigation,
   trackQuizCompletion,
+  trackResourceDownload,
   trackScreenerUsage,
   trackSignUp,
   trackSubscriptionCompleted,

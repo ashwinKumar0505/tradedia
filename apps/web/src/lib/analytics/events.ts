@@ -15,6 +15,7 @@ import type {
   PaperTradeActivityPayload,
   ProductNavigationPayload,
   QuizCompletionPayload,
+  ResourceDownloadPayload,
   ScreenerUsagePayload,
   SubscriptionCompletedPayload,
 } from './types';
@@ -45,6 +46,20 @@ export function trackProductNavigation(payload: ProductNavigationPayload): boole
     source_page: sanitizePagePath(payload.sourcePage),
     target_page: sanitizePagePath(payload.targetPage),
     nav_location: payload.navLocation,
+  });
+}
+
+/**
+ * Engagement-only event for free educational downloads. It is deliberately named `resource_download`
+ * so it never collides with GA4 Enhanced Measurement's automatic `file_download` event, and it is
+ * never treated as a signup or Google Ads conversion.
+ */
+export function trackResourceDownload(payload: ResourceDownloadPayload): boolean {
+  return trackEvent('resource_download', {
+    resource_id: toAnalyticsSlug(payload.resourceId),
+    file_type: payload.fileType,
+    placement: payload.placement,
+    source_page: sanitizePagePath(payload.sourcePage),
   });
 }
 

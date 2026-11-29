@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { GuessChartLandingPage } from '../features/feature-landing/pages/GuessChartLandingPage';
 import { PaperTradingLandingPage } from '../features/feature-landing/pages/PaperTradingLandingPage';
 import { ScreenerLandingPage } from '../features/feature-landing/pages/ScreenerLandingPage';
+import { ChartPatternsPdfPage } from '../features/resources/pages/ChartPatternsPdfPage';
 import {
   __resetLandingOriginForTests,
   recordLandingOrigin,
@@ -13,6 +14,7 @@ import { __resetConsentStateForTests, setAnalyticsConsent } from '../lib/analyti
 import {
   trackFeatureCtaClick,
   trackProductNavigation,
+  trackResourceDownload,
   trackSignUp,
 } from '../lib/analytics/events';
 import {
@@ -23,37 +25,58 @@ import {
 } from '../lib/analytics/ga4';
 import { sanitizePageLocation, sanitizePagePath } from '../lib/analytics/sanitize';
 
-test('all three public feature landing pages render without auth, with proper CTAs, disclaimers, and Tradedia casing', () => {
+test('all public feature landing pages and Chart Patterns PDF render without auth, with proper H1s, CTAs, internal links, disclaimers, and Tradedia casing', () => {
   const paperHtml = renderToStaticMarkup(React.createElement(PaperTradingLandingPage));
-  assert.match(paperHtml, /<h1[^>]*>.*Paper Trading in India\./);
+  assert.match(paperHtml, /<h1[^>]*>.*Free Paper Trading.*Platform in India/);
   assert.match(paperHtml, /href="\/trade"/);
   assert.match(paperHtml, /Start Paper Trading/);
+  assert.match(paperHtml, /desktop and mobile browsers/i);
+  assert.match(paperHtml, /Paper Trading vs Real Trading/i);
   assert.match(paperHtml, /\/images\/landing\/virtual-trading\.webp/);
   assert.match(paperHtml, /href="\/ai-stock-screener"/);
   assert.match(paperHtml, /href="\/guess-the-chart"/);
   assert.match(paperHtml, /href="\/learn"/);
+  assert.match(paperHtml, /href="\/chart-patterns-pdf"/);
+  assert.match(paperHtml, /href="\/blog\/practise-stock-trading-without-real-money"/);
+  assert.match(paperHtml, /href="\/blog\/paper-trading-vs-real-trading"/);
   assert.match(paperHtml, /not registered with SEBI/i);
   assert.doesNotMatch(paperHtml, /TradeDia/);
 
   const screenerHtml = renderToStaticMarkup(React.createElement(ScreenerLandingPage));
-  assert.match(screenerHtml, /<h1[^>]*>.*AI-Powered Stock Screener/);
+  assert.match(screenerHtml, /<h1[^>]*>.*AI Stock Screener.*for Indian Stocks/);
   assert.match(screenerHtml, /href="\/screener"/);
   assert.match(screenerHtml, /Explore Stock Screener/);
   assert.match(screenerHtml, /\/images\/landing\/stock-screener\.webp/);
   assert.match(screenerHtml, /EMA 20 \/ 50 \/ 200/);
+  assert.match(screenerHtml, /Screening Limitations/i);
   assert.match(screenerHtml, /href="\/paper-trading-india"/);
+  assert.match(screenerHtml, /href="\/blog\/ai-stock-screener-for-swing-trading"/);
+  assert.match(screenerHtml, /href="\/blog\/intraday-stock-screener-guide"/);
   assert.match(screenerHtml, /SEBI &amp; Research Disclaimer/);
   assert.doesNotMatch(screenerHtml, /TradeDia/);
 
   const quizHtml = renderToStaticMarkup(React.createElement(GuessChartLandingPage));
-  assert.match(quizHtml, /<h1[^>]*>.*Guess the Chart\./);
+  assert.match(quizHtml, /<h1[^>]*>.*Guess the Chart –.*Test Your Chart Reading Skills/);
   assert.match(quizHtml, /href="\/quiz"/);
   assert.match(quizHtml, /Play Guess the Chart/);
   assert.match(quizHtml, /\/images\/landing\/interactive-learning\.webp/);
   assert.match(quizHtml, /3-Life Survival Mode/);
   assert.match(quizHtml, /10-Round Cash Challenge/);
   assert.match(quizHtml, /synthetic educational chart/i);
+  assert.match(quizHtml, /href="\/chart-patterns-pdf"/);
+  assert.match(quizHtml, /href="\/blog\/how-to-read-candlestick-charts"/);
   assert.doesNotMatch(quizHtml, /TradeDia/);
+
+  const pdfHtml = renderToStaticMarkup(React.createElement(ChartPatternsPdfPage));
+  assert.match(pdfHtml, /<h1[^>]*>.*Free Trading.*Chart Patterns PDF/);
+  assert.match(pdfHtml, /href="\/downloads\/tradedia-chart-patterns-cheat-sheet\.pdf"/);
+  assert.match(pdfHtml, /\/images\/resources\/chart-patterns-pdf-cover\.webp/);
+  assert.match(pdfHtml, /href="\/learn"/);
+  assert.match(pdfHtml, /href="\/guess-the-chart"/);
+  assert.match(pdfHtml, /href="\/blog\/how-to-read-candlestick-charts"/);
+  assert.match(pdfHtml, /href="\/trade"/);
+  assert.match(pdfHtml, /not registered with SEBI/i);
+  assert.doesNotMatch(pdfHtml, /TradeDia/);
 });
 
 test('GA4 tracks feature landing views with UTMs, CTA clicks, navigation, and single attributed sign_up', () => {
@@ -95,6 +118,7 @@ test('GA4 tracks feature landing views with UTMs, CTA clicks, navigation, and si
     assert.equal(sanitizePagePath('/paper-trading-india'), '/paper-trading-india');
     assert.equal(sanitizePagePath('/ai-stock-screener'), '/ai-stock-screener');
     assert.equal(sanitizePagePath('/guess-the-chart'), '/guess-the-chart');
+    assert.equal(sanitizePagePath('/chart-patterns-pdf'), '/chart-patterns-pdf');
 
     const loc = sanitizePageLocation({
       origin: 'https://www.tradedia.in',
@@ -141,6 +165,15 @@ test('GA4 tracks feature landing views with UTMs, CTA clicks, navigation, and si
       }),
       true
     );
+    assert.equal(
+      trackResourceDownload({
+        resourceId: 'chart_patterns_cheat_sheet',
+        fileType: 'pdf',
+        placement: 'hero',
+        sourcePage: '/chart-patterns-pdf',
+      }),
+      true
+    );
     assert.equal(trackSignUp('google'), true);
     assert.equal(trackSignUp('email'), true);
 
@@ -160,10 +193,23 @@ test('GA4 tracks feature landing views with UTMs, CTA clicks, navigation, and si
       nav_location: 'homepage_section',
     });
 
+    const downloadEvent = events.find((call) => call[1] === 'resource_download');
+    assert.deepEqual(downloadEvent?.[2], {
+      resource_id: 'chart_patterns_cheat_sheet',
+      file_type: 'pdf',
+      placement: 'hero',
+      source_page: '/chart-patterns-pdf',
+    });
+
     const signUps = events.filter((call) => call[1] === 'sign_up');
     assert.equal(signUps.length, 2);
     assert.deepEqual(signUps[0]?.[2], { method: 'google', landing_page: 'paper_trading_india' });
     assert.deepEqual(signUps[1]?.[2], { method: 'email' });
+    assert.equal(
+      events.filter((call) => call[1] === 'conversion').length,
+      0,
+      'Engagement events like PDF downloads must never trigger conversion events'
+    );
   } finally {
     __resetLandingOriginForTests();
     __resetAnalyticsRuntimeForTests();

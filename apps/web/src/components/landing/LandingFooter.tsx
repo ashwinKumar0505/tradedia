@@ -90,6 +90,13 @@ return (
               Resources &amp; Learn:
             </span>
             <AppLink
+              href="/chart-patterns-pdf"
+              onClick={() => trackFooterGuide('/chart-patterns-pdf')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Chart Patterns PDF
+            </AppLink>
+            <AppLink
               href="/blog"
               onClick={() => trackFooterGuide('/blog')}
               className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getPublicPatternEntries } from '../src/features/quiz/utils/patternCatalog';
 import { getPublishedBlogPosts } from '../src/lib/blog/generated/blogIndex';
 import { resolveRouteSeo } from '../src/lib/seo/routeMetadata';
 import { renderSeoHtml } from '../src/server/seo/htmlRenderer';
@@ -10,25 +11,41 @@ const __dirname = path.dirname(__filename);
 const WEB_ROOT = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(WEB_ROOT, 'dist');
 
-export function prerenderBlogRoutes(distDir = DIST_DIR): { routesRendered: string[] } {
+const CORE_PUBLIC_ROUTES = [
+  '/paper-trading-india',
+  '/ai-stock-screener',
+  '/guess-the-chart',
+  '/chart-patterns-pdf',
+  '/learn',
+] as const;
+
+export function prerenderPublicSeoRoutes(distDir = DIST_DIR): { routesRendered: string[] } {
   const templatePath = path.join(distDir, 'index.html');
   if (!fs.existsSync(templatePath)) {
     throw new Error(`Built index.html not found at ${templatePath}. Run vite build first.`);
   }
   const templateHtml = fs.readFileSync(templatePath, 'utf-8');
   const posts = getPublishedBlogPosts();
-  const routes = ['/blog', ...posts.map((p) => `/blog/${p.slug}`)];
+  const publicPatterns = getPublicPatternEntries();
+  const routes = [
+    ...CORE_PUBLIC_ROUTES,
+    ...publicPatterns.map((p) => `/learn/${p.slug}`),
+    '/blog',
+    ...posts.map((p) => `/blog/${p.slug}`),
+  ];
 
-  // Clean previous blog prerender directory so removed/unpublished drafts never remain
-  const blogOutRoot = path.join(distDir, 'blog');
-  if (fs.existsSync(blogOutRoot)) {
-    fs.rmSync(blogOutRoot, { recursive: true, force: true });
+  // Clean previous blog and learn prerender directories so removed/unpublished routes never linger
+  for (const dirName of ['blog', 'learn']) {
+    const outRoot = path.join(distDir, dirName);
+    if (fs.existsSync(outRoot)) {
+      fs.rmSync(outRoot, { recursive: true, force: true });
+    }
   }
 
   for (const route of routes) {
     const seo = resolveRouteSeo(route);
-    if (seo.statusCode !== 200) {
-      throw new Error(`Refusing to prerender non-200 blog route: ${route}`);
+    if (seo.statusCode !== 200 || !seo.indexable) {
+      throw new Error(`Refusing to prerender non-indexable route: ${route}`);
     }
     const html = renderSeoHtml(templateHtml, seo);
     const outDir = path.join(distDir, route.replace(/^\//, ''));
@@ -39,7 +56,13 @@ export function prerenderBlogRoutes(distDir = DIST_DIR): { routesRendered: strin
   return { routesRendered: routes };
 }
 
+export function prerenderBlogRoutes(distDir = DIST_DIR): { routesRendered: string[] } {
+  return prerenderPublicSeoRoutes(distDir);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
-  const result = prerenderBlogRoutes();
-  console.log(`Prerendered ${result.routesRendered.length} static blog route(s): ${result.routesRendered.join(', ')}`);
+  const result = prerenderPublicSeoRoutes();
+  console.log(
+    `Prerendered ${result.routesRendered.length} static SEO route(s): ${result.routesRendered.join(', ')}`
+  );
 }

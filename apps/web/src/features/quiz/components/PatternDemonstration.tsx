@@ -22,9 +22,9 @@ export function PatternDemonstration({ symbol, setSymbol, setVariation, showOutc
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e2eae6] dark:border-[#20332a] px-5 py-4 sm:px-6">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm sm:text-base font-extrabold text-[#15241d] dark:text-white">
+                  <h2 className="text-sm sm:text-base font-extrabold text-[#15241d] dark:text-white">
                     Interactive Chart Demonstration
-                  </span>
+                  </h2>
                   <span className="rounded-md bg-[#00b386]/10 dark:bg-[#00d09c]/15 px-2 py-0.5 text-[11px] font-bold text-[#008f6b] dark:text-[#00d09c]">
                     Synthetic Educational Example · {symbol} Template
                   </span>
