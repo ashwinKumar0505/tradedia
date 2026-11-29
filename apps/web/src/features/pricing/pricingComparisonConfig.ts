@@ -89,7 +89,15 @@ export const COMPARISON_CATEGORIES: ComparisonCategory[] = [
         tooltip: 'Replays rule-based strategies on 2-year historical price data (with full advanced indicator & risk diagnostics on Advanced). Past results do not predict future returns.',
         values: { free: 'Summary view', beginner: '2-year backtested strategies', advanced: '2-year backtests & advanced mode' },
       },
-      { feature: 'One-click trade from screener', values: { free: false, beginner: 'Swing setups', advanced: 'Swing + intraday' } },
+      {
+        feature: 'One-click trade from screener',
+        values: byTier((t) => {
+          const access = plan(t).allowOneClickTradeFromScreener;
+          if (access === 'all') return 'Swing, analysis & intraday';
+          if (access === 'swing') return 'Swing & analysis';
+          return false;
+        }),
+      },
     ],
   },
   {

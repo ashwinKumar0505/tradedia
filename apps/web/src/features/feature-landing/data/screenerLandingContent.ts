@@ -94,7 +94,7 @@ export const SCREENER_LANDING_CONTENT: FeatureLandingContent = {
     {
       title: 'Connect Research Directly to Paper Trading',
       description:
-        'Paid Beginner and Advanced plans support one-click handoff from screened setups into the virtual trading desk so you can test execution discipline without real risk.',
+        'Jump directly from Swing Screener setups and Stock Analysis into the virtual trading desk with one click on every plan (with intraday signal handoff unlocked on Advanced) so you can test execution discipline without real risk.',
     },
   ],
   faqsTitle: 'AI-Powered Stock Screener — Frequently Asked Questions',

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COMPARISON_CATEGORIES } from '../features/pricing/pricingComparisonConfig';
-import { SUBSCRIPTION_PLANS } from '../lib/subscription';
+import { canUseOneClickPaperTrade, SUBSCRIPTION_PLANS } from '../lib/subscription';
 import {
   formatINR,
   formatLakh,
@@ -102,4 +102,30 @@ test('comparison table orders Paper Trading first, Stock Screener AI Powered sec
   assert.equal(SUBSCRIPTION_PLANS.free.allowAmoOrders, true);
   assert.equal(SUBSCRIPTION_PLANS.beginner.allowAmoOrders, true);
   assert.equal(SUBSCRIPTION_PLANS.advanced.allowAmoOrders, true);
+});
+
+test('one-click Paper Trading handoff from Swing Screener and Stock Analysis is enabled for Free users while keeping Intraday Advanced-only', () => {
+  assert.equal(SUBSCRIPTION_PLANS.free.allowOneClickTradeFromScreener, 'swing');
+  assert.equal(canUseOneClickPaperTrade(SUBSCRIPTION_PLANS.free, 'swing'), true);
+  assert.equal(canUseOneClickPaperTrade(SUBSCRIPTION_PLANS.free, 'analysis'), true);
+  assert.equal(canUseOneClickPaperTrade(SUBSCRIPTION_PLANS.free, 'intraday'), false);
+
+  assert.equal(canUseOneClickPaperTrade(SUBSCRIPTION_PLANS.beginner, 'swing'), true);
+  assert.equal(canUseOneClickPaperTrade(SUBSCRIPTION_PLANS.beginner, 'analysis'), true);
+  assert.equal(canUseOneClickPaperTrade(SUBSCRIPTION_PLANS.beginner, 'intraday'), false);
+
+  assert.equal(canUseOneClickPaperTrade(SUBSCRIPTION_PLANS.advanced, 'swing'), true);
+  assert.equal(canUseOneClickPaperTrade(SUBSCRIPTION_PLANS.advanced, 'analysis'), true);
+  assert.equal(canUseOneClickPaperTrade(SUBSCRIPTION_PLANS.advanced, 'intraday'), true);
+
+  assert.equal(canUseOneClickPaperTrade({ allowOneClickTradeFromScreener: 'none' }, 'swing'), false);
+  assert.equal(canUseOneClickPaperTrade({ allowOneClickTradeFromScreener: 'none' }, 'analysis'), false);
+
+  const screenerCategory = COMPARISON_CATEGORIES.find((category) => category.id === 'screener');
+  const oneClickRow = screenerCategory?.rows.find((row) => row.feature === 'One-click trade from screener');
+  assert.deepEqual(oneClickRow?.values, {
+    free: 'Swing & analysis',
+    beginner: 'Swing & analysis',
+    advanced: 'Swing, analysis & intraday',
+  });
 });

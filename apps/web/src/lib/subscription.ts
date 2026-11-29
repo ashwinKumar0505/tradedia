@@ -50,7 +50,7 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, SubscriptionPlanConfig
     swingMaxSignals: 3, swingAllowForceRefresh: false,
     intradayAccess: 'locked', intradayMaxSignals: 0, intradayAutoRefresh: false,
     analysisDailyLimit: 3, analysisAllowAdvancedMode: false, analysisAllowFinancialsAndLevels: false,
-    allowOneClickTradeFromScreener: 'none', allowIntradayTrading: false,
+    allowOneClickTradeFromScreener: 'swing', allowIntradayTrading: false,
     allowedOrderTypes: ['MARKET'], allowAmoOrders: true,
     allowMarketDepth: false, allowDetailedChargesBreakdown: false, allowUnlimitedWalletResets: false,
     patternLibraryMaxFreePatterns: 8, patternLibraryAllowAllIndicators: false, patternLibraryAllowVariations: false,
@@ -58,7 +58,7 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, SubscriptionPlanConfig
     highlights: [
       '₹1,00,000 (1L) Virtual Capital + Auto Monthly Reset',
       'Delivery (CNC) Market & After-Market Orders (AMO)',
-      'Top 3 Backtested Swing Screener Signals Preview',
+      'Top 3 Backtested Swing Screener Signals Preview + 1-Click Paper Trade',
       '3 Chart, Strategy & Rule-Based Stock Analyses / Day (Simple Mode)',
       '8 Beginner Candlestick Patterns in Library',
       'Guess the Chart Practice Mode (5 Questions / Day)',
@@ -165,4 +165,15 @@ export function tierRank(tier: SubscriptionTier): number {
 
 export function hasTierAccess(userTier: SubscriptionTier, requiredTier: SubscriptionTier): boolean {
   return tierRank(userTier) >= tierRank(requiredTier);
+}
+
+export function canUseOneClickPaperTrade(
+  planConfig: Pick<SubscriptionPlanConfig, 'allowOneClickTradeFromScreener'>,
+  source: 'swing' | 'intraday' | 'analysis'
+): boolean {
+  if (planConfig.allowOneClickTradeFromScreener === 'all') return true;
+  if (planConfig.allowOneClickTradeFromScreener === 'swing') {
+    return source === 'swing' || source === 'analysis';
+  }
+  return false;
 }

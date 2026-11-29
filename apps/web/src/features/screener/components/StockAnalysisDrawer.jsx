@@ -9,6 +9,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { buildTradeStockPath, navigate } from '../../../lib/navigation';
+import { canUseOneClickPaperTrade } from '../../../lib/subscription';
 import { useTrading } from '../../../context/TradingContext';
 import { Badge, ConfidenceMeter } from './ui';
 import { fmtPrice } from '../utils/format';
@@ -50,9 +51,7 @@ export default function StockAnalysisDrawer({
   const rr = signal.risk_reward_ratio;
   const strat = simplifyTerm(isSwing ? signal.primary_strategy : signal.strategy_name);
 
-  const canOneClickTrade =
-    planConfig.allowOneClickTradeFromScreener === 'all' ||
-    (isSwing && planConfig.allowOneClickTradeFromScreener === 'swing');
+  const canOneClickTrade = canUseOneClickPaperTrade(planConfig, isSwing ? 'swing' : 'intraday');
 
   const handlePracticeTrade = () => {
     if (!canOneClickTrade) {

@@ -4,13 +4,16 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import MarketStatusBadge from '../features/screener/components/MarketStatusBadge.jsx';
 import RecommendationTable from '../features/screener/components/RecommendationTable.jsx';
+import { AnalysisViewControls } from '../features/screener/components/AnalysisViewControls.jsx';
 import { IntradayResultsSection } from '../features/screener/components/IntradayResultsSection.jsx';
 import { DrawerTradePlan } from '../features/screener/components/DrawerTradePlan.jsx';
 import { Hint } from '../features/screener/components/ui.jsx';
 import { SWING_EOD_TOOLTIP } from '../features/screener/utils/signalPresentation.ts';
+import { SUBSCRIPTION_PLANS } from '../lib/subscription.ts';
 
 const MarketStatusBadgeCmp = MarketStatusBadge as unknown as React.ComponentType<Record<string, unknown>>;
 const RecommendationTableCmp = RecommendationTable as unknown as React.ComponentType<Record<string, unknown>>;
+const AnalysisViewControlsCmp = AnalysisViewControls as unknown as React.ComponentType<Record<string, unknown>>;
 const IntradayResultsSectionCmp = IntradayResultsSection as unknown as React.ComponentType<Record<string, unknown>>;
 const DrawerTradePlanCmp = DrawerTradePlan as unknown as React.ComponentType<Record<string, unknown>>;
 const HintCmp = Hint as unknown as React.ComponentType<Record<string, unknown>>;
@@ -255,4 +258,41 @@ test('IntradayResultsSection renders empty-open CTA, recency pills, live R:R, mu
   assert.match(allTabHtml, /is-completed-row/);
   // Only the 1 completed row should get is-completed-row (not the 2 open rows)
   assert.equal((allTabHtml.match(/is-completed-row/g) || []).length, 1);
+});
+
+test('AnalysisViewControls renders Trade in Paper Desk unlocked for Free Starter users and locked only when explicitly disabled', () => {
+  const freeHtml = renderToStaticMarkup(
+    React.createElement(AnalysisViewControlsCmp, {
+      selectStockBySymbol: () => {},
+      planConfig: SUBSCRIPTION_PLANS.free,
+      openUpgradeModal: () => {},
+      mode: 'simple',
+      setMode: () => {},
+      load: () => {},
+      a: { symbol: 'HDFCBANK' },
+      isAdvanced: false,
+    })
+  );
+
+  const freeTradeButton = freeHtml.match(/<button[^>]*title="Open this stock in Paper Trading Desk"[^>]*>[\s\S]*?<\/button>/)?.[0] || '';
+  assert.match(freeTradeButton, /Trade HDFCBANK in Paper Desk/);
+  assert.doesNotMatch(freeTradeButton, /lucide-lock/);
+  assert.match(freeHtml, /Advanced 🔒/);
+
+  const lockedHtml = renderToStaticMarkup(
+    React.createElement(AnalysisViewControlsCmp, {
+      selectStockBySymbol: () => {},
+      planConfig: { ...SUBSCRIPTION_PLANS.free, allowOneClickTradeFromScreener: 'none' },
+      openUpgradeModal: () => {},
+      mode: 'simple',
+      setMode: () => {},
+      load: () => {},
+      a: { symbol: 'HDFCBANK' },
+      isAdvanced: false,
+    })
+  );
+
+  const lockedTradeButton = lockedHtml.match(/<button[^>]*title="Open this stock in Paper Trading Desk"[^>]*>[\s\S]*?<\/button>/)?.[0] || '';
+  assert.match(lockedTradeButton, /Trade HDFCBANK in Paper Desk/);
+  assert.match(lockedTradeButton, /lucide-lock/);
 });

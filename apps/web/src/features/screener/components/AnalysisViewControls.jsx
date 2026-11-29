@@ -6,6 +6,7 @@ RefreshCw
 } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { buildTradeStockPath, navigate } from '../../../lib/navigation';
+import { canUseOneClickPaperTrade } from '../../../lib/subscription';
 import { Segmented } from './ui';
 
 const POPULAR = ['RELIANCE', 'TCS', 'HDFCBANK', 'INFY', 'ICICIBANK', 'SBIN', 'BHARTIARTL', 'ITC', 'LT', 'TATAMOTORS'];
@@ -16,6 +17,7 @@ const toneFor = (sig) => (sig === 'BULLISH' ? 'positive' : sig === 'BEARISH' ? '
 
 
 export function AnalysisViewControls({ selectStockBySymbol, planConfig, openUpgradeModal, mode, setMode, load, a, isAdvanced }) {
+  const canOneClickTrade = canUseOneClickPaperTrade(planConfig, 'analysis');
   return <>
           <div className="view-switch">
             <Segmented
@@ -53,7 +55,7 @@ export function AnalysisViewControls({ selectStockBySymbol, planConfig, openUpgr
               type="button"
               className="btn btn-primary btn-sm"
               onClick={() => {
-                if (planConfig.allowOneClickTradeFromScreener === 'none') {
+                if (!canOneClickTrade) {
                   openUpgradeModal({
                     requiredTier: 'beginner',
                     featureName: 'One-Click Practice Trade from Stock Analysis',
@@ -67,7 +69,7 @@ export function AnalysisViewControls({ selectStockBySymbol, planConfig, openUpgr
               }}
               title="Open this stock in Paper Trading Desk"
             >
-              {planConfig.allowOneClickTradeFromScreener === 'none' && <Lock size={13} />}
+              {!canOneClickTrade && <Lock size={13} />}
               <span>Trade {a.symbol} in Paper Desk</span>
             </Button>
             <Button variant="unstyled" size="unstyled"

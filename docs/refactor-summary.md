@@ -432,3 +432,23 @@ Per `AGENTS.md`, the only files in the repository exceeding 200 nonblank/non-com
   - Oversized file note: `apps/web/src/components/auth/useAuthModal.ts` was pre-existing at 213 nonblank lines and is 224 after wiring verified signup conversion + verified email pass-through without refactoring unrelated auth modal handlers; all other new/modified application TS/TSX files are `<= 200` nonblank/non-comment lines.
 - **Checks NOT Executed**:
   - Live browser verification with Google Tag Assistant against production Railway deploy was not executed locally; no commits were created and no Railway variables were modified directly.
+
+---
+
+## 19. Free-Tier Paper Trading Handoff from Stock Screener & Stock Analysis (2026-11-29)
+
+- **Entitlement & UI Unlock**:
+  - Updated `SUBSCRIPTION_PLANS.free.allowOneClickTradeFromScreener` from `'none'` to `'swing'` (and updated Free plan highlights) in `apps/web/src/lib/subscription.ts`, adding `canUseOneClickPaperTrade(planConfig, source)` for `'swing' | 'intraday' | 'analysis'`.
+  - Wired `canUseOneClickPaperTrade` into `apps/web/src/features/screener/components/StockAnalysisDrawer.jsx` (unlocking **Add to Paper Trading** for Free users in Swing Screener while keeping Intraday one-click trading gated to Advanced) and `apps/web/src/features/screener/components/AnalysisViewControls.jsx` (unlocking **Trade {SYMBOL} in Paper Desk** for Free users in Stock Analysis, removing the lock icon and upgrade gate).
+- **Pricing, Gate & Landing Copy Alignment**:
+  - Updated `apps/web/src/features/screener/pages/StockAnalysisPage.jsx` so the Beginner financials gate no longer advertises direct paper-trading navigation as a paid-only perk.
+  - Updated `apps/web/src/features/pricing/pricingComparisonConfig.ts` to derive the `One-click trade from screener` comparison row directly from `SUBSCRIPTION_PLANS` (`Swing & analysis` for Free and Beginner; `Swing, analysis & intraday` for Advanced).
+  - Updated `apps/web/src/features/feature-landing/data/screenerLandingContent.ts` to accurately describe one-click handoff availability across all plans.
+- **Tests & Verification**:
+  - Added regression coverage in `apps/web/src/utils/pricing.test.ts` and `apps/web/src/utils/screenerPresentationRender.test.ts`.
+  - `cd apps/web && npm run lint` (`tsc --noEmit`; ESLint is not configured): **PASS** (0 errors).
+  - `cd apps/web && npm test`: **PASS** (125 / 125 passed).
+  - `cd apps/web && npm run build`: **PASS** (client Vite build + server esbuild bundle succeeded).
+  - All modified application files remain under 200 total lines (`<= 196` lines).
+- **Checks NOT Executed**:
+  - Live interactive browser click-through was not run locally; no git commits were created.

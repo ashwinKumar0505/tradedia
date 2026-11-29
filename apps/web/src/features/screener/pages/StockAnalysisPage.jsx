@@ -170,7 +170,7 @@ export default function StockAnalysisPage({ marketStatus }) {
               benefits={[
                 'Full revenue & profit financials + support/resistance zones',
                 `${B.analysisDailyLimit} rule-based stock analyses per day`,
-                'Navigate directly to paper trading from stock analysis',
+                `Up to ${B.swingMaxSignals} swing setups & top ${B.intradayMaxSignals} intraday signals`,
               ]}
             />
           )}
