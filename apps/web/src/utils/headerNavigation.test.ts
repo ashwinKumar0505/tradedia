@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -107,4 +109,21 @@ test('UserProfileDropdown renders virtual cash balance and accessible menu seman
   assert.ok(html.includes('Upgrade Plan'));
   assert.ok(html.includes('Paper Wallet'));
   assert.ok(html.includes('Sign Out'));
+});
+
+test('App mounts a single shared WorkspaceHeader across LandingPage and workspace routes with stable scrollbar gutter', () => {
+  const srcRoot = path.resolve(process.cwd(), 'src');
+  const appSource = fs.readFileSync(path.join(srcRoot, 'App.tsx'), 'utf-8');
+  const landingSource = fs.readFileSync(path.join(srcRoot, 'components', 'LandingPage.tsx'), 'utf-8');
+  const indexCss = fs.readFileSync(path.join(srcRoot, 'index.css'), 'utf-8');
+
+  assert.equal((appSource.match(/<WorkspaceHeader\s*\/>/g) || []).length, 1);
+  assert.ok(
+    !landingSource.includes('WorkspaceHeader'),
+    'LandingPage must not mount its own duplicate WorkspaceHeader wrapper'
+  );
+  assert.ok(
+    indexCss.includes('scrollbar-gutter: stable;'),
+    'index.css should reserve a stable scrollbar gutter to prevent horizontal header shifts across routes'
+  );
 });

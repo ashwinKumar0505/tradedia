@@ -18,18 +18,10 @@ function AppContent() {
     }
   }, [pathname]);
 
-  if (pathname === '/') {
-    return (
-      <>
-        <LandingPage />
-        <GlobalOverlays />
-      </>
-    );
-  }
   return (
     <div className="workspace-layout min-h-screen bg-[#F3F6F4] text-slate-900 dark:bg-[#0B1310] dark:text-slate-100">
       <WorkspaceHeader />
-      <WorkspaceContent />
+      {pathname === '/' ? <LandingPage /> : <WorkspaceContent />}
       <GlobalOverlays />
     </div>
   );
