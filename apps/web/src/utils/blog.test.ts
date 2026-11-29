@@ -454,3 +454,19 @@ test('Blog GA4 analytics events respect consent, sanitize paths, and strip sensi
     (globalThis as { document?: unknown }).document = origDoc;
   }
 });
+
+test('Docker build context retains blog build scripts required by npm run build', () => {
+  const webRoot = path.resolve(process.cwd());
+  const dockerignore = fs.readFileSync(path.join(webRoot, '.dockerignore'), 'utf-8');
+  const ignoreEntries = dockerignore
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'));
+
+  assert.ok(!ignoreEntries.includes('scripts'), '.dockerignore must not exclude scripts/ directory');
+  assert.ok(!ignoreEntries.includes('scripts/'), '.dockerignore must not exclude scripts/ directory');
+  assert.ok(!ignoreEntries.includes('scripts/generateBlogArtifacts.ts'));
+  assert.ok(!ignoreEntries.includes('scripts/prerenderBlog.ts'));
+  assert.ok(fs.existsSync(path.join(webRoot, 'scripts', 'generateBlogArtifacts.ts')));
+  assert.ok(fs.existsSync(path.join(webRoot, 'scripts', 'prerenderBlog.ts')));
+});

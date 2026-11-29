@@ -9,7 +9,7 @@ node_modules
 dist
 dist-server
 coverage
-scripts
+scripts/refactor-browser.mjs
 Dockerfile
 .dockerignore
 railway.json
