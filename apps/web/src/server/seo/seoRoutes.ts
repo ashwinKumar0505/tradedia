@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { Router, type NextFunction, type Request, type Response } from 'express';
+import express, { Router, type Express, type NextFunction, type Request, type Response } from 'express';
 import { canonicalPath } from '../../lib/routePaths';
 import { APEX_HOST, CANONICAL_ORIGIN } from '../../lib/seo/constants';
 import { resolveRouteSeo } from '../../lib/seo/routeMetadata';
@@ -115,4 +115,32 @@ export function createProductionPageMiddleware(
     res.setHeader('Cache-Control', 'no-cache');
     res.status(seo.statusCode).send(html);
   };
+}
+
+/**
+ * Mounts production static asset serving + prerendered/SEO HTML middleware in the exact order
+ * required to prevent express.static directory trailing-slash 301 redirect loops on prerendered routes.
+ */
+export function mountProductionFrontend(
+  app: Express,
+  distPath: string,
+  options?: { templateHtml?: string; env?: Record<string, string | undefined> }
+): void {
+  app.use(
+    '/assets',
+    express.static(path.join(distPath, 'assets'), {
+      index: false,
+      redirect: false,
+      maxAge: '1y',
+      immutable: true,
+    })
+  );
+  app.use(
+    express.static(distPath, {
+      index: false,
+      redirect: false,
+      maxAge: '1h',
+    })
+  );
+  app.use(createProductionPageMiddleware(distPath, options));
 }

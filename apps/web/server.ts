@@ -1,13 +1,12 @@
 import path from 'path';
 import dotenv from 'dotenv';
-import express from 'express';
 import {
   createExpressApp,
   pruneServerIdleCaches,
   runServerBackgroundTradingTick,
 } from './src/server/app';
 import { marketDataRegistry } from './src/server/providers/providerRegistry';
-import { createProductionPageMiddleware } from './src/server/seo/seoRoutes';
+import { mountProductionFrontend } from './src/server/seo/seoRoutes';
 import { defaultStore } from './src/server/storage/durableStore';
 
 dotenv.config({ quiet: true });
@@ -41,12 +40,7 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(process.cwd(), 'dist');
-    app.use(
-      '/assets',
-      express.static(path.join(distPath, 'assets'), { maxAge: '1y', immutable: true })
-    );
-    app.use(express.static(distPath, { index: false, maxAge: '1h' }));
-    app.use(createProductionPageMiddleware(distPath));
+    mountProductionFrontend(app, distPath);
   }
 
   const server = app.listen(PORT, HOST, () => {

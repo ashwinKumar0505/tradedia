@@ -2,11 +2,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { Socket } from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import type { Express } from 'express';
 import { createExpressApp } from '../server/app';
-import { createProductionPageMiddleware } from '../server/seo/seoRoutes';
+import {
+  createProductionPageMiddleware,
+  mountProductionFrontend,
+} from '../server/seo/seoRoutes';
 import { DurableStore } from '../server/storage/durableStore';
 
 function invokeExpress(
@@ -178,4 +182,56 @@ test('Express serves sitemap.xml, robots.txt, per-route SEO HTML, canonical redi
   assert.equal(badApi.status, 404);
   assert.equal(badApi.headers['x-robots-tag'], 'noindex, nofollow');
   assert.match(badApi.headers['content-type'] || '', /application\/json/i);
+});
+
+test('mountProductionFrontend serves prerendered directory routes with 200 and zero trailing-slash redirect loops', async () => {
+  const tmpDist = fs.mkdtempSync(path.join(os.tmpdir(), 'tradedia-dist-test-'));
+  try {
+    const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8');
+    fs.writeFileSync(path.join(tmpDist, 'index.html'), indexHtml, 'utf-8');
+
+    const prerenderedRoutes = [
+      '/paper-trading-india',
+      '/ai-stock-screener',
+      '/guess-the-chart',
+      '/chart-patterns-pdf',
+      '/learn',
+      '/learn/double-top',
+      '/blog',
+      '/blog/how-to-read-candlestick-charts',
+    ];
+    for (const route of prerenderedRoutes) {
+      const dir = path.join(tmpDist, route.replace(/^\//, ''));
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html><body>PRERENDERED:${route}</body></html>`, 'utf-8');
+    }
+
+    fs.mkdirSync(path.join(tmpDist, 'downloads'), { recursive: true });
+    fs.writeFileSync(path.join(tmpDist, 'downloads', 'tradedia-chart-patterns-cheat-sheet.pdf'), '%PDF-1.4\n', 'latin1');
+
+    const app = createExpressApp(new DurableStore({ inMemoryOnly: true }));
+    mountProductionFrontend(app, tmpDist, { env: { NODE_ENV: 'production' } });
+
+    for (const route of prerenderedRoutes) {
+      const res = await invokeExpress(app, route, { Host: 'www.tradedia.in' });
+      assert.equal(res.status, 200, `Expected 200 (not 301 loop) for ${route}`);
+      assert.ok(res.body.includes(`PRERENDERED:${route}`), `Expected prerendered HTML for ${route}`);
+
+      const trailing = await invokeExpress(app, `${route}/`, { Host: 'www.tradedia.in' });
+      assert.equal(trailing.status, 301, `Expected single 301 for trailing slash ${route}/`);
+      assert.equal(trailing.headers.location, route);
+
+      const apex = await invokeExpress(app, route, { Host: 'tradedia.in' });
+      assert.equal(apex.status, 301, `Expected apex redirect for ${route}`);
+      assert.equal(apex.headers.location, `https://www.tradedia.in${route}`);
+    }
+
+    const pdf = await invokeExpress(app, '/downloads/tradedia-chart-patterns-cheat-sheet.pdf', {
+      Host: 'www.tradedia.in',
+    });
+    assert.equal(pdf.status, 200);
+    assert.match(pdf.headers['content-type'] || '', /application\/pdf/i);
+  } finally {
+    fs.rmSync(tmpDist, { recursive: true, force: true });
+  }
 });
