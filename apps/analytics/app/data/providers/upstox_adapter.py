@@ -344,6 +344,7 @@ class UpstoxMarketDataProvider(MarketDataProvider):
         period: str,
         include_intraday_today: bool,
         now_ist: datetime,
+        existing_daily_df: Optional[pd.DataFrame] = None,
     ) -> Optional[pd.DataFrame]:
         inst = self._resolver.resolve(clean_symbol)
         if inst is None:
@@ -356,6 +357,16 @@ class UpstoxMarketDataProvider(MarketDataProvider):
         end_d = now_ist.date()
         start_d = end_d - timedelta(days=lookback_days)
 
+        use_incremental = False
+        if interval == "1d" and existing_daily_df is not None and len(existing_daily_df) >= 60:
+            try:
+                last_cached_d = pd.Timestamp(existing_daily_df.index[-1]).date()
+                if 0 <= (end_d - last_cached_d).days <= 30:
+                    start_d = max(start_d, last_cached_d - timedelta(days=5))
+                    use_incremental = True
+            except Exception:
+                use_incremental = False
+
         historical: List[List[Any]] = []
         for c_start, c_end in _date_chunks(start_d, end_d, max_chunk_days):
             candles = self._client.get_historical_candles(
@@ -363,11 +374,28 @@ class UpstoxMarketDataProvider(MarketDataProvider):
             )
             historical.extend(candles)
 
+        today_iso = end_d.isoformat()
+        has_today_historical = interval == "1d" and any(
+            isinstance(b, (list, tuple)) and len(b) > 0 and str(b[0])[:10] == today_iso
+            for b in historical
+        )
         intraday: List[List[Any]] = []
-        if include_intraday_today and is_trading_day(end_d) and now_ist.time() >= MARKET_OPEN_TIME:
+        if (
+            include_intraday_today
+            and not has_today_historical
+            and is_trading_day(end_d)
+            and now_ist.time() >= MARKET_OPEN_TIME
+        ):
             intraday = self._client.get_intraday_candles(inst.instrument_key, unit, iv_num)
 
-        return parse_upstox_candles_to_df(historical, intraday, is_intraday=(interval != "1d"))
+        downloaded_df = parse_upstox_candles_to_df(historical, intraday, is_intraday=(interval != "1d"))
+        if use_incremental and existing_daily_df is not None:
+            if downloaded_df is None or downloaded_df.empty:
+                return existing_daily_df.copy()
+            merged = pd.concat([existing_daily_df, downloaded_df])
+            merged = merged[~merged.index.duplicated(keep="last")].sort_index()
+            return merged
+        return downloaded_df
 
     def _fetch_single_ohlcv(
         self,
@@ -433,7 +461,24 @@ class UpstoxMarketDataProvider(MarketDataProvider):
                     else (not is_batch or now_ist.time() >= MARKET_CLOSE_TIME)
                 )
                 try:
-                    raw = self._download_symbol_candles(clean, interval, period, include_today, now_ist)
+                    existing_daily_df: Optional[pd.DataFrame] = None
+                    if interval == "1d":
+                        existing_daily_df, _ = self._cache.get_ohlcv(
+                            clean,
+                            interval,
+                            "upstox",
+                            adj_policy,
+                            allow_stale_disk=True,
+                            cache_in_memory=False,
+                        )
+                    raw = self._download_symbol_candles(
+                        clean,
+                        interval,
+                        period,
+                        include_today,
+                        now_ist,
+                        existing_daily_df=existing_daily_df,
+                    )
                     if raw is not None and not raw.empty:
                         res = self._package_validated(clean, interval, raw, min_bars, adj_policy, None, "LIVE_PROVIDER", now_ist)
                         if res.df is not None and res.quality.is_valid:

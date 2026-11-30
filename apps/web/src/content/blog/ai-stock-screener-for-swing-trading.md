@@ -122,7 +122,7 @@ On the [Tradedia AI-Powered Stock Screener](/ai-stock-screener), the Swing Scree
 
 Each surfaced setup displays a **0–100 confidence score**, **Confirmed vs Watchlist** status, ATR-based reference entry/target/stop-loss zones, plain-English technical commentary, and **2-year walk-forward backtest context** alongside quarterly/annual financials in Stock Analysis (on Beginner and Advanced tiers).
 
-Plan coverage is explicit: Free Starter previews the **Top 3** swing setups and 3 Simple-Mode stock analyses/day; Beginner unlocks **Top 15** across Nifty 200 (15 analyses/day with backtests and financials); Advanced unlocks the full **Nifty 500** scan with live force refresh and unlimited Advanced Mode analyses. For same-day scanning, see our [intraday stock screener guide](/blog/intraday-stock-screener-guide).
+Plan coverage is explicit: Free Starter previews the **Top 3** Nifty 500 swing setups and 3 Simple-Mode stock analyses/day; Beginner unlocks **Top 15** Nifty 500 setups (15 analyses/day with backtests and financials); Advanced unlocks **all** matching **Nifty 500** setups with live entry-zone tracking and unlimited Advanced Mode analyses. For same-day scanning, see our [intraday stock screener guide](/blog/intraday-stock-screener-guide).
 
 <!-- contextual-cta -->
 

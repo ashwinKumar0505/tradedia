@@ -41,7 +41,7 @@ function buildCalendarMarketStatus(backendAvailable = true) {
     session_phase: sessionPhase,
     current_time_ist: status.istTimeString,
     next_trading_session_open_ist: status.nextOpenText.replace(/^Opens\s+/i, ''),
-    intraday_refresh_interval_seconds: 300,
+    intraday_refresh_interval_seconds: 900,
     session_date: status.dateKey,
     backend_available: backendAvailable,
   };

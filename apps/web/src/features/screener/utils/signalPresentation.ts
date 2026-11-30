@@ -1,4 +1,3 @@
-import { shortDate } from './format';
 import { INTRADAY_STATUS, SWING_LIVE_ENTRY_STATUS } from './terms';
 
 export const SWING_EOD_TOOLTIP =
@@ -59,12 +58,10 @@ export function formatSwingEntrySubLabel(signal: {
   buy_date_is_confirmed?: boolean;
   signal_type?: string;
 }): string {
-  const dateLabel = shortDate(signal.suggested_buy_date);
-  if (!dateLabel || dateLabel === '—') return 'Ref. close';
   const isProjectedUnconfirmed =
     signal.buy_date_is_confirmed === false ||
     (signal.buy_date_is_confirmed == null && signal.signal_type === 'PROJECTED_SETUP');
-  return isProjectedUnconfirmed ? `Wait till ${dateLabel}` : `${dateLabel} close`;
+  return isProjectedUnconfirmed ? 'Wait for confirmation' : '';
 }
 
 export function getSwingLiveEntryDisplay(signal: {

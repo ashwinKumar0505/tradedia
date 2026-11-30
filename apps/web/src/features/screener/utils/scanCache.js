@@ -6,22 +6,31 @@ const ACTIVE_PROVIDER_KEY = 'qp.activeProvider.v4';
 
 export const CACHE_TTL_MS = {
   swing: 30 * 60 * 1000,
-  intraday: 5 * 60 * 1000,
+  intraday: 15 * 60 * 1000,
   analysis: 30 * 60 * 1000,
   financials: 24 * 60 * 60 * 1000,
 };
 
 export const CACHE_KEYS = {
-  swing: 'qp.swingScan.v4',
-  intraday: 'qp.intradayScan.v4',
+  swing: 'qp.swingScan.v5',
+  intraday: 'qp.intradayScan.v5',
   analysisPrefix: 'qp.analysis.v4.',
   financialsPrefix: 'qp.financials.v4.',
 };
 
-// Remove legacy v2/v3 browser caches that could contain pre-migration Yahoo Finance results.
+// Remove legacy v2/v3/v4 browser caches (including pre-unification 100/200-stock swing snapshots).
 try {
   if (typeof localStorage !== 'undefined') {
-    const stalePrefixes = ['qp.swingScan.v2', 'qp.intradayScan.v2', 'qp.swingScan.v3', 'qp.intradayScan.v3', 'qp.analysis.v3.', 'qp.financials.v3.'];
+    const stalePrefixes = [
+      'qp.swingScan.v2',
+      'qp.intradayScan.v2',
+      'qp.swingScan.v3',
+      'qp.intradayScan.v3',
+      'qp.swingScan.v4',
+      'qp.intradayScan.v4',
+      'qp.analysis.v3.',
+      'qp.financials.v3.',
+    ];
     const keysToRemove = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
@@ -96,13 +105,14 @@ function annotateCacheEntry(entry, ttlMs = CACHE_TTL_MS.swing) {
 
   const savedMs = entry.savedAt ? new Date(entry.savedAt).getTime() : 0;
   const ageMs = savedMs > 0 ? Math.max(0, Date.now() - savedMs) : Number.POSITIVE_INFINITY;
-  const isStale = ageMs > ttlMs || Boolean(entry.data?.is_stale);
+  const isCacheExpired = ageMs > ttlMs;
+  const isStale = isCacheExpired || Boolean(entry.data?.is_stale);
   return {
     ...entry,
     ageMs,
     isStale,
     freshness: isStale ? 'STALE' : entry.data?.freshness || 'HISTORICAL',
-    staleWarning: isStale
+    staleWarning: isCacheExpired
       ? `Showing previously fetched snapshot from ${new Date(savedMs).toLocaleString('en-IN', {
           timeZone: 'Asia/Kolkata',
         })} IST. Refresh to load current data.`

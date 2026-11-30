@@ -17,7 +17,7 @@ export default function IntradayScannerPage({ marketStatus }) {
     minConfidence, setMinConfidence, sectorFilter, setSectorFilter,
     selectedSignal, setSelectedSignal, isLocked, data, effectiveMarketStatus,
     isMarketOpen, fetchSignals, sectors, counts, rows, resetFilters,
-    mm, ss, visibleRows, lockedCount, B, A, stats,
+    mm, ss, visibleRows, lockedCount, B, A, stats, refreshCooldown,
   } = model;
 
   return (
@@ -30,26 +30,33 @@ export default function IntradayScannerPage({ marketStatus }) {
           methodologyNote="Scans the 100 most liquid Nifty stocks on 15-minute candles using VWAP breakouts, relative volume surges, and intraday momentum."
           actions={
             !isLocked ? (
-              <Button
-                variant="unstyled"
-                size="unstyled"
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => fetchSignals(true)}
-                disabled={loading}
-                aria-busy={loading}
-              >
-                <RefreshCw size={14} className={loading ? 'spin' : ''} />
-                <span>
-                  {loading
-                    ? isMarketOpen
-                      ? 'Refreshing signals…'
-                      : 'Reloading session…'
-                    : isMarketOpen
-                    ? 'Refresh now'
-                    : 'Reload last session'}
-                </span>
-              </Button>
+              <div className="flex flex-col items-start md:items-end gap-1.5">
+                <Button
+                  variant="unstyled"
+                  size="unstyled"
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => fetchSignals(true, 'manual')}
+                  disabled={loading || refreshCooldown.isCoolingDown}
+                  aria-busy={loading}
+                >
+                  <RefreshCw size={14} className={loading ? 'spin' : ''} />
+                  <span>
+                    {loading
+                      ? isMarketOpen
+                        ? 'Refreshing signals…'
+                        : 'Reloading session…'
+                      : isMarketOpen
+                      ? 'Refresh now'
+                      : 'Reload last session'}
+                  </span>
+                </Button>
+                {refreshCooldown.isCoolingDown && !loading && (
+                  <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                    {refreshCooldown.helperText}
+                  </span>
+                )}
+              </div>
             ) : (
               <Button
                 variant="unstyled"

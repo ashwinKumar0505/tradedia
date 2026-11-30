@@ -41,7 +41,7 @@ export const SCREENER_LANDING_CONTENT: FeatureLandingContent = {
       title: 'Swing Trading Stock Screener',
       badge: 'Daily EOD Candles',
       description:
-        'Evaluates NSE stocks on daily end-of-day closes for breakout, trend-following, and bullish momentum setups with 0–100 confidence scores, Confirmed vs Watchlist states, and reference entry, target, and stop-loss levels. Free includes Top 3 previews; Beginner unlocks Top 15 across Nifty 200; Advanced covers full NIFTY 500 plus live force refresh.',
+        'Evaluates NSE Nifty 500 stocks on daily end-of-day closes for breakout, trend-following, and bullish momentum setups with 0–100 confidence scores, Confirmed vs Watchlist states, and reference entry, target, and stop-loss levels. Free includes Top 3 Nifty 500 previews; Beginner unlocks Top 15; Advanced unlocks all matching Nifty 500 setups.',
     },
     {
       title: '15-Min Intraday Stock Screener',

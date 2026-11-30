@@ -31,6 +31,19 @@ export function adaptSwingResponse(raw) {
     total_universe_count: totalUniverse,
     bullish_signals_found:
       typeof raw.bullish_signals_found === 'number' ? raw.bullish_signals_found : signals.length,
+    confirmed_signals_count:
+      typeof raw.confirmed_signals_count === 'number'
+        ? raw.confirmed_signals_count
+        : signals.filter((s) => s.signal_type === 'CONFIRMED_SIGNAL').length,
+    watchlist_signals_count:
+      typeof raw.watchlist_signals_count === 'number'
+        ? raw.watchlist_signals_count
+        : signals.filter((s) => s.signal_type !== 'CONFIRMED_SIGNAL').length,
+    locked_signals_count:
+      typeof raw.locked_signals_count === 'number' ? raw.locked_signals_count : 0,
+    applied_tier_signal_limit:
+      typeof raw.applied_tier_signal_limit === 'number' ? raw.applied_tier_signal_limit : null,
+    served_from_cache: Boolean(raw.served_from_cache),
     data_as_of_date: raw.data_as_of_date || raw.data_timestamp || null,
     data_timestamp: raw.data_timestamp || raw.generated_at || raw.data_as_of_date || null,
     freshness: raw.freshness || raw.data_freshness || (raw.is_stale ? 'STALE' : 'HISTORICAL'),
@@ -87,6 +100,11 @@ export function adaptIntradayResponse(raw) {
       typeof raw.completed_trades_count === 'number'
         ? raw.completed_trades_count
         : signals.filter((s) => !isActive(s)).length,
+    locked_signals_count:
+      typeof raw.locked_signals_count === 'number' ? raw.locked_signals_count : 0,
+    applied_tier_signal_limit:
+      typeof raw.applied_tier_signal_limit === 'number' ? raw.applied_tier_signal_limit : null,
+    served_from_cache: Boolean(raw.served_from_cache),
     session_date: raw.session_date || raw.data_as_of_date || null,
     data_timestamp: raw.data_timestamp || raw.generated_at || raw.session_date || null,
     freshness:

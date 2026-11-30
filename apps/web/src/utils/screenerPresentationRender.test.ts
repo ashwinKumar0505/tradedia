@@ -7,6 +7,7 @@ import RecommendationTable from '../features/screener/components/RecommendationT
 import Sidebar from '../features/screener/components/Sidebar.jsx';
 import { AnalysisViewControls } from '../features/screener/components/AnalysisViewControls.jsx';
 import { IntradayResultsSection } from '../features/screener/components/IntradayResultsSection.jsx';
+import { SwingResultsSection } from '../features/screener/components/SwingResultsSection.jsx';
 import { DrawerTradePlan } from '../features/screener/components/DrawerTradePlan.jsx';
 import { Hint } from '../features/screener/components/ui.jsx';
 import { SWING_EOD_TOOLTIP } from '../features/screener/utils/signalPresentation.ts';
@@ -17,6 +18,7 @@ const RecommendationTableCmp = RecommendationTable as unknown as React.Component
 const SidebarCmp = Sidebar as unknown as React.ComponentType<Record<string, unknown>>;
 const AnalysisViewControlsCmp = AnalysisViewControls as unknown as React.ComponentType<Record<string, unknown>>;
 const IntradayResultsSectionCmp = IntradayResultsSection as unknown as React.ComponentType<Record<string, unknown>>;
+const SwingResultsSectionCmp = SwingResultsSection as unknown as React.ComponentType<Record<string, unknown>>;
 const DrawerTradePlanCmp = DrawerTradePlan as unknown as React.ComponentType<Record<string, unknown>>;
 const HintCmp = Hint as unknown as React.ComponentType<Record<string, unknown>>;
 
@@ -48,8 +50,8 @@ test('Swing RecommendationTable renders legacy payload cleanly without live fiel
     })
   );
 
-  assert.match(html, /20 Nov close/);
-  assert.doesNotMatch(html, /From 20 Nov/);
+  assert.match(html, /₹1,571\.70/);
+  assert.doesNotMatch(html, /20 Nov close|From 20 Nov|EOD close ref|Last closing price/);
   assert.doesNotMatch(html, /Now ₹/);
   assert.doesNotMatch(html, /In entry zone|Extended|Below stop/);
 });
@@ -94,7 +96,7 @@ test('Swing RecommendationTable and DrawerTradePlan render live price and status
     })
   );
 
-  assert.match(html, /20 Nov close/);
+  assert.match(html, /₹1,571\.70/);
   assert.match(html, /Now <strong>₹1,598\.40<\/strong>/);
   assert.match(html, /\(\+1\.7%\)/);
   assert.match(html, /In entry zone/);
@@ -115,7 +117,8 @@ test('Swing RecommendationTable and DrawerTradePlan render live price and status
       rr: enhancedSignals[0].risk_reward_ratio,
     })
   );
-  assert.match(drawerHtml, /20 Nov close/);
+  assert.match(drawerHtml, /₹1,571\.70/);
+  assert.doesNotMatch(drawerHtml, /20 Nov close|EOD close ref|Last closing price/);
   assert.match(drawerHtml, /In entry zone/);
 });
 
@@ -316,4 +319,60 @@ test('Screener Sidebar renders AI Stock Screener branding, Tradedia · NIFTY 500
   assert.match(html, /<span>Stock analysis<\/span>/);
   assert.match(html, /<span>Paper trading<\/span>/);
   assert.match(html, /<span>Learn chart patterns<\/span>/);
+});
+
+test('SwingResultsSection displays Top X of Y setups pill when server-side tier cap locks additional Nifty 500 setups', () => {
+  const lockedHtml = renderToStaticMarkup(
+    React.createElement(SwingResultsSectionCmp, {
+      data: { total_scanned: 500, bullish_signals_found: 36, signals: [LEGACY_SWING_SIGNAL] },
+      loading: false,
+      loadingMode: 'scan',
+      rows: [LEGACY_SWING_SIGNAL],
+      visibleRows: [LEGACY_SWING_SIGNAL],
+      lockedCount: 35,
+      minConfidence: 60,
+      setMinConfidence: () => {},
+      statusFilter: 'ALL',
+      setStatusFilter: () => {},
+      counts: { ALL: 1, CONFIRMED_SIGNAL: 1, PROJECTED_SETUP: 0 },
+      sectors: ['IT Services'],
+      sectorFilter: 'ALL',
+      setSectorFilter: () => {},
+      sortBy: 'confidence_score',
+      sortDir: 'desc',
+      onSort: () => {},
+      runScan: () => {},
+      resetFilters: () => {},
+      selectedSignal: null,
+      setSelectedSignal: () => {},
+    })
+  );
+  assert.match(lockedHtml, /Top 1 of 36 setups/);
+
+  const unlockedHtml = renderToStaticMarkup(
+    React.createElement(SwingResultsSectionCmp, {
+      data: { total_scanned: 500, bullish_signals_found: 1, signals: [LEGACY_SWING_SIGNAL] },
+      loading: false,
+      loadingMode: 'scan',
+      rows: [LEGACY_SWING_SIGNAL],
+      visibleRows: [LEGACY_SWING_SIGNAL],
+      lockedCount: 0,
+      minConfidence: 60,
+      setMinConfidence: () => {},
+      statusFilter: 'ALL',
+      setStatusFilter: () => {},
+      counts: { ALL: 1, CONFIRMED_SIGNAL: 1, PROJECTED_SETUP: 0 },
+      sectors: ['IT Services'],
+      sectorFilter: 'ALL',
+      setSectorFilter: () => {},
+      sortBy: 'confidence_score',
+      sortDir: 'desc',
+      onSort: () => {},
+      runScan: () => {},
+      resetFilters: () => {},
+      selectedSignal: null,
+      setSelectedSignal: () => {},
+    })
+  );
+  assert.match(unlockedHtml, /1 setups/);
 });

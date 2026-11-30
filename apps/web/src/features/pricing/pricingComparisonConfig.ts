@@ -72,11 +72,11 @@ export const COMPARISON_CATEGORIES: ComparisonCategory[] = [
       {
         feature: 'Swing screener (backtested strategies)',
         tooltip: 'Daily scan for multi-day breakout, trend and momentum setups with entry, target and stop-loss levels.',
-        values: { free: `Top ${F.swingMaxSignals} preview`, beginner: `Top ${B.swingMaxSignals} · Nifty 200`, advanced: 'Full Nifty 500 + live refresh' },
+        values: { free: `Top ${F.swingMaxSignals} · Nifty 500`, beginner: `Top ${B.swingMaxSignals} · Nifty 500`, advanced: 'All Nifty 500 setups' },
       },
       {
         feature: '15-min intraday screener',
-        values: { free: false, beginner: `Top ${B.intradayMaxSignals} · manual refresh`, advanced: `Top ${A.intradayMaxSignals} · 5-min auto-refresh` },
+        values: { free: false, beginner: `Top ${B.intradayMaxSignals} · manual refresh`, advanced: `Top ${A.intradayMaxSignals} · 15-min auto-refresh` },
       },
       {
         feature: 'Chart, strategy & technical stock analysis (AI-powered)',

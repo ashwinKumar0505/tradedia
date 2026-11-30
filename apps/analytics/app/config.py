@@ -67,13 +67,16 @@ class Settings(BaseSettings):
     SCANNER_SYMBOL_TIMEOUT_SECONDS: float = 15.0
     PROVIDER_RETRY_ATTEMPTS: int = 2
     PROVIDER_RETRY_BACKOFF_SECONDS: float = 0.5
-    INTRADAY_REFRESH_SECONDS: int = 300
+    INTRADAY_REFRESH_SECONDS: int = 900
+    SWING_SNAPSHOT_RETRY_COOLDOWN_SECONDS: int = 900
+    SWING_EOD_PREWARM_HOUR_IST: int = 15
+    SWING_EOD_PREWARM_MINUTE_IST: int = 45
     ENABLE_BACKGROUND_SCHEDULER: bool = True
 
     # Caching & upstream rate limiting
     CACHE_DIR: str = str(Path(__file__).resolve().parent.parent / "data_cache")
     DAILY_DATA_TTL_SECONDS: int = 14400  # 4 hours (disk cache TTL)
-    INTRADAY_DATA_TTL_SECONDS: int = 240  # 4 minutes
+    INTRADAY_DATA_TTL_SECONDS: int = 840  # 14 minutes (aligned with 15-min refresh cadence)
     FINANCIALS_TTL_SECONDS: int = 86400  # 24 hours
     CACHE_MEM_DAILY_MAXSIZE: int = 40
     CACHE_MEM_DAILY_TTL_SECONDS: int = 1800  # 30 minutes in RAM; disk keeps full 4h TTL

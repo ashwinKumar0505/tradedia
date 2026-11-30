@@ -174,9 +174,11 @@ export function StockRecommendationMobileCard({
         <div>
           <span>Entry</span>
           <strong>{fmtPrice(entry)}</strong>
-          <small className="sc-mob-sub">
-            {isSwing ? formatSwingEntrySubLabel(signal) : <IntradayEntrySubtext signal={signal} />}
-          </small>
+          {(!isSwing || formatSwingEntrySubLabel(signal)) && (
+            <small className="sc-mob-sub">
+              {isSwing ? formatSwingEntrySubLabel(signal) : <IntradayEntrySubtext signal={signal} />}
+            </small>
+          )}
         </div>
         <div><span>Target</span><strong className="text-up">{fmtPrice(target)}</strong></div>
         <div><span>Stop-Loss</span><strong className="text-down">{fmtPrice(signal.stop_loss)}</strong></div>

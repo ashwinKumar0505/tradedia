@@ -64,13 +64,16 @@ export function IntradayEntrySubtext({ signal }) {
 
 export function SignalEntryCell({ signal, isSwing, entry }) {
   const liveMeta = isSwing ? getSwingLiveEntryDisplay(signal) : null;
+  const swingSubLabel = isSwing ? formatSwingEntrySubLabel(signal) : '';
 
   return (
     <td className="num">
       <div className="cell-main">{fmtPrice(entry)}</div>
-      <div className="cell-sub">
-        {isSwing ? formatSwingEntrySubLabel(signal) : <IntradayEntrySubtext signal={signal} />}
-      </div>
+      {(!isSwing || swingSubLabel) && (
+        <div className="cell-sub">
+          {isSwing ? swingSubLabel : <IntradayEntrySubtext signal={signal} />}
+        </div>
+      )}
       {isSwing && liveMeta && <SwingLivePriceMeta liveMeta={liveMeta} />}
     </td>
   );

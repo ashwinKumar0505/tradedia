@@ -8,12 +8,16 @@ export const ToastContainer: React.FC = () => {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed top-[calc(var(--workspace-header-height,65px)+12px)] left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none"
+    >
       {toasts.map((toast) => {
         return (
           <div
             key={toast.id}
-            className="pointer-events-auto p-4 bg-white dark:bg-[#1E222D] rounded-xl shadow-xl border border-gray-200 dark:border-[#2B303C] flex items-start justify-between gap-3 animate-slide-up transition-all"
+            className="pointer-events-auto p-4 bg-white dark:bg-[#1E222D] rounded-xl shadow-xl border border-gray-200 dark:border-[#2B303C] flex items-start justify-between gap-3 animate-fade-in transition-all"
           >
             <div className="flex items-start gap-2.5">
               {toast.type === 'success' && (

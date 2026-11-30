@@ -1,4 +1,4 @@
-import { Lock, RefreshCw, Sparkles } from 'lucide-react';
+import { RefreshCw, Sparkles } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { HeroChartIllustration } from '../components/Illustrations';
 import MarketStatusBadge from '../components/MarketStatusBadge';
@@ -20,6 +20,7 @@ export default function SwingScannerPage({ marketStatus }) {
     statusFilter, setStatusFilter, sectorFilter, setSectorFilter, sortBy, sortDir,
     selectedSignal, setSelectedSignal, data, runScan, sectors, counts, rows,
     onSort, resetFilters, visibleRows, lockedCount, nextTier, nextPlan, stats,
+    refreshCooldown,
   } = model;
 
   const hasActionableSession = hasDifferentActionableSession(
@@ -39,45 +40,29 @@ export default function SwingScannerPage({ marketStatus }) {
           methodologyNote="Screens Nifty 500 equities using trend alignment, volume confirmation, and 2-year backtested candlestick & breakout patterns."
           illustration={<HeroChartIllustration />}
           actions={
-            <>
+            <div className="flex flex-col items-start md:items-end gap-1.5">
               <Button
                 variant="unstyled"
                 size="unstyled"
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={() => runScan(false)}
-                disabled={loading}
-                aria-busy={loading && loadingMode === 'scan'}
+                onClick={() => runScan(false, 'manual')}
+                disabled={loading || refreshCooldown.isCoolingDown}
+                aria-busy={loading}
               >
-                {loading && loadingMode === 'scan' ? (
+                {loading ? (
                   <RefreshCw size={15} className="spin" />
                 ) : (
                   <Sparkles size={15} />
                 )}
-                <span>{loading && loadingMode === 'scan' ? 'Screening stocks…' : 'Scan Nifty 500'}</span>
+                <span>{loading ? 'Screening stocks…' : 'Scan Nifty 500'}</span>
               </Button>
-              <Button
-                variant="unstyled"
-                size="unstyled"
-                type="button"
-                className="btn btn-ghost-dark btn-sm"
-                onClick={() => runScan(true)}
-                disabled={loading}
-                aria-busy={loading && loadingMode === 'refresh'}
-                title="Download latest market prices before scanning"
-              >
-                {!planConfig.swingAllowForceRefresh ? (
-                  <Lock size={14} />
-                ) : (
-                  <RefreshCw size={14} className={loading && loadingMode === 'refresh' ? 'spin' : ''} />
-                )}
-                <span>
-                  {loading && loadingMode === 'refresh'
-                    ? 'Refreshing prices…'
-                    : `Refresh data${!planConfig.swingAllowForceRefresh ? ' (Pro)' : ''}`}
+              {refreshCooldown.isCoolingDown && !loading && (
+                <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                  {refreshCooldown.helperText}
                 </span>
-              </Button>
-            </>
+              )}
+            </div>
           }
         />
       }
@@ -143,19 +128,19 @@ export default function SwingScannerPage({ marketStatus }) {
           <PremiumFeatureGate
             requiredTier={nextTier}
             title={`Unlock ${lockedCount} More Swing Setups`}
-            description={`Your ${planConfig.name} shows the top ${planConfig.swingMaxSignals} swing setups per scan. Upgrade to ${nextPlan.name} for ${
+            description={`Your ${planConfig.name} shows the top ${planConfig.swingMaxSignals} Nifty 500 swing setups per scan. Upgrade to ${nextPlan.name} for ${
               nextTier === 'advanced' ? 'all matching Nifty 500 setups' : `up to ${nextPlan.swingMaxSignals} setups`
-            } and force market data refresh.`}
+            }.`}
             benefits={
               nextTier === 'beginner'
                 ? [
-                    `Up to ${nextPlan.swingMaxSignals} swing setups per scan (vs ${planConfig.swingMaxSignals} today)`,
+                    `Up to ${nextPlan.swingMaxSignals} Nifty 500 swing setups per scan (vs ${planConfig.swingMaxSignals} today)`,
                     '5x intraday paper trading & ₹10,00,000 capital',
                     'Interactive chart pattern quiz practice',
                   ]
                 : [
                     'Full Nifty 500 swing screener (all matching setups)',
-                    'On-demand Market Data Force Refresh',
+                    'Live entry-zone tracking across every swing setup',
                     'Unlimited rule-based stock analysis & 2-year strategy backtests',
                   ]
             }
@@ -169,6 +154,7 @@ export default function SwingScannerPage({ marketStatus }) {
         loadingMode={loadingMode}
         rows={rows}
         visibleRows={visibleRows}
+        lockedCount={lockedCount}
         minConfidence={minConfidence}
         setMinConfidence={setMinConfidence}
         statusFilter={statusFilter}

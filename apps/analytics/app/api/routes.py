@@ -157,6 +157,22 @@ async def get_nifty500_universe() -> Dict[str, Any]:
     }
 
 
+TIER_SWING_SIGNAL_LIMITS = {
+    "FREE": 3,
+    "PRO": 15,
+    "PREMIUM": None,
+    "ADMIN": None,
+    "SERVICE_INTERNAL": None,
+}
+TIER_INTRADAY_SIGNAL_LIMITS = {
+    "FREE": 0,
+    "PRO": 5,
+    "PREMIUM": None,
+    "ADMIN": None,
+    "SERVICE_INTERNAL": None,
+}
+
+
 @router.get("/scanner/swing", response_model=SwingScannerResponse)
 @router.post("/scanner/swing", response_model=SwingScannerResponse)
 async def scan_swing_bullish_stocks(
@@ -195,12 +211,12 @@ async def scan_swing_bullish_stocks(
     ),
     auth: AuthContext = Depends(resolve_auth_context),
 ) -> SwingScannerResponse:
-    """Run deterministic rule-based Daily Swing Scanner with transparent coverage reporting."""
-    enforce_rate_limit(request, auth, bucket="scanner_swing", expensive=force_refresh or universe_limit > 100)
+    """Run deterministic rule-based Daily Swing Scanner with shared snapshot caching and server-side tier caps."""
+    enforce_rate_limit(request, auth, bucket="scanner_swing", expensive=force_refresh)
     if force_refresh:
-        enforce_entitlement(auth, min_tier="PRO")
-    elif universe_limit > 100 and settings.effective_auth_mode != "disabled_dev_only":
-        enforce_entitlement(auth, min_tier="PRO")
+        enforce_entitlement(auth, min_tier="PREMIUM")
+
+    tier_signal_limit = TIER_SWING_SIGNAL_LIMITS.get(auth.subscription_tier, 3)
 
     return await asyncio.to_thread(
         run_swing_scanner,
@@ -210,6 +226,7 @@ async def scan_swing_bullish_stocks(
         force_refresh=force_refresh,
         result_limit=result_limit,
         min_confidence=min_confidence,
+        tier_signal_limit=tier_signal_limit,
     )
 
 
@@ -239,10 +256,14 @@ async def scan_intraday_opportunities(
     ),
     auth: AuthContext = Depends(resolve_auth_context),
 ) -> IntradayScannerResponse:
-    """Run deterministic 15-minute Intraday Scanner with unified execution rules and coverage metrics."""
+    """Run deterministic 15-minute Intraday Scanner with shared snapshot caching and server-side tier caps."""
     enforce_rate_limit(request, auth, bucket="scanner_intraday", expensive=force_refresh)
-    if force_refresh:
+    if settings.effective_auth_mode != "disabled_dev_only":
         enforce_entitlement(auth, min_tier="PRO")
+    elif force_refresh:
+        enforce_entitlement(auth, min_tier="PRO")
+
+    tier_signal_limit = TIER_INTRADAY_SIGNAL_LIMITS.get(auth.subscription_tier, 0)
 
     return await asyncio.to_thread(
         run_intraday_scanner,
@@ -250,6 +271,7 @@ async def scan_intraday_opportunities(
         force_refresh=force_refresh,
         include_last_session_when_closed=include_last_session_when_closed,
         result_limit=result_limit,
+        tier_signal_limit=tier_signal_limit,
     )
 
 

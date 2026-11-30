@@ -12,10 +12,14 @@ import {
   filterIntradaySignals,
 } from '../utils/screenerHelpers';
 import { isIntradayLiveSession, isIntradaySignalOpen } from '../utils/signalPresentation';
+import { useRefreshCooldown } from './useRefreshCooldown';
+
+const MIN_MANUAL_FEEDBACK_MS = 400;
 
 export function useIntradayScanner(marketStatus) {
-  const { planConfig, openUpgradeModal, addToast } = useTrading();
-  const [scan, setScan] = useState(() => loadCachedScan(CACHE_KEYS.intraday, CACHE_TTL_MS.intraday));
+  const { subscriptionTier, planConfig, openUpgradeModal, addToast } = useTrading();
+  const cacheKey = `${CACHE_KEYS.intraday}.${subscriptionTier}`;
+  const [scan, setScan] = useState(() => loadCachedScan(cacheKey, CACHE_TTL_MS.intraday));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilterState] = useState(() =>
@@ -40,7 +44,10 @@ export function useIntradayScanner(marketStatus) {
   const staleWarning = !isLocked ? scan?.staleWarning || '' : '';
   const effectiveMarketStatus = marketStatus || data?.market_status;
   const isMarketOpen = isIntradayLiveSession(marketStatus, data);
-  const interval = (effectiveMarketStatus?.intraday_refresh_interval_seconds || 300) * 1000;
+  const interval = (effectiveMarketStatus?.intraday_refresh_interval_seconds || 900) * 1000;
+  const refreshCooldown = useRefreshCooldown(scan?.savedAt, {
+    enabled: !isLocked && Boolean(data) && !error && !loading,
+  });
 
   const setStatusFilter = (nextStatus) => {
     hasManualStatusSelectionRef.current = true;
@@ -63,16 +70,37 @@ export function useIntradayScanner(marketStatus) {
       return;
     }
     if (loadingRef.current) return;
+    if (source === 'manual' && refreshCooldown.isCoolingDown) return;
     loadingRef.current = true;
     setLoading(true);
     setError('');
     try {
-      const res = await api.runIntradayScanner({
+      const scanPromise = api.runIntradayScanner({
         universeLimit: 100,
         forceRefresh: isMarketOpen ? forceRefresh : false,
         includeLastSession: true,
       });
-      setScan(saveCachedScan(CACHE_KEYS.intraday, res, CACHE_TTL_MS.intraday));
+      const [res] =
+        source === 'manual'
+          ? await Promise.all([
+              scanPromise,
+              new Promise((resolve) => setTimeout(resolve, MIN_MANUAL_FEEDBACK_MS)),
+            ])
+          : [await scanPromise];
+      setScan(saveCachedScan(cacheKey, res, CACHE_TTL_MS.intraday));
+      if (source === 'manual') {
+        const sessionLabel = res?.session_date ? ` (${shortDate(res.session_date)})` : '';
+        const totalFound =
+          (typeof res?.active_signals_count === 'number' ? res.active_signals_count : 0) +
+          (typeof res?.completed_trades_count === 'number' ? res.completed_trades_count : 0);
+        addToast(
+          isMarketOpen ? 'Intraday Signals Refreshed' : 'Last Session Reloaded',
+          isMarketOpen
+            ? `Loaded ${totalFound} 15-minute intraday setups${sessionLabel}.`
+            : `Reloaded ${totalFound} completed session setups${sessionLabel}.`,
+          'success'
+        );
+      }
       if (source !== 'auto_refresh') {
         trackScreenerUsage({
           screenerMode: 'intraday',
@@ -85,7 +113,7 @@ export function useIntradayScanner(marketStatus) {
         err.message ||
         'Intraday screener service is currently unreachable. Please retry when the service is online.';
       setError(msg);
-      const cached = loadCachedScan(CACHE_KEYS.intraday, CACHE_TTL_MS.intraday);
+      const cached = loadCachedScan(cacheKey, CACHE_TTL_MS.intraday);
       if (cached) {
         setScan({
           ...cached,
@@ -103,9 +131,11 @@ export function useIntradayScanner(marketStatus) {
   };
 
   useEffect(() => {
-    if (!scan && !isLocked) fetchSignals(false, 'initial');
+    const cached = loadCachedScan(cacheKey, CACHE_TTL_MS.intraday);
+    setScan(cached);
+    if (!cached && !isLocked) fetchSignals(false, 'initial');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLocked]);
+  }, [isLocked, subscriptionTier]);
 
   useEffect(() => {
     if (!isMarketOpen || !planConfig.intradayAutoRefresh) return undefined;
@@ -147,7 +177,10 @@ export function useIntradayScanner(marketStatus) {
   const ss = String(secondsLeft % 60).padStart(2, '0');
 
   const visibleRows = rows.slice(0, planConfig.intradayMaxSignals);
-  const lockedCount = Math.max(0, rows.length - planConfig.intradayMaxSignals);
+  const serverLockedCount =
+    typeof data?.locked_signals_count === 'number' ? data.locked_signals_count : 0;
+  const clientLockedCount = Math.max(0, rows.length - planConfig.intradayMaxSignals);
+  const lockedCount = Math.max(serverLockedCount, clientLockedCount);
   const { beginner: B, advanced: A } = SUBSCRIPTION_PLANS;
 
   const stats = data
@@ -192,6 +225,6 @@ export function useIntradayScanner(marketStatus) {
     sectorFilter, setSectorFilter, selectedSignal, setSelectedSignal,
     isLocked, data, effectiveMarketStatus, isMarketOpen, fetchSignals,
     sectors, counts, rows, resetFilters, mm, ss,
-    visibleRows, lockedCount, B, A, stats,
+    visibleRows, lockedCount, B, A, stats, refreshCooldown,
   };
 }

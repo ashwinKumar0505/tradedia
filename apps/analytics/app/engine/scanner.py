@@ -3,7 +3,7 @@
 import asyncio
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError, as_completed
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time as dt_time, timedelta
 import logging
 import threading
 import time
@@ -16,6 +16,16 @@ from app.data.nifty500_constituents import UNIVERSE_VERSION, load_nifty500_unive
 from app.data.nse_calendar import get_market_status, get_next_trading_day, get_now_ist
 from app.data.provider import data_provider
 from app.data.providers.base import DataUsagePolicy, MarketDataResult
+from app.engine.scan_snapshots import (
+    build_intraday_response_view,
+    build_swing_response_view,
+    has_fresh_swing_snapshot_for_session,
+    load_fresh_intraday_snapshot,
+    load_fresh_swing_snapshot,
+    load_warm_swing_snapshot,
+    save_intraday_snapshot,
+    save_swing_snapshot,
+)
 from app.engine.scoring import (
     evaluate_intraday_session_signals,
     evaluate_swing_candidate,
@@ -37,6 +47,7 @@ logger = logging.getLogger(__name__)
 _swing_scan_lock = threading.Lock()
 _intraday_scan_lock = threading.Lock()
 _intraday_scheduler_running = threading.Lock()
+_swing_prewarm_running = threading.Lock()
 
 
 def _select_universe_symbols(universe_limit: int) -> List[str]:
@@ -50,10 +61,12 @@ def _finalize_provenance(valid_count: int, stale_count: int, fetch_ts: Optional[
     """Summarize freshness, staleness, and latest fetch timestamp from streaming counters."""
     if valid_count == 0:
         return stale_count, fetch_ts, "UNAVAILABLE", True
-    if stale_count > 0:
+    # Only flag aggregate scan STALE when >10% of evaluated symbols are stale
+    # (prevents a few delisted/halted symbols out of 500 from marking the entire scan stale).
+    if stale_count > 0 and (stale_count / max(1, valid_count)) > 0.10:
         return stale_count, fetch_ts, "STALE", True
     is_rt = data_provider.capabilities.is_realtime
-    return 0, fetch_ts, ("FRESH" if is_rt else "DELAYED"), False
+    return stale_count, fetch_ts, ("FRESH" if is_rt else "DELAYED"), False
 
 
 def _aggregate_provenance(results: Dict[str, MarketDataResult]):
@@ -126,6 +139,32 @@ def _enrich_swing_signals_with_live_quotes(
         item.live_quote_timestamp_ist = q.timestamp_ist or fallback_ts
 
 
+def _serve_swing_view(
+    canonical_resp: SwingScannerResponse,
+    *,
+    threshold: float,
+    signal_type_filter: Optional[str],
+    cap_results: int,
+    tier_signal_limit: Optional[int],
+    m_status,
+    now_ist: datetime,
+    served_from_cache: bool,
+    t0: float,
+) -> SwingScannerResponse:
+    view = build_swing_response_view(
+        canonical_resp,
+        threshold=threshold,
+        signal_type_filter=signal_type_filter,
+        cap_results=cap_results,
+        tier_signal_limit=tier_signal_limit,
+        served_from_cache=served_from_cache,
+        duration_seconds=time.monotonic() - t0,
+    )
+    if m_status.is_market_open and view.signals:
+        _enrich_swing_signals_with_live_quotes(view.signals, now_ist, timeout_seconds=2.0)
+    return view
+
+
 def run_swing_scanner(
     universe_limit: Optional[int] = None,
     min_score: float = 60.0,
@@ -133,17 +172,100 @@ def run_swing_scanner(
     force_refresh: bool = False,
     result_limit: Optional[int] = None,
     min_confidence: Optional[float] = None,
+    tier_signal_limit: Optional[int] = None,
+    _is_prewarm: bool = False,
 ) -> SwingScannerResponse:
     """
-    Scan requested NIFTY 500 symbols with bounded concurrency, strict coverage accounting,
-    and single-flight deduplication. Never claims full 500-stock coverage if fewer were analyzed.
+    Scan requested NIFTY 500 symbols with two-tier (RAM + disk) canonical snapshot caching,
+    bounded concurrency, strict coverage accounting, and single-flight deduplication.
     """
+    t0 = time.monotonic()
     threshold = min_confidence if min_confidence is not None else min_score
     req_limit = universe_limit or settings.SWING_SCANNER_DEFAULT_UNIVERSE_LIMIT
     cap_results = result_limit if result_limit is not None else settings.SWING_SCANNER_DEFAULT_RESULT_LIMIT
 
+    now_ist = get_now_ist()
+    m_status = get_market_status(now_ist)
+    provider_id = data_provider.capabilities.provider_id
+
+    if not force_refresh:
+        cached = load_fresh_swing_snapshot(
+            market_cache,
+            provider_id=provider_id,
+            req_limit=req_limit,
+            threshold=threshold,
+            signal_type_filter=signal_type_filter,
+            m_status=m_status,
+            now_ist=now_ist,
+        )
+        if cached is not None:
+            return _serve_swing_view(
+                cached,
+                threshold=threshold,
+                signal_type_filter=signal_type_filter,
+                cap_results=cap_results,
+                tier_signal_limit=tier_signal_limit,
+                m_status=m_status,
+                now_ist=now_ist,
+                served_from_cache=True,
+                t0=t0,
+            )
+        # While daily EOD pre-warm runs in background, serve warm prior snapshot immediately without blocking
+        if not _is_prewarm and _swing_prewarm_running.locked():
+            warm = load_warm_swing_snapshot(
+                market_cache,
+                provider_id=provider_id,
+                req_limit=req_limit,
+                threshold=threshold,
+                signal_type_filter=signal_type_filter,
+            )
+            if warm is not None:
+                return _serve_swing_view(
+                    warm,
+                    threshold=threshold,
+                    signal_type_filter=signal_type_filter,
+                    cap_results=cap_results,
+                    tier_signal_limit=tier_signal_limit,
+                    m_status=m_status,
+                    now_ist=now_ist,
+                    served_from_cache=True,
+                    t0=t0,
+                )
+
     with _swing_scan_lock:
-        t0 = time.monotonic()
+        now_ist = get_now_ist()
+        m_status = get_market_status(now_ist)
+        provider_id = data_provider.capabilities.provider_id
+
+        if not force_refresh:
+            cached = load_fresh_swing_snapshot(
+                market_cache,
+                provider_id=provider_id,
+                req_limit=req_limit,
+                threshold=threshold,
+                signal_type_filter=signal_type_filter,
+                m_status=m_status,
+                now_ist=now_ist,
+            )
+            if cached is not None:
+                return _serve_swing_view(
+                    cached,
+                    threshold=threshold,
+                    signal_type_filter=signal_type_filter,
+                    cap_results=cap_results,
+                    tier_signal_limit=tier_signal_limit,
+                    m_status=m_status,
+                    now_ist=now_ist,
+                    served_from_cache=True,
+                    t0=t0,
+                )
+
+        # Store full-universe canonical snapshot at min(threshold, 50.0) & ALL types so any tier/filter hits cache
+        is_canonical_full = req_limit == settings.SWING_SCANNER_DEFAULT_UNIVERSE_LIMIT
+        compute_threshold = min(threshold, 50.0) if is_canonical_full else threshold
+        compute_signal_filter = "ALL" if is_canonical_full else (signal_type_filter or "ALL")
+
+        t_compute = time.monotonic()
         try:
             universe = load_nifty500_universe()
             eligible_universe_size = len(universe)
@@ -226,9 +348,9 @@ def run_swing_scanner(
                         try:
                             item = fut.result(timeout=timeout_sec)
                             analyzed_count += 1
-                            if item is not None and item.technical_setup_score >= threshold:
-                                if signal_type_filter and signal_type_filter != "ALL":
-                                    if item.signal_type != signal_type_filter:
+                            if item is not None and item.technical_setup_score >= compute_threshold:
+                                if compute_signal_filter and compute_signal_filter != "ALL":
+                                    if item.signal_type != compute_signal_filter:
                                         continue
                                 candidates.append(item)
                                 if latest_data_date == "N/A" or item.last_updated_date > latest_data_date:
@@ -258,9 +380,10 @@ def run_swing_scanner(
                 reverse=True,
             )
             matching_total = len(candidates)
-            returned = candidates[:cap_results] if cap_results and cap_results > 0 else candidates
-            for idx, item in enumerate(returned, start=1):
+            for idx, item in enumerate(candidates, start=1):
                 item.rank = idx
+            confirmed_total = sum(1 for item in candidates if item.signal_type == "CONFIRMED_SIGNAL")
+            watchlist_total = matching_total - confirmed_total
 
             stale_cnt, fetch_ts, freshness, is_stale = _finalize_provenance(
                 prov_valid_count, prov_stale_count, latest_fetch_ts
@@ -281,7 +404,7 @@ def run_swing_scanner(
                 stocks_failed=failed_count,
                 stocks_using_stale_data=stale_cnt,
                 matching_signals_count=matching_total,
-                returned_signals_count=len(returned),
+                returned_signals_count=len(candidates),
                 applied_result_limit=cap_results,
                 coverage_pct=coverage_pct,
                 is_partial_coverage=is_partial,
@@ -316,10 +439,7 @@ def run_swing_scanner(
                 except ValueError:
                     actionable_session_date = None
 
-            if m_status.is_market_open and returned:
-                _enrich_swing_signals_with_live_quotes(returned, now_ist, timeout_seconds=2.0)
-
-            resp = SwingScannerResponse(
+            canonical_resp = SwingScannerResponse(
                 status=resp_status,  # type: ignore[arg-type]
                 scan_timestamp_ist=now_ist.strftime("%Y-%m-%d %H:%M:%S IST"),
                 data_as_of_date=latest_data_date,
@@ -332,7 +452,12 @@ def run_swing_scanner(
                 total_universe_count=eligible_universe_size,
                 total_scanned=analyzed_count,
                 bullish_signals_found=matching_total,
-                scan_duration_seconds=round(time.monotonic() - t0, 2),
+                confirmed_signals_count=confirmed_total,
+                watchlist_signals_count=watchlist_total,
+                locked_signals_count=0,
+                applied_tier_signal_limit=None,
+                served_from_cache=False,
+                scan_duration_seconds=round(time.monotonic() - t_compute, 2),
                 scan_coverage=coverage,
                 validation_status=overall_val_status,
                 strategy_version=STRATEGY_ENGINE_VERSION,
@@ -341,17 +466,37 @@ def run_swing_scanner(
                     "Rule-based technical screening over completed NSE daily candles. "
                     "Reference entry, target, and stop levels are ATR-based rules, not guaranteed outcomes or investment advice."
                 ),
-                signals=returned,
+                signals=candidates,
             )
-            market_cache.save_json_artifact(f"latest_swing_scan_{caps.provider_id}", resp.model_dump())
+            if resp_status != "PROVIDER_UNAVAILABLE" and analyzed_count > 0:
+                save_swing_snapshot(
+                    market_cache,
+                    canonical_resp,
+                    provider_id=caps.provider_id,
+                    req_limit=req_limit,
+                    base_min_score=compute_threshold,
+                    base_signal_type=compute_signal_filter,
+                    now_ist=now_ist,
+                )
+            market_cache.save_json_artifact(f"latest_swing_scan_{caps.provider_id}", canonical_resp.model_dump())
             if caps.provider_id == "yfinance":
-                market_cache.save_json_artifact("latest_swing_scan", resp.model_dump())
-            return resp
+                market_cache.save_json_artifact("latest_swing_scan", canonical_resp.model_dump())
+            return _serve_swing_view(
+                canonical_resp,
+                threshold=threshold,
+                signal_type_filter=signal_type_filter,
+                cap_results=cap_results,
+                tier_signal_limit=tier_signal_limit,
+                m_status=m_status,
+                now_ist=now_ist,
+                served_from_cache=False,
+                t0=t0,
+            )
         finally:
             mem = release_memory()
             logger.info(
                 "Swing scan finished in %.2fs (universe_limit=%d, rss_mb=%s, peak_rss_mb=%s).",
-                time.monotonic() - t0,
+                time.monotonic() - t_compute,
                 req_limit,
                 mem.get("rss_mb"),
                 mem.get("peak_rss_mb"),
@@ -363,19 +508,61 @@ def run_intraday_scanner(
     force_refresh: bool = False,
     include_last_session_when_closed: bool = True,
     result_limit: Optional[int] = None,
+    tier_signal_limit: Optional[int] = None,
 ) -> IntradayScannerResponse:
     """
     Scan configured NSE stocks for 15-minute intraday setups using shared strategy/execution
-    rules, honest coverage accounting, and single-flight deduplication.
+    rules, two-tier (RAM + disk) snapshot caching, honest coverage accounting, and single-flight dedup.
     """
     req_limit = universe_limit or settings.INTRADAY_SCANNER_DEFAULT_UNIVERSE_LIMIT
     cap_results = result_limit if result_limit is not None else settings.INTRADAY_SCANNER_DEFAULT_RESULT_LIMIT
+
+    now_ist = get_now_ist()
+    m_status = get_market_status(now_ist)
+    provider_id = data_provider.capabilities.provider_id
+
+    if not force_refresh and (m_status.is_market_open or include_last_session_when_closed):
+        cached = load_fresh_intraday_snapshot(
+            market_cache,
+            provider_id=provider_id,
+            req_limit=req_limit,
+            m_status=m_status,
+            now_ist=now_ist,
+        )
+        if cached is not None:
+            return build_intraday_response_view(
+                cached,
+                cap_results=cap_results,
+                tier_signal_limit=tier_signal_limit,
+                m_status=m_status,
+                now_ist=now_ist,
+                served_from_cache=True,
+            )
 
     with _intraday_scan_lock:
         now_ist = get_now_ist()
         m_status = get_market_status(now_ist)
         is_live = m_status.is_market_open
         caps = data_provider.capabilities
+
+        if not force_refresh and (is_live or include_last_session_when_closed):
+            cached = load_fresh_intraday_snapshot(
+                market_cache,
+                provider_id=caps.provider_id,
+                req_limit=req_limit,
+                m_status=m_status,
+                now_ist=now_ist,
+            )
+            if cached is not None:
+                return build_intraday_response_view(
+                    cached,
+                    cap_results=cap_results,
+                    tier_signal_limit=tier_signal_limit,
+                    m_status=m_status,
+                    now_ist=now_ist,
+                    served_from_cache=True,
+                )
+
         universe = load_nifty500_universe()
         eligible_universe_size = len(universe)
         symbols = _select_universe_symbols(req_limit)
@@ -386,7 +573,7 @@ def run_intraday_scanner(
             data_source=f"{caps.provider_id} (15m {settings.PRICE_ADJUSTMENT_POLICY})",
             data_limitations=[
                 *caps.limitations,
-                "A 5-minute refresh cadence does NOT produce real-time data when the upstream provider delivers delayed bars.",
+                f"A {settings.INTRADAY_REFRESH_SECONDS // 60}-minute refresh cadence does NOT produce real-time data when the upstream provider delivers delayed bars.",
             ],
         )
 
@@ -534,9 +721,10 @@ def run_intraday_scanner(
                     reverse=True,
                 )
             matching_total = len(all_signals)
-            returned = all_signals[:cap_results] if cap_results and cap_results > 0 else all_signals
-            active_cnt = sum(1 for s in returned if s.is_projected_exit)
-            completed_cnt = sum(1 for s in returned if not s.is_projected_exit)
+            canonical_cap = max(cap_results, settings.INTRADAY_SCANNER_DEFAULT_RESULT_LIMIT)
+            canonical_signals = all_signals[:canonical_cap] if canonical_cap > 0 else all_signals
+            active_cnt = sum(1 for s in canonical_signals if s.is_projected_exit)
+            completed_cnt = sum(1 for s in canonical_signals if not s.is_projected_exit)
 
             stale_cnt, fetch_ts, freshness, is_stale = _finalize_provenance(
                 prov_valid_count, prov_stale_count, latest_fetch_ts
@@ -554,7 +742,7 @@ def run_intraday_scanner(
                 stocks_failed=failed_count,
                 stocks_using_stale_data=stale_cnt,
                 matching_signals_count=matching_total,
-                returned_signals_count=len(returned),
+                returned_signals_count=len(canonical_signals),
                 applied_result_limit=cap_results,
                 coverage_pct=round((analyzed_count / max(1, len(symbols))) * 100.0, 2),
                 is_partial_coverage=analyzed_count < len(symbols) or len(symbols) < eligible_universe_size,
@@ -589,7 +777,7 @@ def run_intraday_scanner(
             else:
                 resp_status = "OK"
 
-            resp = IntradayScannerResponse(
+            canonical_resp = IntradayScannerResponse(
                 status=resp_status,  # type: ignore[arg-type]
                 scan_timestamp_ist=now_ist.strftime("%Y-%m-%d %H:%M:%S IST"),
                 fetch_timestamp_ist=fetch_ts,
@@ -604,17 +792,35 @@ def run_intraday_scanner(
                 total_scanned=analyzed_count,
                 active_signals_count=active_cnt,
                 completed_trades_count=completed_cnt,
+                locked_signals_count=0,
+                applied_tier_signal_limit=None,
+                served_from_cache=False,
                 scan_coverage=coverage,
                 validation_status=overall_val_status,
                 strategy_version=STRATEGY_ENGINE_VERSION,
                 engine_metadata=engine_meta,
                 data_delay_notice=delay_notice,
-                signals=returned,
+                signals=canonical_signals,
             )
-            market_cache.save_json_artifact(f"latest_intraday_scan_{caps.provider_id}", resp.model_dump())
+            if resp_status != "PROVIDER_UNAVAILABLE" and analyzed_count > 0:
+                save_intraday_snapshot(
+                    market_cache,
+                    canonical_resp,
+                    provider_id=caps.provider_id,
+                    req_limit=req_limit,
+                    now_ist=now_ist,
+                )
+            market_cache.save_json_artifact(f"latest_intraday_scan_{caps.provider_id}", canonical_resp.model_dump())
             if caps.provider_id == "yfinance":
-                market_cache.save_json_artifact("latest_intraday_scan", resp.model_dump())
-            return resp
+                market_cache.save_json_artifact("latest_intraday_scan", canonical_resp.model_dump())
+            return build_intraday_response_view(
+                canonical_resp,
+                cap_results=cap_results,
+                tier_signal_limit=tier_signal_limit,
+                m_status=m_status,
+                now_ist=now_ist,
+                served_from_cache=False,
+            )
         finally:
             mem = release_memory()
             logger.info(
@@ -627,45 +833,92 @@ def run_intraday_scanner(
             )
 
 
+def run_scheduler_tick(now_override: Optional[datetime] = None) -> str:
+    """
+    Execute one scheduler cycle with strict NSE market-hours and holiday enforcement:
+    - Live trading days (Mon-Fri 09:15-15:30 IST, non-holiday): refresh shared intraday snapshot every 15m.
+    - Trading day post-close (>= 15:45 IST): pre-warm the canonical 500-stock EOD swing snapshot once/day.
+    - Off-hours, weekends, and NSE holidays: run zero scans and prune idle caches only.
+    """
+    now_ist = now_override if now_override is not None else get_now_ist()
+    m_status = get_market_status(now_ist)
+
+    if m_status.is_trading_day and m_status.is_market_open and m_status.session_phase == "LIVE_TRADING":
+        if _intraday_scheduler_running.acquire(blocking=False):
+            try:
+                logger.info("Scheduled intraday scan starting (%s).", m_status.current_time_ist)
+                run_intraday_scanner(
+                    settings.INTRADAY_SCANNER_DEFAULT_UNIVERSE_LIMIT,
+                    True,
+                    True,
+                    settings.INTRADAY_SCANNER_DEFAULT_RESULT_LIMIT,
+                )
+                return "intraday_scan"
+            finally:
+                _intraday_scheduler_running.release()
+        logger.warning("Skipping overlapping scheduled intraday scan; prior run still active.")
+        return "skipped_busy"
+
+    prewarm_cutoff = dt_time(settings.SWING_EOD_PREWARM_HOUR_IST, settings.SWING_EOD_PREWARM_MINUTE_IST)
+    if (
+        m_status.is_trading_day
+        and m_status.session_phase == "POST_CLOSE"
+        and now_ist.time() >= prewarm_cutoff
+        and not has_fresh_swing_snapshot_for_session(
+            market_cache,
+            provider_id=data_provider.capabilities.provider_id,
+            req_limit=settings.SWING_SCANNER_DEFAULT_UNIVERSE_LIMIT,
+            m_status=m_status,
+            now_ist=now_ist,
+        )
+    ):
+        if _swing_prewarm_running.acquire(blocking=False):
+            try:
+                logger.info(
+                    "Daily EOD Nifty 500 swing pre-warm starting (%s, target_eod=%s).",
+                    m_status.current_time_ist,
+                    m_status.last_completed_trading_session_date,
+                )
+                run_swing_scanner(
+                    universe_limit=settings.SWING_SCANNER_DEFAULT_UNIVERSE_LIMIT,
+                    min_score=50.0,
+                    signal_type_filter="ALL",
+                    force_refresh=False,
+                    result_limit=settings.SWING_SCANNER_DEFAULT_RESULT_LIMIT,
+                    _is_prewarm=True,
+                )
+                return "swing_prewarm"
+            finally:
+                _swing_prewarm_running.release()
+        return "skipped_busy"
+
+    evicted = market_cache.prune_expired()
+    data_provider.prune_caches()
+    pruned_rl = api_rate_limiter.prune_expired()
+    if evicted["evicted_daily"] or evicted["evicted_intraday"] or pruned_rl:
+        release_memory()
+    return "idle_prune"
+
+
 async def intraday_auto_scheduler_loop(stop_event: asyncio.Event) -> None:
     """
-    Non-overlapping background scheduler respecting NSE market hours and clean cancellation.
-    Uses unified `settings.INTRADAY_SCANNER_DEFAULT_UNIVERSE_LIMIT`, skips if a prior run is still active,
-    and prunes expired in-memory caches + trims heap during idle closed-market ticks.
+    Non-overlapping background scheduler respecting NSE market hours, weekends, and NSE holidays.
+    Runs intraday refresh every 15 minutes during LIVE_TRADING and 1x/day EOD Nifty 500 swing pre-warm.
     """
     logger.info(
-        "Intraday scheduler started (interval=%ds, universe_limit=%d).",
+        "Background screener scheduler started (interval=%ds, intraday_universe=%d, swing_prewarm=%02d:%02d IST).",
         settings.INTRADAY_REFRESH_SECONDS,
         settings.INTRADAY_SCANNER_DEFAULT_UNIVERSE_LIMIT,
+        settings.SWING_EOD_PREWARM_HOUR_IST,
+        settings.SWING_EOD_PREWARM_MINUTE_IST,
     )
     while not stop_event.is_set():
         try:
-            m_status = get_market_status()
-            if m_status.is_market_open:
-                if _intraday_scheduler_running.acquire(blocking=False):
-                    try:
-                        logger.info("Scheduled intraday scan starting (%s).", m_status.current_time_ist)
-                        await asyncio.to_thread(
-                            run_intraday_scanner,
-                            settings.INTRADAY_SCANNER_DEFAULT_UNIVERSE_LIMIT,
-                            True,
-                            True,
-                            settings.INTRADAY_SCANNER_DEFAULT_RESULT_LIMIT,
-                        )
-                    finally:
-                        _intraday_scheduler_running.release()
-                else:
-                    logger.warning("Skipping overlapping scheduled intraday scan; prior run still active.")
-            else:
-                evicted = market_cache.prune_expired()
-                data_provider.prune_caches()
-                pruned_rl = api_rate_limiter.prune_expired()
-                if evicted["evicted_daily"] or evicted["evicted_intraday"] or pruned_rl:
-                    release_memory()
+            await asyncio.to_thread(run_scheduler_tick)
         except asyncio.CancelledError:
             raise
         except Exception as exc:
-            logger.error("Scheduled intraday scan failed: %s", exc)
+            logger.error("Scheduled screener tick failed: %s", exc)
 
         try:
             await asyncio.wait_for(stop_event.wait(), timeout=float(settings.INTRADAY_REFRESH_SECONDS))

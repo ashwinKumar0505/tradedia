@@ -182,6 +182,11 @@ class SwingScannerResponse(BaseModel):
     total_universe_count: int
     total_scanned: int
     bullish_signals_found: int
+    confirmed_signals_count: Optional[int] = None
+    watchlist_signals_count: Optional[int] = None
+    locked_signals_count: int = 0
+    applied_tier_signal_limit: Optional[int] = None
+    served_from_cache: bool = False
     scan_duration_seconds: float
     scan_coverage: ScanCoverageMetrics
     validation_status: ValidationStatus = "UNVALIDATED"
@@ -255,6 +260,9 @@ class IntradayScannerResponse(BaseModel):
     total_scanned: int
     active_signals_count: int
     completed_trades_count: int
+    locked_signals_count: int = 0
+    applied_tier_signal_limit: Optional[int] = None
+    served_from_cache: bool = False
     scan_coverage: ScanCoverageMetrics
     validation_status: ValidationStatus = "UNVALIDATED"
     strategy_version: str

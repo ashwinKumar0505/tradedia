@@ -30,9 +30,11 @@ export function DrawerTradePlan({
         <div className="sc-drawer-level">
           <span>{isSwing ? 'Recommended Entry' : 'Entry Price'}</span>
           <strong>{fmtPrice(entryPrice)}</strong>
-          <small>
-            {isSwing ? formatSwingEntrySubLabel(signal) : <IntradayEntrySubtext signal={signal} />}
-          </small>
+          {(!isSwing || formatSwingEntrySubLabel(signal)) && (
+            <small>
+              {isSwing ? formatSwingEntrySubLabel(signal) : <IntradayEntrySubtext signal={signal} />}
+            </small>
+          )}
           {isSwing && liveMeta && <SwingLivePriceMeta liveMeta={liveMeta} compact />}
         </div>
         <div className="sc-drawer-level">

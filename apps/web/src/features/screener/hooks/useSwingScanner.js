@@ -12,12 +12,23 @@ import {
   filterSwingSignals,
 } from '../utils/screenerHelpers';
 import { hasDifferentActionableSession, SWING_EOD_TOOLTIP } from '../utils/signalPresentation';
+import { useRefreshCooldown } from './useRefreshCooldown';
 
 const SCAN_MIN_CONFIDENCE = 50;
+const FULL_UNIVERSE_LIMIT = 500;
+const MIN_MANUAL_FEEDBACK_MS = 400;
+
+function loadTierSwingCache(tier) {
+  const cached = loadCachedScan(`${CACHE_KEYS.swing}.${tier}`, CACHE_TTL_MS.swing);
+  const reqSize = cached?.data?.scan_coverage?.requested_universe_size;
+  if (typeof reqSize === 'number' && reqSize < FULL_UNIVERSE_LIMIT) return null;
+  return cached;
+}
 
 export function useSwingScanner() {
   const { subscriptionTier, planConfig, openUpgradeModal, addToast } = useTrading();
-  const [scan, setScan] = useState(() => loadCachedScan(CACHE_KEYS.swing, CACHE_TTL_MS.swing));
+  const cacheKey = `${CACHE_KEYS.swing}.${subscriptionTier}`;
+  const [scan, setScan] = useState(() => loadTierSwingCache(subscriptionTier));
   const [loading, setLoading] = useState(false);
   const [loadingMode, setLoadingMode] = useState('scan');
   const [error, setError] = useState('');
@@ -28,7 +39,7 @@ export function useSwingScanner() {
   const [sortBy, setSortBy] = useState('confidence_score');
   const [sortDir, setSortDir] = useState('desc');
   const [selectedSignal, setSelectedSignalState] = useState(null);
-  const autoLoadedRef = useRef(false);
+  const loadedTierRef = useRef(null);
 
   const setSelectedSignal = (signal) => {
     setSelectedSignalState(signal);
@@ -39,8 +50,14 @@ export function useSwingScanner() {
 
   const data = scan?.data;
   const staleWarning = scan?.staleWarning || '';
+  const refreshCooldown = useRefreshCooldown(scan?.savedAt, {
+    enabled: Boolean(data) && !error && !loading,
+  });
 
   const runScan = async (forceRefresh, trigger = 'manual') => {
+    if (trigger === 'manual' && !forceRefresh && refreshCooldown.isCoolingDown) {
+      return;
+    }
     if (forceRefresh && !planConfig.swingAllowForceRefresh) {
       openUpgradeModal({
         requiredTier: 'advanced',
@@ -54,16 +71,29 @@ export function useSwingScanner() {
     setLoadingMode(forceRefresh ? 'refresh' : 'scan');
     setError('');
     try {
-      const universeLimit =
-        subscriptionTier === 'advanced' ? 500 : subscriptionTier === 'beginner' ? 200 : 100;
-      const res = await api.runSwingScanner({
-        universeLimit,
+      const scanPromise = api.runSwingScanner({
+        universeLimit: FULL_UNIVERSE_LIMIT,
         minConfidence: SCAN_MIN_CONFIDENCE,
         signalType: 'ALL',
         forceRefresh,
       });
-      setScan(saveCachedScan(CACHE_KEYS.swing, res, CACHE_TTL_MS.swing));
+      const [res] =
+        trigger === 'manual'
+          ? await Promise.all([
+              scanPromise,
+              new Promise((resolve) => setTimeout(resolve, MIN_MANUAL_FEEDBACK_MS)),
+            ])
+          : [await scanPromise];
+      setScan(saveCachedScan(cacheKey, res, CACHE_TTL_MS.swing));
       setSelectedSignalState(null);
+      if (trigger === 'manual') {
+        const asOfLabel = res?.data_as_of_date ? ` (EOD ${shortDate(res.data_as_of_date)})` : '';
+        const countLabel =
+          typeof res?.bullish_signals_found === 'number'
+            ? `${res.bullish_signals_found} Nifty 500 setups`
+            : 'Nifty 500 setups';
+        addToast('Swing Scan Updated', `Loaded ${countLabel}${asOfLabel}.`, 'success');
+      }
       trackScreenerUsage({
         screenerMode: 'swing',
         action: forceRefresh ? 'force_refresh' : 'scan_completed',
@@ -74,7 +104,7 @@ export function useSwingScanner() {
         err.message ||
         'Screener analytics service is currently unreachable. Please retry when the service is online.';
       setError(msg);
-      const cached = loadCachedScan(CACHE_KEYS.swing, CACHE_TTL_MS.swing);
+      const cached = loadTierSwingCache(subscriptionTier);
       if (cached) {
         setScan({
           ...cached,
@@ -91,12 +121,16 @@ export function useSwingScanner() {
   };
 
   useEffect(() => {
-    if (!scan && !autoLoadedRef.current) {
-      autoLoadedRef.current = true;
+    const cached = loadTierSwingCache(subscriptionTier);
+    setScan(cached);
+    if (!cached && loadedTierRef.current !== subscriptionTier) {
+      loadedTierRef.current = subscriptionTier;
       runScan(false, 'initial');
+    } else if (cached) {
+      loadedTierRef.current = subscriptionTier;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [subscriptionTier]);
 
   const sectors = useMemo(() => extractSectors(data?.signals), [data]);
 
@@ -132,9 +166,15 @@ export function useSwingScanner() {
     setSectorFilter('ALL');
   };
 
-  const readyCount = (data?.signals || []).filter((s) => s.signal_type === 'CONFIRMED_SIGNAL').length;
+  const readyCount =
+    typeof data?.confirmed_signals_count === 'number'
+      ? data.confirmed_signals_count
+      : (data?.signals || []).filter((s) => s.signal_type === 'CONFIRMED_SIGNAL').length;
   const visibleRows = rows.slice(0, planConfig.swingMaxSignals);
-  const lockedCount = Math.max(0, rows.length - planConfig.swingMaxSignals);
+  const serverLockedCount =
+    typeof data?.locked_signals_count === 'number' ? data.locked_signals_count : 0;
+  const clientLockedCount = Math.max(0, rows.length - planConfig.swingMaxSignals);
+  const lockedCount = Math.max(serverLockedCount, clientLockedCount);
   const nextTier = subscriptionTier === 'free' ? 'beginner' : 'advanced';
   const nextPlan = SUBSCRIPTION_PLANS[nextTier];
 
@@ -185,5 +225,6 @@ export function useSwingScanner() {
     sectorFilter, setSectorFilter, sortBy, sortDir,
     selectedSignal, setSelectedSignal, data, runScan, sectors, counts, rows,
     onSort, resetFilters, visibleRows, lockedCount, nextTier, nextPlan, stats,
+    refreshCooldown,
   };
 }

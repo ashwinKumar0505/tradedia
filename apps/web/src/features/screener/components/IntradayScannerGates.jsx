@@ -28,7 +28,7 @@ export function IntradayScannerGates({
             tier: 'advanced',
             items: [
               `Up to ${A.intradayMaxSignals} liquid Nifty intraday setups`,
-              '5-minute automatic live refresh',
+              '15-minute automatic live refresh',
               'Advanced filters & one-click intraday trade',
             ],
           },
@@ -45,7 +45,7 @@ export function IntradayScannerGates({
         description={`Your ${planConfig.name} displays the top ${planConfig.intradayMaxSignals} intraday picks per session. Upgrade to Advanced for full scanner access and automatic live refresh.`}
         benefits={[
           `Up to ${A.intradayMaxSignals} liquid Nifty intraday setups per session`,
-          '5-minute automatic live refresh during market hours',
+          '15-minute automatic live refresh during market hours',
           'One-click Paper Trading directly from intraday signals',
         ]}
       />

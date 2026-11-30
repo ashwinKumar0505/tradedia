@@ -13,6 +13,7 @@ export function SwingResultsSection({
   loadingMode,
   rows,
   visibleRows,
+  lockedCount = 0,
   minConfidence,
   setMinConfidence,
   statusFilter,
@@ -40,7 +41,13 @@ export function SwingResultsSection({
               : 'Run the screener to view backtested swing setups.'}
           </p>
         </div>
-        {data && !loading && <span className="count-pill">{rows.length} setups</span>}
+        {data && !loading && (
+          <span className="count-pill">
+            {lockedCount > 0
+              ? `Top ${visibleRows.length} of ${visibleRows.length + lockedCount} setups`
+              : `${rows.length} setups`}
+          </span>
+        )}
       </header>
 
       {data && !loading && (

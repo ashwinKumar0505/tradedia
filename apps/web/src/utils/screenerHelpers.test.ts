@@ -202,7 +202,7 @@ test('swing EOD session helpers detect actionable session difference and format 
       buy_date_is_confirmed: true,
       signal_type: 'CONFIRMED_SIGNAL',
     }),
-    '20 Nov close'
+    ''
   );
   assert.equal(
     formatSwingEntrySubLabel({
@@ -210,14 +210,14 @@ test('swing EOD session helpers detect actionable session difference and format 
       buy_date_is_confirmed: false,
       signal_type: 'PROJECTED_SETUP',
     }),
-    'Wait till 20 Nov'
+    'Wait for confirmation'
   );
   assert.equal(
     formatSwingEntrySubLabel({
       suggested_buy_date: '2026-11-20',
       signal_type: 'CONFIRMED_SIGNAL',
     }),
-    '20 Nov close'
+    ''
   );
 });
 
@@ -392,4 +392,67 @@ test('screener response adapters preserve optional enhanced fields without break
   assert.equal(intraday.completed_trades_count, 1);
   assert.equal(intraday.signals[0].entry_freshness, 'FRESH');
   assert.equal(intraday.signals[0].live_risk_reward_ratio, 1.6);
+});
+
+test('screener adapters preserve server-side tier cap counts, cache flag, and 15-min intraday cache TTL', async () => {
+  const { CACHE_TTL_MS } = await import('../features/screener/utils/scanCache.js');
+  assert.equal(CACHE_TTL_MS.intraday, 15 * 60 * 1000);
+
+  const cappedSwing = adaptSwingResponse({
+    total_scanned: 500,
+    total_universe_count: 500,
+    bullish_signals_found: 36,
+    confirmed_signals_count: 36,
+    watchlist_signals_count: 0,
+    locked_signals_count: 33,
+    applied_tier_signal_limit: 3,
+    served_from_cache: true,
+    data_as_of_date: '2026-11-27',
+    signals: [SWING_FIXTURES[0]],
+  });
+  assert.equal(cappedSwing.bullish_signals_found, 36);
+  assert.equal(cappedSwing.confirmed_signals_count, 36);
+  assert.equal(cappedSwing.locked_signals_count, 33);
+  assert.equal(cappedSwing.applied_tier_signal_limit, 3);
+  assert.equal(cappedSwing.served_from_cache, true);
+
+  const cappedIntraday = adaptIntradayResponse({
+    total_scanned: 100,
+    active_signals_count: 12,
+    completed_trades_count: 4,
+    locked_signals_count: 11,
+    applied_tier_signal_limit: 5,
+    served_from_cache: true,
+    session_date: '2026-11-30',
+    signals: [INTRADAY_FIXTURES[0]],
+  });
+  assert.equal(cappedIntraday.active_signals_count, 12);
+  assert.equal(cappedIntraday.completed_trades_count, 4);
+  assert.equal(cappedIntraday.locked_signals_count, 11);
+  assert.equal(cappedIntraday.applied_tier_signal_limit, 5);
+  assert.equal(cappedIntraday.served_from_cache, true);
+
+  const { saveCachedScan, loadCachedScan } = await import('../features/screener/utils/scanCache.js');
+  const freshSaved = saveCachedScan(
+    'qp.test.staleWarningCheck',
+    { total_scanned: 500, is_stale: true, signals: [] },
+    30 * 60 * 1000
+  );
+  assert.equal(freshSaved?.staleWarning, undefined);
+  const expiredRead = loadCachedScan('qp.test.staleWarningCheck', -1);
+  assert.ok(expiredRead?.staleWarning?.includes('Showing previously fetched snapshot'));
+
+  const { computeRefreshCooldownState, REFRESH_COOLDOWN_MS } = await import(
+    '../features/screener/hooks/useRefreshCooldown.js'
+  );
+  assert.equal(REFRESH_COOLDOWN_MS, 5 * 60 * 1000);
+  const t0 = new Date('2026-11-30T10:00:00.000Z').getTime();
+  const justRefreshed = computeRefreshCooldownState('2026-11-30T10:00:00.000Z', t0 + 10_000);
+  assert.equal(justRefreshed.isCoolingDown, true);
+  assert.equal(justRefreshed.remainingSeconds, 290);
+  assert.match(justRefreshed.helperText, /Refreshed just now · Try again in 4m 50s/);
+
+  const afterCooldown = computeRefreshCooldownState('2026-11-30T10:00:00.000Z', t0 + 300_000);
+  assert.equal(afterCooldown.isCoolingDown, false);
+  assert.equal(afterCooldown.helperText, '');
 });
