@@ -2,9 +2,9 @@ import {
   ArrowRight,
   FileText,
   GraduationCap,
-  Menu,
   Sparkles,
 } from 'lucide-react';
+import { MobilePageHeader } from '../../../components/common/MobilePageHeader';
 import { LockedFeatureCard } from '../../../components/LockedFeatureCard';
 import { Button } from '../../../components/ui/button';
 import { AppLink, navigate, usePathname } from '../../../lib/navigation';
@@ -34,17 +34,16 @@ export function LearnChartsPage({ onStartQuiz }: Props) {
       <PatternCatalog {...lesson} />
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Sticky Top Subheader with Mobile Sidebar Trigger & Right-Corner "Guess the Chart" CTA */}
-        <div className="sticky top-[var(--workspace-header-height,65px)] z-20 flex flex-wrap items-center justify-between gap-3 border-b border-[#e2eae6] dark:border-[#20332a] bg-[#f3f6f4]/90 dark:bg-[#0b1310]/90 backdrop-blur-md px-4 py-3 sm:px-8">
+        {/* Mobile Title Header (< lg), matching Stock Screener's mobile topbar */}
+        <MobilePageHeader
+          title="Learn Chart Patterns"
+          onMenuClick={() => setSidebarOpen(true)}
+          menuLabel={`Open pattern library (${PATTERN_TEMPLATES.length} patterns)`}
+        />
+
+        {/* Subheader: sticky on desktop (lg+), flows cleanly below mobile title header on < lg */}
+        <div className="lg:sticky lg:top-[var(--workspace-header-height,65px)] z-10 lg:z-20 flex flex-wrap items-center justify-between gap-3 border-b border-[#e2eae6] dark:border-[#20332a] bg-[#f3f6f4]/90 dark:bg-[#0b1310]/90 backdrop-blur-md px-4 py-3 sm:px-8">
           <div className="flex items-center gap-2.5">
-            <Button variant="unstyled" size="unstyled"
-              type="button"
-              onClick={() => setSidebarOpen(true)}
-              className="lg:hidden inline-flex items-center gap-1.5 rounded-xl border border-[#cfdcd5] dark:border-[#2c4538] bg-white dark:bg-[#111c17] px-3 py-1.5 text-xs font-bold"
-            >
-              <Menu className="w-4 h-4 text-[#00b386] dark:text-[#00d09c]" />
-              <span>Patterns ({PATTERN_TEMPLATES.length})</span>
-            </Button>
             <div className="flex items-center gap-2 text-xs font-semibold text-[#5b7066] dark:text-[#9ab0a5]">
               <span className="inline-block w-2 h-2 rounded-full bg-[#00b386] dark:bg-[#00d09c]" />
               <span>Chart Pattern Playbook</span>

@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MobilePageHeader } from '../components/common/MobilePageHeader';
 import { HeaderFrame } from '../components/navigation/HeaderFrame';
 import { UserProfileDropdown } from '../components/navigation/UserProfileDropdown';
 import { SUBSCRIPTION_PLANS } from '../lib/subscription';
@@ -126,4 +127,44 @@ test('App mounts a single shared WorkspaceHeader across LandingPage and workspac
     indexCss.includes('scrollbar-gutter: stable;'),
     'index.css should reserve a stable scrollbar gutter to prevent horizontal header shifts across routes'
   );
+});
+
+test('MobilePageHeader renders mobile-only sticky title bars for Paper Trading and Learn pages', () => {
+  const tradeHeaderHtml = renderToStaticMarkup(
+    React.createElement(MobilePageHeader, {
+      title: 'Paper Trading',
+      as: 'h1',
+      icon: React.createElement('span', { 'data-icon': 'trade' }),
+    })
+  );
+  assert.ok(tradeHeaderHtml.includes('lg:hidden'));
+  assert.ok(tradeHeaderHtml.includes('sticky top-[var(--workspace-header-height,65px)]'));
+  assert.ok(tradeHeaderHtml.includes('<h1'));
+  assert.ok(tradeHeaderHtml.includes('Paper Trading'));
+  assert.ok(tradeHeaderHtml.includes('data-icon="trade"'));
+
+  const learnHeaderHtml = renderToStaticMarkup(
+    React.createElement(MobilePageHeader, {
+      title: 'Learn Chart Patterns',
+      onMenuClick: () => {},
+      menuLabel: 'Open pattern library (21 patterns)',
+    })
+  );
+  assert.ok(learnHeaderHtml.includes('lg:hidden'));
+  assert.ok(!learnHeaderHtml.includes('<h1'));
+  assert.ok(learnHeaderHtml.includes('Learn Chart Patterns'));
+  assert.ok(learnHeaderHtml.includes('aria-label="Open pattern library (21 patterns)"'));
+
+  const srcRoot = path.resolve(process.cwd(), 'src');
+  const tradingWorkspace = fs.readFileSync(
+    path.join(srcRoot, 'features', 'virtual-trading', 'components', 'TradingWorkspace.tsx'),
+    'utf-8'
+  );
+  const learnPage = fs.readFileSync(
+    path.join(srcRoot, 'features', 'quiz', 'components', 'LearnChartsPage.tsx'),
+    'utf-8'
+  );
+  assert.ok(tradingWorkspace.includes('title="Paper Trading"'));
+  assert.ok(tradingWorkspace.includes('overflow-x-clip'));
+  assert.ok(learnPage.includes('title="Learn Chart Patterns"'));
 });

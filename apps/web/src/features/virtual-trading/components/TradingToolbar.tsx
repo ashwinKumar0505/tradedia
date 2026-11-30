@@ -27,7 +27,7 @@ export const TradingToolbar: React.FC = () => {
 
   return (
     <>
-      <div className="relative z-30 bg-white dark:bg-[#111C17] border-b border-gray-200 dark:border-[#20332A] transition-colors">
+      <div className="relative z-10 bg-white dark:bg-[#111C17] border-b border-gray-200 dark:border-[#20332A] transition-colors">
         <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 min-h-14 sm:h-14 py-2 sm:py-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-4">
           {/* Desktop Navigation Links */}
           <TradingNavTabs

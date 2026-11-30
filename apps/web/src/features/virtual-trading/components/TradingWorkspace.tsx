@@ -1,4 +1,6 @@
+import { ChartCandlestick } from 'lucide-react';
 import React, { useEffect, useRef } from 'react';
+import { MobilePageHeader } from '../../../components/common/MobilePageHeader';
 import { useTrading } from '../../../context/TradingContext';
 import { isTrackingEligible, openAnalyticsPreferences } from '../../../lib/analytics';
 import { AppLink, getTradeStockSymbolFromPath, usePathname } from '../../../lib/navigation';
@@ -47,10 +49,25 @@ const MainContent: React.FC = () => {
 };
 
 export default function TradingWorkspace() {
-  const { setShowLandingPage, setCurrentTab } = useTrading();
+  const { currentTab, setShowLandingPage, setCurrentTab } = useTrading();
+  const pathname = usePathname();
+  const routeSymbol = getTradeStockSymbolFromPath(pathname);
+  const isExploreTab = !routeSymbol && (currentTab === 'explore' || currentTab === 'stock-detail');
   const trackingEligible = isTrackingEligible();
   return (
-    <div className="min-h-[calc(100dvh-var(--workspace-header-height))] w-full max-w-full overflow-x-hidden bg-[#F8F9FA] dark:bg-[#0B1310] text-[#1E2229] dark:text-[#E2E8F0] transition-colors flex flex-col font-sans">
+    <div className="min-h-[calc(100dvh-var(--workspace-header-height))] w-full max-w-full overflow-x-clip bg-[#F8F9FA] dark:bg-[#0B1310] text-[#1E2229] dark:text-[#E2E8F0] transition-colors flex flex-col font-sans">
+      <MobilePageHeader
+        title="Paper Trading"
+        as={isExploreTab ? 'h1' : 'div'}
+        icon={
+          <ChartCandlestick
+            className="h-5 w-5 shrink-0 text-[#00B386] dark:text-[#00D09C]"
+            aria-hidden="true"
+          />
+        }
+        className="border-gray-200 bg-[#F8F9FA]/90 dark:border-[#20332A] dark:bg-[#0B1310]/90"
+      />
+
       {/* Trading-specific tools sit below the shared workspace header. */}
       <TradingToolbar />
 
