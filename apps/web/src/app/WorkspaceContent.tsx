@@ -8,8 +8,9 @@ import { useTrading } from '../context/TradingContext';
 import { resolvePatternBySlug } from '../features/quiz/utils/patternCatalog';
 import TradingWorkspace from '../features/virtual-trading/components/TradingWorkspace';
 import { getBlogSlugFromPath } from '../lib/blog/blogRoutes';
-import { AppLink, getLearnPatternSlugFromPath, usePathname } from '../lib/navigation';
+import { getLearnPatternSlugFromPath, usePathname } from '../lib/navigation';
 import { BlogNotFoundPage } from '../pages/blog/BlogNotFoundPage';
+import { NotFoundPage } from '../pages/NotFoundPage';
 
 const QuizApp = lazy(() => import('../features/quiz/QuizApp'));
 const ScreenerApp = lazy(() => import('../features/screener/App'));
@@ -176,14 +177,7 @@ export const WorkspaceContent: React.FC = () => {
   }
 
   if (!isTradeRoute) {
-    return (
-      <main className="p-12 text-center">
-        <h1 className="text-3xl font-bold">Page not found</h1>
-        <AppLink href="/" className="mt-6 inline-block text-[#00B386] dark:text-[#00D09C] font-semibold">
-          Return to Tradedia
-        </AppLink>
-      </main>
-    );
+    return <NotFoundPage />;
   }
 
   return <TradingWorkspace />;

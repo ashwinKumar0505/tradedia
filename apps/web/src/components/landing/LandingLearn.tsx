@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { trackProductNavigation } from '../../lib/analytics';
 import { AppLink } from '../../lib/navigation';
+import { ErrorBoundary } from '../common/ErrorBoundary';
 import { FloatingIllustration } from '../FloatingIllustration';
 
 const LandingChallengePreview = lazy(() =>
@@ -154,9 +155,11 @@ return (
           </div>
 
           {/* Interactive Guess the Chart Challenge Preview */}
-          <Suspense fallback={<ChallengePreviewFallback />}>
-            <LandingChallengePreview />
-          </Suspense>
+          <ErrorBoundary variant="section">
+            <Suspense fallback={<ChallengePreviewFallback />}>
+              <LandingChallengePreview />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       </section>
 );

@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import { BookOpen, GraduationCap } from 'lucide-react';
+import { ErrorBoundary } from '../../../components/common/ErrorBoundary';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
 import { trackProductNavigation } from '../../../lib/analytics';
 import { AppLink } from '../../../lib/navigation';
@@ -69,9 +70,11 @@ export const GuessChartLandingPage: React.FC = () => (
             </AppLink>
           </div>
 
-          <Suspense fallback={<ChallengeSkeleton />}>
-            <LandingChallengePreview />
-          </Suspense>
+          <ErrorBoundary variant="section">
+            <Suspense fallback={<ChallengeSkeleton />}>
+              <LandingChallengePreview />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       </section>
 

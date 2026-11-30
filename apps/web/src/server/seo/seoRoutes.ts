@@ -112,7 +112,7 @@ export function createProductionPageMiddleware(
         ? fs.readFileSync(prerenderedPath, 'utf-8')
         : renderSeoHtml(loadTemplate(), seo);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.status(seo.statusCode).send(html);
   };
 }

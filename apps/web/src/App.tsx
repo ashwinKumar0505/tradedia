@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { GlobalOverlays } from './app/GlobalOverlays';
 import { WorkspaceContent } from './app/WorkspaceContent';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { LandingPage } from './components/LandingPage';
 import { WorkspaceHeader } from './components/navigation/WorkspaceHeader';
 import { TradingProvider } from './context/TradingContext';
@@ -21,7 +22,9 @@ function AppContent() {
   return (
     <div className="workspace-layout min-h-screen bg-[#F3F6F4] text-slate-900 dark:bg-[#0B1310] dark:text-slate-100">
       <WorkspaceHeader />
-      {pathname === '/' ? <LandingPage /> : <WorkspaceContent />}
+      <ErrorBoundary resetKey={pathname}>
+        {pathname === '/' ? <LandingPage /> : <WorkspaceContent />}
+      </ErrorBoundary>
       <GlobalOverlays />
     </div>
   );
@@ -29,8 +32,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <TradingProvider>
-      <AppContent />
-    </TradingProvider>
+    <ErrorBoundary showBrandHeader>
+      <TradingProvider>
+        <AppContent />
+      </TradingProvider>
+    </ErrorBoundary>
   );
 }
