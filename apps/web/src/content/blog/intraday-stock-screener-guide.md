@@ -38,7 +38,7 @@ keyTakeaways:
   - "Intraday trading carries heightened risk of false signals, slippage, rapid losses, and forced auto square-off; beginners should practise mechanics in a paper trading environment first."
 primaryCta:
   label: "Explore Intraday Stock Screener"
-  href: "/ai-stock-screener"
+  href: "/stock-screener"
   ctaType: "intraday_screener_primary"
 secondaryCta:
   label: "Start Paper Trading"
@@ -46,7 +46,7 @@ secondaryCta:
   ctaType: "paper_trading_secondary"
 inlineCta:
   label: "Review Tradedia's 15-Minute Intraday Screener Overview"
-  href: "/ai-stock-screener"
+  href: "/stock-screener"
   ctaType: "intraday_screener_inline"
 faqs:
   - question: "What does an intraday stock screener do?"
@@ -109,7 +109,7 @@ According to NSE equity cash schedules, the trading day comprises three phases (
 
 ## How Tradedia's Intraday Stock Screener Works
 
-On the [Tradedia AI-Powered Stock Screener](/ai-stock-screener), the **15-Minute Intraday Screener** scans the **top 100 liquid NSE stocks** strictly on **completed 15-minute candles** with a **2:45 PM IST entry cutoff** across three deterministic strategies:
+On the [Tradedia AI Powered Stock Screener](/stock-screener), the **15-Minute Intraday Screener** scans the **top 100 liquid NSE stocks** strictly on **completed 15-minute candles** with a **2:45 PM IST entry cutoff** across three deterministic strategies:
 
 1. **15m Opening Range & Session VWAP Breakout:** Confirmed 15m close above the 09:15–09:45 IST ORB High, Session VWAP, and EMA 20 with ≥ 1.25× relative volume and RSI (14) in 53–75.
 2. **Session VWAP & EMA-9 Pullback Bounce:** Uptrend above Session VWAP and EMA 9 ≥ EMA 20 retesting EMA 9/VWAP and closing green above the prior bar with rising MACD histogram and RSI (14) in 50–68.

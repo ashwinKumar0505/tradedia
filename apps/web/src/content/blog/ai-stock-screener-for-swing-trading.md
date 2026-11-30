@@ -38,16 +38,16 @@ keyTakeaways:
   - "Tradedia's Swing Screener scans up to Nifty 500 stocks on daily end-of-day candles across deterministic trend, breakout, volatility-squeeze, and candlestick strategies."
   - "Screener outputs and 2-year historical backtests are educational research starting points — never guaranteed buy calls or personalized investment advice."
 primaryCta:
-  label: "Explore AI Stock Screener"
-  href: "/ai-stock-screener"
+  label: "Explore Stock Screener"
+  href: "/stock-screener"
   ctaType: "screener_primary"
 secondaryCta:
   label: "Practise with Paper Trading"
   href: "/paper-trading-india"
   ctaType: "paper_trading_secondary"
 inlineCta:
-  label: "See How Tradedia's AI-Powered Stock Screener Works"
-  href: "/ai-stock-screener"
+  label: "See How Tradedia's AI Powered Stock Screener Works"
+  href: "/stock-screener"
   ctaType: "screener_inline"
 faqs:
   - question: "What is a stock screener for swing trading?"
@@ -111,7 +111,7 @@ Objective rule engines also detect formations such as **Bullish Engulfing**, **H
 
 ## How Tradedia's Swing Trading Screener Works
 
-On the [Tradedia AI-Powered Stock Screener](/ai-stock-screener), the Swing Screener evaluates NSE stocks on **daily end-of-day (EOD) candles** using strictly causal calculations (zero look-ahead bias) across **nine deterministic strategies**:
+On the [Tradedia AI Powered Stock Screener](/stock-screener), the Swing Screener evaluates NSE stocks on **daily end-of-day (EOD) candles** using strictly causal calculations (zero look-ahead bias) across **nine deterministic strategies**:
 
 | Strategy Family | Rules Checked by Tradedia's Engine |
 | --- | --- |

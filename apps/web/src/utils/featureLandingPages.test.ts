@@ -33,7 +33,7 @@ test('all public feature landing pages and Chart Patterns PDF render without aut
   assert.match(paperHtml, /desktop and mobile browsers/i);
   assert.match(paperHtml, /Paper Trading vs Real Trading/i);
   assert.match(paperHtml, /\/images\/landing\/virtual-trading\.webp/);
-  assert.match(paperHtml, /href="\/ai-stock-screener"/);
+  assert.match(paperHtml, /href="\/stock-screener"/);
   assert.match(paperHtml, /href="\/guess-the-chart"/);
   assert.match(paperHtml, /href="\/learn"/);
   assert.match(paperHtml, /href="\/chart-patterns-pdf"/);
@@ -43,7 +43,7 @@ test('all public feature landing pages and Chart Patterns PDF render without aut
   assert.doesNotMatch(paperHtml, /TradeDia/);
 
   const screenerHtml = renderToStaticMarkup(React.createElement(ScreenerLandingPage));
-  assert.match(screenerHtml, /<h1[^>]*>.*AI Stock Screener.*for Indian Stocks/);
+  assert.match(screenerHtml, /<h1[^>]*>.*AI Powered Stock Screener.*for Indian Stocks/);
   assert.match(screenerHtml, /href="\/screener"/);
   assert.match(screenerHtml, /Explore Stock Screener/);
   assert.match(screenerHtml, /\/images\/landing\/stock-screener\.webp/);
@@ -116,7 +116,8 @@ test('GA4 tracks feature landing views with UTMs, CTA clicks, navigation, and si
     applyAnalyticsConsent('granted');
 
     assert.equal(sanitizePagePath('/paper-trading-india'), '/paper-trading-india');
-    assert.equal(sanitizePagePath('/ai-stock-screener'), '/ai-stock-screener');
+    assert.equal(sanitizePagePath('/stock-screener'), '/stock-screener');
+    assert.equal(sanitizePagePath('/ai-stock-screener'), '/stock-screener');
     assert.equal(sanitizePagePath('/guess-the-chart'), '/guess-the-chart');
     assert.equal(sanitizePagePath('/chart-patterns-pdf'), '/chart-patterns-pdf');
 
@@ -160,7 +161,7 @@ test('GA4 tracks feature landing views with UTMs, CTA clicks, navigation, and si
     assert.equal(
       trackProductNavigation({
         sourcePage: '/',
-        targetPage: '/ai-stock-screener',
+        targetPage: '/stock-screener',
         navLocation: 'homepage_section',
       }),
       true
@@ -189,7 +190,7 @@ test('GA4 tracks feature landing views with UTMs, CTA clicks, navigation, and si
     const navEvent = events.find((call) => call[1] === 'product_navigation');
     assert.deepEqual(navEvent?.[2], {
       source_page: '/',
-      target_page: '/ai-stock-screener',
+      target_page: '/stock-screener',
       nav_location: 'homepage_section',
     });
 

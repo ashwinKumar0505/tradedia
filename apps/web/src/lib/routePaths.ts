@@ -4,6 +4,7 @@ export function canonicalPath(path: string): string {
   const aliases: Record<string, string> = {
     '/markets': '/trade',
     '/paper-trading': '/trade',
+    '/ai-stock-screener': '/stock-screener',
     '/quiz/learn': '/learn',
     '/pattern-library': '/learn',
     '/screener/stock-analysis': '/screener/analysis',

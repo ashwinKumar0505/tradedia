@@ -26,7 +26,7 @@ export interface ErrorFallbackPageProps {
 
 const RECOVERY_LINKS = [
   { href: '/paper-trading-india', label: 'Paper Trading' },
-  { href: '/ai-stock-screener', label: 'AI Stock Screener' },
+  { href: '/stock-screener', label: 'Stock Screener' },
   { href: '/learn', label: 'Learn Charts' },
   { href: '/contact', label: 'Contact Support' },
 ] as const;

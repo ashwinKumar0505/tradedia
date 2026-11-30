@@ -184,10 +184,10 @@ export const PAPER_TRADING_CONTENT: FeatureLandingContent = {
   },
   relatedLinks: [
     {
-      href: '/ai-stock-screener',
-      title: 'AI Stock Screener India',
+      href: '/stock-screener',
+      title: 'Stock Screener India',
       description: 'Scan Nifty 500 equities for intraday and swing setups using technical indicators and chart patterns.',
-      ctaLabel: 'Explore AI Stock Screener',
+      ctaLabel: 'Explore Stock Screener',
     },
     {
       href: '/learn',

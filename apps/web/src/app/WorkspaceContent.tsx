@@ -36,7 +36,7 @@ export const WorkspaceContent: React.FC = () => {
   // 0. Public Feature Landing Pages & Pricing are open without login
   if (
     pathname === '/paper-trading-india' ||
-    pathname === '/ai-stock-screener' ||
+    pathname === '/stock-screener' ||
     pathname === '/guess-the-chart'
   ) {
     return (
@@ -49,7 +49,7 @@ export const WorkspaceContent: React.FC = () => {
       >
         {pathname === '/paper-trading-india' ? (
           <PaperTradingLandingPage />
-        ) : pathname === '/ai-stock-screener' ? (
+        ) : pathname === '/stock-screener' ? (
           <ScreenerLandingPage />
         ) : (
           <GuessChartLandingPage />

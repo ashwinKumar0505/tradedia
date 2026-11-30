@@ -16,14 +16,14 @@ export const FEATURE_LANDING_META: Record<
       'paper trading India, free paper trading website India, virtual stock trading India, free paper trading account India, best paper trading platform in India, Tradedia',
     ogImageAlt: `${BRAND_NAME} Free Paper Trading platform for Indian stocks`,
   },
-  '/ai-stock-screener': {
-    label: 'AI Stock Screener',
-    title: `AI Stock Screener India – Intraday & Swing | ${BRAND_NAME}`,
+  '/stock-screener': {
+    label: 'Stock Screener',
+    title: `AI Powered Stock Screener India – Intraday & Swing | ${BRAND_NAME}`,
     description:
       "Explore Tradedia's AI-powered stock screener for Indian stocks. Discover intraday and swing trading setups using technical indicators and chart patterns.",
     keywords:
-      'AI stock screener, AI stock screener India, stock screener Indian stocks, intraday stock screener, swing stock screener, bullish stock screener, Tradedia',
-    ogImageAlt: `${BRAND_NAME} AI Stock Screener for Indian equities`,
+      'stock screener India, AI powered stock screener, stock screener Indian stocks, intraday stock screener, swing stock screener, bullish stock screener, Tradedia',
+    ogImageAlt: `${BRAND_NAME} AI Powered Stock Screener for Indian equities`,
   },
   '/guess-the-chart': {
     label: 'Guess the Chart Quiz',

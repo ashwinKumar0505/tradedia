@@ -28,8 +28,8 @@ const QUICK_DESTINATIONS = [
     icon: ChartCandlestick,
   },
   {
-    href: '/ai-stock-screener',
-    title: 'AI Stock Screener',
+    href: '/stock-screener',
+    title: 'Stock Screener',
     description: 'Explore intraday and swing setups across Indian stocks with technical indicators.',
     icon: Radar,
   },

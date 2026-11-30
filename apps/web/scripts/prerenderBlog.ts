@@ -13,7 +13,7 @@ const DIST_DIR = path.join(WEB_ROOT, 'dist');
 
 const CORE_PUBLIC_ROUTES = [
   '/paper-trading-india',
-  '/ai-stock-screener',
+  '/stock-screener',
   '/guess-the-chart',
   '/chart-patterns-pdf',
   '/learn',

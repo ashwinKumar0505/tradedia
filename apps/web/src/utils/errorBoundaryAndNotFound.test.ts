@@ -94,7 +94,7 @@ test('NotFoundPage renders branded 404 UI with candlestick graphic, core destina
   assert.match(html, /Go Back/);
   assert.match(html, /Explore Tradedia/);
   assert.match(html, /href="\/paper-trading-india"/);
-  assert.match(html, /href="\/ai-stock-screener"/);
+  assert.match(html, /href="\/stock-screener"/);
   assert.match(html, /href="\/learn"/);
   assert.match(html, /href="\/chart-patterns-pdf"/);
   assert.match(html, /not registered with the Securities and Exchange Board of India/i);

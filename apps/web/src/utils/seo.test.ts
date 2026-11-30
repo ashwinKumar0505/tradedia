@@ -42,7 +42,7 @@ test('dynamic sitemap includes only valid public canonical URLs and accurate las
   assert.equal(entries.length, 26);
   assert.equal(new Set(locs).size, 26);
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/paper-trading-india`));
-  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/ai-stock-screener`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/stock-screener`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/guess-the-chart`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/chart-patterns-pdf`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog`));
@@ -121,7 +121,7 @@ test('robots.txt allows public routes including feature landing pages and blocks
   for (const allowedPath of [
     '/',
     '/paper-trading-india',
-    '/ai-stock-screener',
+    '/stock-screener',
     '/guess-the-chart',
     '/learn',
     '/learn/double-top',
@@ -194,7 +194,7 @@ test('all public sitemap URLs have unique metadata, canonical URLs, Tradedia cas
   );
   assert.deepEqual(patternTypes, ['Organization', 'BreadcrumbList', 'LearningResource']);
 
-  for (const featurePath of ['/paper-trading-india', '/ai-stock-screener', '/guess-the-chart']) {
+  for (const featurePath of ['/paper-trading-india', '/stock-screener', '/guess-the-chart']) {
     const types = (resolveRouteSeo(featurePath).structuredData?.['@graph'] || []).map(
       (n) => n['@type']
     );
@@ -207,8 +207,8 @@ test('all public sitemap URLs have unique metadata, canonical URLs, Tradedia cas
     'Free Paper Trading in India – Virtual Trading | Tradedia'
   );
   assert.equal(
-    resolveRouteSeo('/ai-stock-screener').title,
-    'AI Stock Screener India – Intraday & Swing | Tradedia'
+    resolveRouteSeo('/stock-screener').title,
+    'AI Powered Stock Screener India – Intraday & Swing | Tradedia'
   );
   assert.equal(
     resolveRouteSeo('/learn').title,

@@ -11,7 +11,7 @@ export function WorkspaceHeader() {
   const { user, setCurrentTab, openAuthModal } = useTrading();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const isScreener = pathname.startsWith('/screener') || pathname === '/ai-stock-screener';
+  const isScreener = pathname.startsWith('/screener') || pathname === '/stock-screener';
   const isTrade =
     pathname === '/trade' || pathname.startsWith('/trade/') || pathname === '/paper-trading-india';
   const isLearn =

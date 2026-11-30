@@ -60,7 +60,7 @@ export type AuthAnalyticsMethod = 'google' | 'email';
 
 export type FeatureLandingPath =
   | '/paper-trading-india'
-  | '/ai-stock-screener'
+  | '/stock-screener'
   | '/guess-the-chart';
 
 export interface FeatureCtaClickPayload {

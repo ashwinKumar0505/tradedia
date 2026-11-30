@@ -223,8 +223,8 @@ export default function BlogListPage() {
             ctaType: 'blog_list_paper_trading',
           }}
           secondaryCta={{
-            label: 'Explore AI Stock Screener',
-            href: '/ai-stock-screener',
+            label: 'Explore Stock Screener',
+            href: '/stock-screener',
             ctaType: 'blog_list_ai_screener',
           }}
           sourcePage="/blog"

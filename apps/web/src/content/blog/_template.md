@@ -33,8 +33,8 @@ primaryCta:
   href: "/paper-trading-india"
   ctaType: "paper_trading_primary"
 secondaryCta:
-  label: "Explore AI Stock Screener"
-  href: "/ai-stock-screener"
+  label: "Explore Stock Screener"
+  href: "/stock-screener"
   ctaType: "screener_secondary"
 faqs:
   - question: "Example reader question?"

@@ -85,7 +85,7 @@ export const ScreenerIndicatorsPreview: React.FC = () => (
             href="/screener"
             onClick={() =>
               trackFeatureCtaClick({
-                sourcePage: '/ai-stock-screener',
+                sourcePage: '/stock-screener',
                 ctaId: 'indicators_open_screener',
                 destinationPath: '/screener',
                 placement: 'section',

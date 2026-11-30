@@ -107,11 +107,11 @@ export function LandingScreener({}: Props) {
                 <span>Analyse Any Stock</span>
               </AppLink>
               <AppLink
-                href="/ai-stock-screener"
+                href="/stock-screener"
                 onClick={() =>
                   trackProductNavigation({
                     sourcePage: '/',
-                    targetPage: '/ai-stock-screener',
+                    targetPage: '/stock-screener',
                     navLocation: 'homepage_section',
                   })
                 }

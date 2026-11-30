@@ -38,7 +38,7 @@ export function renderBlogListBody(escapeHtml: EscFn): string {
     '<p>Explore practical guides on paper trading, AI stock screening, technical analysis and chart patterns. Build your stock market knowledge, one article at a time.</p>',
     featuredHtml,
     `<section><h2>All Published Guides</h2><ul>${listItems}</ul></section>`,
-    '<section><h2>Ready to Put Your Stock Market Knowledge into Practice?</h2><p>Start paper trading with virtual money and explore Tradedia&#39;s AI-powered stock screener.</p><p><a href="/paper-trading-india">Start Paper Trading for Free</a> · <a href="/ai-stock-screener">Explore AI Stock Screener</a></p></section>',
+    '<section><h2>Ready to Put Your Stock Market Knowledge into Practice?</h2><p>Start paper trading with virtual money and explore Tradedia&#39;s AI-powered stock screener.</p><p><a href="/paper-trading-india">Start Paper Trading for Free</a> · <a href="/stock-screener">Explore Stock Screener</a></p></section>',
     '</main>',
   ].join('');
 }

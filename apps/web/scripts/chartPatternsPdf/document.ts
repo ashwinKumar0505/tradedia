@@ -225,7 +225,7 @@ function limitationsPage(): string {
 function closingPage(): string {
   const items: Array<[string, string, string]> = [
     ['/paper-trading-india', 'Paper Trading', 'Practise buying and selling Indian stocks with virtual money in your browser.'],
-    ['/ai-stock-screener', 'AI Stock Screener', 'Study rule-based swing and intraday setups across NIFTY 500 stocks using technical indicators and chart patterns.'],
+    ['/stock-screener', 'Stock Screener', 'Study rule-based swing and intraday setups across NIFTY 500 stocks using technical indicators and chart patterns.'],
     ['/learn', 'Learn Charts', 'Interactive chart pattern library with entry, stop-loss and target rules for each setup.'],
     ['/guess-the-chart', 'Guess the Chart', 'Test pattern recognition with chart quizzes and instant explanations.'],
     ['/blog/how-to-read-candlestick-charts', 'Candlestick charts guide', 'A beginner article covering OHLC anatomy and core candlestick patterns.'],

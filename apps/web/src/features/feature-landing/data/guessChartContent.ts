@@ -186,10 +186,10 @@ export const GUESS_CHART_CONTENT: FeatureLandingContent = {
       ctaLabel: 'Explore Paper Trading',
     },
     {
-      href: '/ai-stock-screener',
-      title: 'AI Stock Screener India',
+      href: '/stock-screener',
+      title: 'Stock Screener India',
       description: 'Discover daily swing and 15-minute intraday setups across NIFTY 500 using rule-based chart analysis.',
-      ctaLabel: 'Explore AI Stock Screener',
+      ctaLabel: 'Explore Stock Screener',
     },
     {
       href: '/learn',

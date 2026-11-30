@@ -296,7 +296,7 @@ test('Homepage blog preview, BlogListPage, BlogNotFoundPage, and Footer render c
   assert.ok(blogListHtml.includes('Featured Guide'));
   assert.ok(blogListHtml.includes('Ready to Put Your Stock Market Knowledge into Practice?'));
   assert.ok(blogListHtml.includes('Start Paper Trading for Free'));
-  assert.ok(blogListHtml.includes('Explore AI Stock Screener'));
+  assert.ok(blogListHtml.includes('Explore Stock Screener'));
 
   // Featured cover image must preserve original 1200x630 aspect ratio without cropping
   const featuredPost = getFeaturedBlogPost()!;
@@ -328,6 +328,8 @@ test('Homepage blog preview, BlogListPage, BlogNotFoundPage, and Footer render c
   assert.ok(notFoundHtml.includes('href="/blog"'));
 
   const footerHtml = renderToStaticMarkup(React.createElement(LandingFooter));
+  assert.ok(footerHtml.includes('href="/stock-screener"'));
+  assert.ok(footerHtml.includes('>Stock Screener</a>'));
   assert.ok(footerHtml.includes('Paper Trading Guide'));
   assert.ok(footerHtml.includes('Swing Trading Screener Guide'));
   assert.ok(footerHtml.includes('Intraday Stock Screener Guide'));

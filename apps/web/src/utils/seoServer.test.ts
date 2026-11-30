@@ -79,7 +79,7 @@ test('Express serves sitemap.xml, robots.txt, per-route SEO HTML, canonical redi
   assert.match(sitemap.headers['content-type'] || '', /application\/xml/i);
   assert.ok(sitemap.body.includes('<loc>https://www.tradedia.in/</loc>'));
   assert.ok(sitemap.body.includes('<loc>https://www.tradedia.in/paper-trading-india</loc>'));
-  assert.ok(sitemap.body.includes('<loc>https://www.tradedia.in/ai-stock-screener</loc>'));
+  assert.ok(sitemap.body.includes('<loc>https://www.tradedia.in/stock-screener</loc>'));
   assert.ok(sitemap.body.includes('<loc>https://www.tradedia.in/guess-the-chart</loc>'));
   assert.ok(sitemap.body.includes('<loc>https://www.tradedia.in/learn/double-top</loc>'));
   assert.ok(!sitemap.body.includes('<!doctype html>'));
@@ -119,7 +119,7 @@ test('Express serves sitemap.xml, robots.txt, per-route SEO HTML, canonical redi
   // 3b. Dedicated public feature landing pages & educational resources
   for (const [route, heading, ctaHref] of [
     ['/paper-trading-india', 'Free Paper Trading Platform in India', 'href="/trade"'],
-    ['/ai-stock-screener', 'AI Stock Screener for Indian Stocks', 'href="/screener"'],
+    ['/stock-screener', 'AI Powered Stock Screener for Indian Stocks', 'href="/screener"'],
     ['/guess-the-chart', 'Guess the Chart – Test Your Chart Reading Skills', 'href="/quiz"'],
     ['/chart-patterns-pdf', 'Free Trading Chart Patterns PDF', 'href="/downloads/tradedia-chart-patterns-cheat-sheet.pdf"'],
   ]) {
@@ -146,6 +146,10 @@ test('Express serves sitemap.xml, robots.txt, per-route SEO HTML, canonical redi
   const alias = await invokeExpress(app, '/pattern-library', { Host: 'www.tradedia.in' });
   assert.equal(alias.status, 301);
   assert.equal(alias.headers.location, '/learn');
+
+  const screenerAlias = await invokeExpress(app, '/ai-stock-screener', { Host: 'www.tradedia.in' });
+  assert.equal(screenerAlias.status, 301);
+  assert.equal(screenerAlias.headers.location, '/stock-screener');
 
   const trailing = await invokeExpress(app, '/pricing/?utm_source=test', { Host: 'www.tradedia.in' });
   assert.equal(trailing.status, 301);
@@ -192,7 +196,7 @@ test('mountProductionFrontend serves prerendered directory routes with 200 and z
 
     const prerenderedRoutes = [
       '/paper-trading-india',
-      '/ai-stock-screener',
+      '/stock-screener',
       '/guess-the-chart',
       '/chart-patterns-pdf',
       '/learn',

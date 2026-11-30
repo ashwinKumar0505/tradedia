@@ -56,11 +56,11 @@ return (
               Paper Trading India
             </AppLink>
             <AppLink
-              href="/ai-stock-screener"
-              onClick={() => trackFooterGuide('/ai-stock-screener')}
+              href="/stock-screener"
+              onClick={() => trackFooterGuide('/stock-screener')}
               className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
             >
-              AI Stock Screener
+              Stock Screener
             </AppLink>
             <AppLink
               href="/guess-the-chart"

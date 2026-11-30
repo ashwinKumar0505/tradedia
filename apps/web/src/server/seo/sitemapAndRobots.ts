@@ -46,7 +46,7 @@ export function getSitemapEntries(options?: {
   const staticAndEducational: SitemapEntry[] = [
     { loc: buildCanonicalUrl('/') },
     { loc: buildCanonicalUrl('/paper-trading-india') },
-    { loc: buildCanonicalUrl('/ai-stock-screener') },
+    { loc: buildCanonicalUrl('/stock-screener') },
     { loc: buildCanonicalUrl('/guess-the-chart') },
     { loc: buildCanonicalUrl('/learn') },
     ...getPublicPatternEntries().map((pattern) => ({
@@ -121,7 +121,7 @@ export function renderRobotsTxt(options?: { host?: string }): string {
     'User-agent: *',
     'Allow: /',
     'Allow: /paper-trading-india',
-    'Allow: /ai-stock-screener',
+    'Allow: /stock-screener',
     'Allow: /guess-the-chart',
     'Allow: /learn',
     'Allow: /chart-patterns-pdf',
