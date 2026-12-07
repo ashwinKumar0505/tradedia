@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowRight, Download, ShieldAlert } from 'lucide-react';
+import { ArrowRight, Download } from 'lucide-react';
+import { EducationalDisclaimer } from '../../../components/common/EducationalDisclaimer';
 import {
   accentText,
   btnPrimary,
@@ -144,10 +145,12 @@ export const PdfRelatedAndFinalCta: React.FC<DownloadProps> = ({ onDownload }) =
           </div>
         </div>
 
-        <div className="rounded-2xl border border-amber-500/25 bg-amber-500/10 px-4 py-3.5 text-xs leading-relaxed text-amber-950 dark:text-amber-200 flex items-start gap-2.5 text-left">
-          <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-300" aria-hidden="true" />
-          <p>{C.finalCta.disclaimer}</p>
-        </div>
+        <EducationalDisclaimer
+          variant="general"
+          compact
+          title=""
+          message={C.finalCta.disclaimer}
+        />
       </div>
     </section>
   </>

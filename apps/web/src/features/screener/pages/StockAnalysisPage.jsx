@@ -1,4 +1,5 @@
 import { BarChart3, CheckCircle2, LineChart } from 'lucide-react';
+import { EducationalDisclaimer } from '../../../components/common/EducationalDisclaimer';
 import { Button } from '../../../components/ui/button';
 import { AnalysisAdvanced } from '../components/AnalysisAdvanced';
 import { AnalysisOverview } from '../components/AnalysisOverview';
@@ -119,6 +120,7 @@ export default function StockAnalysisPage({ marketStatus }) {
           />
         </section>
       ) : !a ? (
+        <>
         <section className="card sc-empty-analysis">
           <div className="sc-empty-illus">
             <SearchIllustration />
@@ -144,10 +146,13 @@ export default function StockAnalysisPage({ marketStatus }) {
             </div>
           </div>
         </section>
+        <EducationalDisclaimer variant="stock-analysis" compact />
+        </>
       ) : (
         <>
           <AnalysisViewControls {...model} />
           <AnalysisOverview {...model} />
+          <EducationalDisclaimer variant="stock-analysis" compact />
           <SectionCard
             title={<><LineChart size={18} /> Price Chart & Indicators</>}
             subtitle="Daily prices with moving average lines. Hover over the chart to inspect each session."

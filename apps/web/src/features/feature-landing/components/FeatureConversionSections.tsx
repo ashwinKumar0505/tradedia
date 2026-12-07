@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowRight, ShieldAlert } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { EducationalDisclaimer } from '../../../components/common/EducationalDisclaimer';
 import { trackFeatureCtaClick, trackProductNavigation } from '../../../lib/analytics';
 import { AppLink } from '../../../lib/navigation';
 import { accentText, focusRing, surface, textMuted, textStrong } from '../../pricing/pricingStyles';
@@ -68,7 +69,10 @@ export const FeatureRelatedSection: React.FC<{
   </section>
 );
 
-export const FeatureFinalCta: React.FC<{ content: FeatureLandingContent }> = ({ content }) => (
+export const FeatureFinalCta: React.FC<{
+  content: FeatureLandingContent;
+  showDisclaimer?: boolean;
+}> = ({ content, showDisclaimer = true }) => (
   <section className="py-12 px-4 sm:px-6 lg:px-8">
     <div className="max-w-[1880px] mx-auto space-y-5">
       <div className="rounded-3xl border border-[#1D3A2D] bg-gradient-to-r from-[#0F2A1F] via-[#133628] to-[#0D241B] p-8 sm:p-12 text-center text-white space-y-6 shadow-xl">
@@ -111,10 +115,14 @@ export const FeatureFinalCta: React.FC<{ content: FeatureLandingContent }> = ({ 
         </div>
       </div>
 
-      <div className="rounded-2xl border border-amber-500/25 bg-amber-500/10 px-4 py-3.5 text-xs leading-relaxed text-amber-950 dark:text-amber-200 flex items-start gap-2.5 text-left">
-        <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-300" aria-hidden="true" />
-        <p>{content.finalCta.disclaimer}</p>
-      </div>
+      {showDisclaimer && (
+        <EducationalDisclaimer
+          variant="general"
+          compact
+          title=""
+          message={content.finalCta.disclaimer}
+        />
+      )}
     </div>
   </section>
 );

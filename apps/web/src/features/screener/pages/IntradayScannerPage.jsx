@@ -1,4 +1,5 @@
 import { Lock, PauseCircle, PlayCircle, RefreshCw } from 'lucide-react';
+import { EducationalDisclaimer } from '../../../components/common/EducationalDisclaimer';
 import { Button } from '../../../components/ui/button';
 import MarketStatusBadge from '../components/MarketStatusBadge';
 import { IntradayScannerGates } from '../components/IntradayScannerGates';
@@ -149,6 +150,7 @@ export default function IntradayScannerPage({ marketStatus }) {
           A={A}
         />
       }
+      disclaimer={<EducationalDisclaimer variant="intraday-screener" compact />}
     >
       {!isLocked && (
         <IntradayResultsSection

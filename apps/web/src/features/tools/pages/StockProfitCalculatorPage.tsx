@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Calculator, HelpCircle, PlayCircle, RotateCcw } from 'lucide-react';
 import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
+import { EducationalDisclaimer } from '../../../components/common/EducationalDisclaimer';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
 import { trackCalculatorUsed, trackProductNavigation } from '../../../lib/analytics';
 import { AppLink } from '../../../lib/navigation';
@@ -368,6 +369,8 @@ export const StockProfitCalculatorPage: React.FC = () => {
             </div>
           </div>
         </section>
+
+        <EducationalDisclaimer variant="calculator" />
 
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className={`${cardSurface} p-6 space-y-3`}>

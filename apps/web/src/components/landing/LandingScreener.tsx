@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { trackProductNavigation } from '../../lib/analytics';
 import { AppLink } from '../../lib/navigation';
+import { EducationalDisclaimer } from '../common/EducationalDisclaimer';
 import { FloatingIllustration } from '../FloatingIllustration';
 import type { LandingModel } from './useLandingPage';
 import { LandingScreenerStrategyCard } from './LandingScreenerStrategyCard';
@@ -186,6 +187,8 @@ export function LandingScreener({}: Props) {
             ctaHref="/screener/analysis"
           />
         </div>
+
+        <EducationalDisclaimer variant="general" compact />
       </div>
     </section>
   );

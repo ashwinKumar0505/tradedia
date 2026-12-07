@@ -1,5 +1,4 @@
 import React from 'react';
-import ResearchDisclaimer from './ResearchDisclaimer';
 
 export default function ScreenerLayout({
   header,
@@ -8,6 +7,7 @@ export default function ScreenerLayout({
   alerts,
   children,
   gate,
+  disclaimer = null,
 }) {
   return (
     <div className="page sc-layout">
@@ -17,7 +17,7 @@ export default function ScreenerLayout({
       {stats}
       {children}
       {gate}
-      <ResearchDisclaimer />
+      {disclaimer}
     </div>
   );
 }

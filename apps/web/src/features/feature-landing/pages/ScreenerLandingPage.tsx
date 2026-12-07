@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Radar, Search, TrendingUp, Zap } from 'lucide-react';
 import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
+import { EducationalDisclaimer } from '../../../components/common/EducationalDisclaimer';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
 import { LandingScreenerStrategyCard } from '../../../components/landing/LandingScreenerStrategyCard';
 import { AppLink } from '../../../lib/navigation';
@@ -120,6 +121,13 @@ export const ScreenerLandingPage: React.FC = () => (
         steps={SCREENER_LANDING_CONTENT.steps}
       />
       <ScreenerIndicatorsPreview />
+      <div className="max-w-[1880px] mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+        <EducationalDisclaimer
+          variant="general"
+          title="SEBI & Research Disclaimer"
+          message={SCREENER_LANDING_CONTENT.finalCta.disclaimer.replace(/^SEBI & Research Disclaimer:\s*/i, '')}
+        />
+      </div>
       <FeatureCardsSection
         id="screener-learner-benefits"
         title={SCREENER_LANDING_CONTENT.audienceTitle}
@@ -152,7 +160,7 @@ export const ScreenerLandingPage: React.FC = () => (
         sourceRoute={SCREENER_LANDING_CONTENT.route}
         links={SCREENER_LANDING_CONTENT.relatedLinks}
       />
-      <FeatureFinalCta content={SCREENER_LANDING_CONTENT} />
+      <FeatureFinalCta content={SCREENER_LANDING_CONTENT} showDisclaimer={false} />
     </main>
     <LandingFooter />
   </div>

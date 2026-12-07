@@ -1,6 +1,7 @@
 import React from 'react';
 import { Search, TrendingUp, Zap } from 'lucide-react';
 import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
+import { EducationalDisclaimer, type EducationalDisclaimerVariant } from '../../../components/common/EducationalDisclaimer';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
 import { FeatureHero } from '../components/FeatureHero';
 import {
@@ -23,14 +24,17 @@ const PILLAR_MAP = {
   swing: {
     content: SWING_SCREENER_CONTENT,
     icon: TrendingUp,
+    disclaimerVariant: 'swing-screener' as EducationalDisclaimerVariant,
   },
   intraday: {
     content: INTRADAY_SCREENER_CONTENT,
     icon: Zap,
+    disclaimerVariant: 'intraday-screener' as EducationalDisclaimerVariant,
   },
   analysis: {
     content: STOCK_ANALYSIS_CONTENT,
     icon: Search,
+    disclaimerVariant: 'stock-analysis' as EducationalDisclaimerVariant,
   },
 } as const;
 
@@ -39,7 +43,7 @@ interface ScreenerPillarLandingPageProps {
 }
 
 export const ScreenerPillarLandingPage: React.FC<ScreenerPillarLandingPageProps> = ({ kind }) => {
-  const { content, icon: Icon } = PILLAR_MAP[kind];
+  const { content, icon: Icon, disclaimerVariant } = PILLAR_MAP[kind];
 
   return (
     <div className="min-h-[calc(100dvh-var(--workspace-header-height,65px))] w-full max-w-full overflow-x-clip bg-[#F3F6F4] dark:bg-[#0B1310] text-[#15241D] dark:text-[#E9F2EE] font-sans">
@@ -70,6 +74,9 @@ export const ScreenerPillarLandingPage: React.FC<ScreenerPillarLandingPageProps>
           steps={content.steps}
         />
         <ScreenerPillarWalkthrough kind={kind} />
+        <div className="max-w-[1880px] mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+          <EducationalDisclaimer variant={disclaimerVariant} />
+        </div>
         <FeatureCardsSection
           id={`${kind}-plans`}
           title={content.audienceTitle}
@@ -96,7 +103,7 @@ export const ScreenerPillarLandingPage: React.FC<ScreenerPillarLandingPageProps>
           />
         )}
         <FeatureRelatedSection sourceRoute={content.route} links={content.relatedLinks} />
-        <FeatureFinalCta content={content} />
+        <FeatureFinalCta content={content} showDisclaimer={false} />
       </main>
       <LandingFooter />
     </div>

@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { HelpCircle, PlayCircle } from 'lucide-react';
+import { EducationalDisclaimer } from '../../../components/common/EducationalDisclaimer';
 import { useOptionalTrading } from '../../../context/TradingContext';
 import {
   trackFeatureCtaClick,
@@ -319,12 +320,12 @@ export const PaperTradingFirstTradeDemo: React.FC = () => {
             />
           )}
 
-          <p className="text-[11px] leading-relaxed text-[#9AB8AA] pt-1">
-            Disclaimer: This interactive NSE paper trading simulator demo uses fictional sample
-            stocks (APEXIND, NOVATECH, SOLAREX) and simulated prices strictly for educational
-            practice. Prices and charges shown are illustrative and do not represent live NSE
-            market quotes or investment advice.
-          </p>
+          <EducationalDisclaimer
+            variant="paper-trading"
+            surface="dark"
+            compact
+            message="This interactive NSE paper trading simulator demo uses fictional sample stocks (APEXIND, NOVATECH, SOLAREX) and simulated prices strictly for educational practice. Tradedia is not registered with SEBI as a stock broker, investment adviser, or research analyst, and prices or charges shown do not represent live NSE market quotes or investment advice."
+          />
         </div>
       </div>
     </section>

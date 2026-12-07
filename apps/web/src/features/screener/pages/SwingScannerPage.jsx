@@ -1,4 +1,5 @@
 import { RefreshCw, Sparkles } from 'lucide-react';
+import { EducationalDisclaimer } from '../../../components/common/EducationalDisclaimer';
 import { Button } from '../../../components/ui/button';
 import { HeroChartIllustration } from '../components/Illustrations';
 import MarketStatusBadge from '../components/MarketStatusBadge';
@@ -147,6 +148,7 @@ export default function SwingScannerPage({ marketStatus }) {
           />
         ) : null
       }
+      disclaimer={<EducationalDisclaimer variant="swing-screener" compact />}
     >
       <SwingResultsSection
         data={data}

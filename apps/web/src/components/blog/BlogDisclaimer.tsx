@@ -1,4 +1,4 @@
-import { ShieldAlert } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { BLOG_DISCLAIMER_TEXT } from '../../lib/blog/types';
 import { AppLink } from '../../lib/navigation';
 
@@ -9,8 +9,8 @@ export function BlogDisclaimer() {
       className="rounded-2xl border border-[#CFDCD5] bg-[#EEF5F1]/70 p-5 text-xs leading-relaxed text-[#465E53] dark:border-[#20332A] dark:bg-[#0E1914] dark:text-[#9AB0A5]"
     >
       <div className="flex items-start gap-3">
-        <ShieldAlert
-          className="mt-0.5 h-4 w-4 shrink-0 text-[#00B386] dark:text-[#00D09C]"
+        <Info
+          className="mt-0.5 h-4 w-4 shrink-0 text-[#008563] dark:text-[#00D09C]"
           aria-hidden="true"
         />
         <div className="space-y-1.5">

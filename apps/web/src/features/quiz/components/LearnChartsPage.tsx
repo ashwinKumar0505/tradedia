@@ -6,7 +6,6 @@ import {
 } from 'lucide-react';
 import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
 import { MobilePageHeader } from '../../../components/common/MobilePageHeader';
-import { SebiEducationalAlert } from '../../../components/common/SebiEducationalAlert';
 import { LockedFeatureCard } from '../../../components/LockedFeatureCard';
 import { Button } from '../../../components/ui/button';
 import { AppLink, navigate, usePathname } from '../../../lib/navigation';
@@ -126,7 +125,6 @@ export function LearnChartsPage({ onStartQuiz }: Props) {
             </>
           )}
           <LearnChartsSeoGuide />
-          <SebiEducationalAlert />
         </main>
       </div>
     </div>

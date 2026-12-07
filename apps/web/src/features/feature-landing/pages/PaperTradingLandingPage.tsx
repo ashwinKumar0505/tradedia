@@ -76,7 +76,7 @@ export const PaperTradingLandingPage: React.FC = () => (
         sourceRoute={PAPER_TRADING_CONTENT.route}
         links={PAPER_TRADING_CONTENT.relatedLinks}
       />
-      <FeatureFinalCta content={PAPER_TRADING_CONTENT} />
+      <FeatureFinalCta content={PAPER_TRADING_CONTENT} showDisclaimer={false} />
     </main>
     <LandingFooter />
   </div>

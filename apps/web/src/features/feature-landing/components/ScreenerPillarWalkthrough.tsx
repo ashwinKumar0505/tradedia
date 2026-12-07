@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, Clock, ShieldAlert } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, Info } from 'lucide-react';
 import { sectionHeading, textMuted } from '../../pricing/pricingStyles';
 
 export type ScreenerPillarKind = 'swing' | 'intraday' | 'analysis';
@@ -201,7 +201,7 @@ export const ScreenerPillarWalkthrough: React.FC<ScreenerPillarWalkthroughProps>
               <div className="rounded-xl bg-[#11241C] p-3"><p className="text-[10px] text-[#7F9C8E] uppercase">Sample Check</p><p className="font-mono font-black text-amber-300 mt-0.5">Verify Cost Drag</p></div>
             </div>
             <div className="flex items-start gap-2 text-[11px] text-[#9AB0A5] pt-1">
-              <ShieldAlert className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" aria-hidden="true" />
+              <Info className="w-4 h-4 shrink-0 text-[#00D09C] mt-0.5" aria-hidden="true" />
               <span>
                 Backtests are out-of-sample educational audits subject to slippage, statutory fees, and survivorship
                 bias. Low sample counts are flagged explicitly as inconclusive.

@@ -75,8 +75,13 @@ function invokeExpress(
   });
 }
 
-test('new Help Center, Screener Pillars, Interactive Demo, and Profit Calculator render cleanly with SEBI warning banner', () => {
-  const renderedPages: Array<{ name: string; html: string; expectedText: string }> = [
+test('new Help Center, Screener Pillars, Interactive Demo, and Profit Calculator render cleanly with footer and contextual SEBI disclosures', () => {
+  const renderedPages: Array<{
+    name: string;
+    html: string;
+    expectedText: string;
+    expectedDisclaimerVariant?: string;
+  }> = [
     {
       name: '/help',
       html: renderToStaticMarkup(React.createElement(HelpCenterHubPage)),
@@ -91,26 +96,31 @@ test('new Help Center, Screener Pillars, Interactive Demo, and Profit Calculator
       name: '/paper-trading-india',
       html: renderToStaticMarkup(React.createElement(PaperTradingLandingPage)),
       expectedText: 'Try Paper Trading in India — For Free',
+      expectedDisclaimerVariant: 'paper-trading',
     },
     {
       name: '/swing-trading-stock-screener',
       html: renderToStaticMarkup(React.createElement(ScreenerPillarLandingPage, { kind: 'swing' })),
       expectedText: 'Swing Trading Stock Screener',
+      expectedDisclaimerVariant: 'swing-screener',
     },
     {
       name: '/intraday-stock-screener',
       html: renderToStaticMarkup(React.createElement(ScreenerPillarLandingPage, { kind: 'intraday' })),
       expectedText: 'Intraday Stock Screener',
+      expectedDisclaimerVariant: 'intraday-screener',
     },
     {
       name: '/stock-technical-analysis',
       html: renderToStaticMarkup(React.createElement(ScreenerPillarLandingPage, { kind: 'analysis' })),
       expectedText: 'Stock Technical Analysis',
+      expectedDisclaimerVariant: 'stock-analysis',
     },
     {
       name: '/tools/stock-profit-calculator',
       html: renderToStaticMarkup(React.createElement(StockProfitCalculatorPage)),
       expectedText: 'Stock Profit',
+      expectedDisclaimerVariant: 'calculator',
     },
   ];
 
@@ -118,8 +128,24 @@ test('new Help Center, Screener Pillars, Interactive Demo, and Profit Calculator
     assert.ok(page.html.includes('<h1'), `Missing H1 on ${page.name}`);
     assert.ok(page.html.includes(page.expectedText), `Missing expected content on ${page.name}`);
     assert.ok(
-      page.html.includes('Educational Purpose Only · Not SEBI Registered'),
-      `Missing SEBI educational warning alert on ${page.name}`
+      page.html.includes('not registered with the Securities and Exchange Board of India (SEBI)'),
+      `Missing detailed footer SEBI disclaimer on ${page.name}`
+    );
+    assert.ok(page.html.includes('href="/disclaimer"'), `Missing full SEBI Disclaimer link on ${page.name}`);
+    assert.ok(!page.html.includes('bg-amber-50/90'), `Legacy yellow footer banner must not render on ${page.name}`);
+    if (page.expectedDisclaimerVariant) {
+      const inlineMatches =
+        (page.html.match(/data-disclaimer-variant="(?!footer")[^"]+"/g) || []);
+      assert.equal(inlineMatches.length, 1, `Expected exactly 1 contextual EducationalDisclaimer on ${page.name}`);
+      assert.ok(
+        page.html.includes(`data-disclaimer-variant="${page.expectedDisclaimerVariant}"`),
+        `Expected variant ${page.expectedDisclaimerVariant} on ${page.name}`
+      );
+      assert.ok(page.html.includes('lucide-info'), `Expected info icon in EducationalDisclaimer on ${page.name}`);
+    }
+    assert.ok(
+      page.html.includes('data-disclaimer-variant="footer"'),
+      `Expected EducationalDisclaimer footer variant on ${page.name}`
     );
     assert.ok(page.html.includes('aria-label="Breadcrumb"'), `Missing visible breadcrumbs on ${page.name}`);
     assert.ok(!page.html.includes('TradeDia'), `Unexpected TradeDia casing on ${page.name}`);
