@@ -153,7 +153,7 @@ export const PAPER_TRADING_CONTENT: FeatureLandingContent = {
     },
     {
       q: 'Do I need real money or a demat account for virtual stock trading?',
-      a: 'No. All balances, holdings, profits, and losses on Tradedia are 100% simulated virtual credits. No demat account is required, no real shares are bought or sold, and virtual profits cannot be withdrawn.',
+      a: 'No. All balances, holdings, profits, and losses on Tradedia are 100% virtual money. No demat account is required, no real shares are bought or sold, and virtual profits cannot be withdrawn.',
     },
     {
       q: 'What are the limitations of paper trading compared to real trading?',
@@ -165,9 +165,21 @@ export const PAPER_TRADING_CONTENT: FeatureLandingContent = {
     },
   ],
   readingSection: {
-    title: 'Recommended Paper Trading Guides',
-    subtitle: 'Read our in-depth Indian market articles to get more value from your virtual trading practice.',
+    title: 'Task Help & Recommended Paper Trading Guides',
+    subtitle: 'Follow step-by-step task guides or read our in-depth Indian market articles to get more value from your virtual trading practice.',
     links: [
+      {
+        href: '/help/first-paper-trade',
+        title: 'How to Place Your First Paper Trade in India',
+        description: 'Step-by-step walkthrough from ₹1,00,000 virtual capital to your first Delivery (CNC) NSE order and holdings review.',
+        ctaLabel: 'Open First-Trade Guide',
+      },
+      {
+        href: '/help/cnc-vs-mis',
+        title: 'CNC vs MIS: Delivery vs 5x Intraday Explained',
+        description: 'Understand margin rules, 3:20 PM IST square-off, and which mode beginners should practice first.',
+        ctaLabel: 'Read CNC vs MIS',
+      },
       {
         href: '/blog/practise-stock-trading-without-real-money',
         title: 'How to Practise Stock Trading Without Real Money in India',
@@ -205,7 +217,7 @@ export const PAPER_TRADING_CONTENT: FeatureLandingContent = {
   finalCta: {
     title: 'Ready to Practice Paper Trading in India Risk-Free?',
     description:
-      'Open the Tradedia Paper Trading Desk in your browser with ₹1,00,000 in free virtual capital and start practicing NSE stock trades safely.',
+      'Start paper trading in your browser with ₹1,00,000 in free virtual money and practise NSE stock trades safely.',
     disclaimer:
       'Educational Disclaimer: Tradedia is an educational paper trading simulator and is not registered with SEBI as a stock broker, investment adviser, or research analyst. All trading balances and P&L are 100% simulated; past or simulated performance does not guarantee real-market results.',
   },

@@ -137,7 +137,7 @@ export const GUESS_CHART_CONTENT: FeatureLandingContent = {
         title: '3. Apply Execution in Paper Trading',
         badge: 'Practise Virtually',
         description:
-          'Move to the Tradedia Paper Trading Desk to rehearse real NSE order types, position sizing, statutory charges, and portfolio management with virtual money.',
+          'Move to Tradedia Paper Trading to rehearse real NSE order types, position sizing, statutory charges, and portfolio management with virtual money.',
       },
     ],
   },

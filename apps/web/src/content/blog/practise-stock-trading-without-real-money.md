@@ -51,7 +51,7 @@ inlineCta:
   ctaType: "paper_trading_inline"
 faqs:
   - question: "Is paper trading legal in India?"
-    answer: "Yes. Practising stock market mechanics with virtual credits strictly for education and self-learning is permitted in India. Educational paper trading platforms do not execute real securities transactions, do not hold investor funds, and do not offer real-money prizes or withdrawable profits."
+    answer: "Yes. Practising stock market mechanics with virtual money strictly for education and self-learning is permitted in India. Educational paper trading platforms do not execute real securities transactions, do not hold investor funds, and do not offer real-money prizes or withdrawable profits."
   - question: "Do I need a Demat account or PAN card to practise stock trading without real money?"
     answer: "No. A Demat account and SEBI-regulated brokerage account are only required when you buy or sell real shares on exchanges like the NSE or BSE. Educational simulators like Tradedia let you practise with virtual capital using a standard login."
   - question: "How much virtual money should a beginner use for paper trading?"
@@ -59,7 +59,7 @@ faqs:
   - question: "How long should I practise paper trading before considering real markets?"
     answer: "There is no fixed timeline. Instead of rushing after a few profitable virtual sessions, focus on completing dozens of documented simulated trades across different market phases and verifying that you understand order types, risk limits, and statutory charges."
   - question: "Can I withdraw profits made in a paper trading simulator?"
-    answer: "No. All balances, holdings, and profits or losses in a paper trading simulator are 100% virtual credits created solely for practice. They have no monetary value and cannot be withdrawn or transferred."
+    answer: "No. All balances, holdings, and profits or losses in a paper trading simulator are 100% virtual money created solely for practice. They have no monetary value and cannot be withdrawn or transferred."
 references:
   - label: "SEBI Investor Education Portal"
     url: "https://investor.sebi.gov.in/"
@@ -78,7 +78,7 @@ To practise stock trading without real money in India, you use a **paper trading
 
 The term **paper trading** originated when aspiring traders wrote down hypothetical entries, exits, and dates on paper to test their market understanding. Online stock market simulators automate that ledger inside a virtual portfolio.
 
-You receive a starting virtual wallet — for example, ₹1,00,000 in paper credits — and simulate equity orders. Virtual holdings, weighted average buy price, unrealized profit and loss (P&L), and transaction history update as prices move so you can learn portfolio accounting safely.
+You receive a starting virtual wallet — for example, ₹1,00,000 in virtual money — and simulate equity orders. Virtual holdings, weighted average buy price, unrealized profit and loss (P&L), and transaction history update as prices move so you can learn portfolio accounting safely.
 
 ## How Virtual Trading Works
 
@@ -179,7 +179,7 @@ Auditing 20 journal entries reveals behavioral habits — like chasing extended 
 
 Paper trading is a training simulator, not a replica of live NSE exchanges. For a full side-by-side breakdown, read our [Paper Trading vs Real Trading guide](/blog/paper-trading-vs-real-trading). Four core gaps always remain:
 
-1. **Emotional detachment:** Losing ₹5,000 in virtual credits does not trigger the fear, hesitation, or overconfidence caused by losing real savings.
+1. **Emotional detachment:** Losing ₹5,000 in virtual money does not trigger the fear, hesitation, or overconfidence caused by losing real savings.
 2. **Slippage and live liquidity:** Market orders in live order books can fill worse than the last traded price, especially during fast moves or in thinly traded stocks.
 3. **Circuit limits:** Real equities can lock at upper or lower circuits where exits temporarily stall.
 4. **Data timing and market regimes:** Educational platforms may display delayed or last-available quotes, and a strategy that works in one trending month can fail when volatility shifts.

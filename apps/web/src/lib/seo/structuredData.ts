@@ -1,3 +1,4 @@
+import type { HelpArticle } from '../../features/help/types';
 import type { PatternCatalogEntry } from '../../features/quiz/utils/patternCatalog';
 import type { BlogPostSummary } from '../blog/types';
 import { SUBSCRIPTION_PLANS } from '../subscription';
@@ -269,6 +270,59 @@ export function buildBlogPostingSchema(post: BlogPostSummary): JsonLdObject {
       '@id': `${buildCanonicalUrl('/blog')}#blog`,
       name: `${BRAND_NAME} Blog`,
       url: buildCanonicalUrl('/blog'),
+    },
+  };
+}
+
+export function buildHelpArticleSchema(article: HelpArticle): JsonLdObject {
+  const url = buildCanonicalUrl(`/help/${article.slug}`);
+  return {
+    '@type': 'TechArticle',
+    '@id': `${url}#article`,
+    headline: article.title,
+    description: article.seoDescription,
+    url,
+    inLanguage: 'en-IN',
+    isAccessibleForFree: true,
+    articleSection: article.category,
+    dateModified: article.updatedAt,
+    author: { '@id': ORG_ID },
+    publisher: { '@id': ORG_ID },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': url,
+    },
+    isPartOf: {
+      '@type': 'CollectionPage',
+      url: buildCanonicalUrl('/help'),
+      name: `${BRAND_NAME} Help Center`,
+    },
+  };
+}
+
+export function buildToolWebApplicationSchema(options: {
+  path: string;
+  name: string;
+  description: string;
+}): JsonLdObject {
+  const url = buildCanonicalUrl(options.path);
+  return {
+    '@type': 'WebApplication',
+    '@id': `${url}#tool`,
+    name: options.name,
+    url,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    browserRequirements: 'Requires JavaScript',
+    inLanguage: 'en-IN',
+    isAccessibleForFree: true,
+    description: options.description,
+    provider: { '@id': ORG_ID },
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'INR',
+      url,
     },
   };
 }

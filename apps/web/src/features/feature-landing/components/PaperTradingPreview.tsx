@@ -117,7 +117,7 @@ export const PaperTradingPreview: React.FC = () => (
               }
               className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#00D09C] hover:underline"
             >
-              <span>Launch Paper Trading Desk</span>
+              <span>Start Paper Trading</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </AppLink>
           </div>

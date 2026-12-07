@@ -14,7 +14,9 @@ import type { LegalRouteKey, RouteSeoMetadata } from '../../lib/seo/routeMetadat
 import { SUBSCRIPTION_PLANS } from '../../lib/subscription';
 import { renderBlogArticleBody, renderBlogListBody } from './blogCrawlerMarkup';
 import { renderFeatureLandingBody } from './featureCrawlerMarkup';
+import { renderHelpArticleBody, renderHelpHubBody } from './helpCrawlerMarkup';
 import { renderChartPatternsPdfBody } from './resourceCrawlerMarkup';
+import { renderStockProfitCalculatorBody } from './toolCrawlerMarkup';
 
 export function escapeHtml(value: string): string {
   return value
@@ -35,6 +37,8 @@ function renderShellNav(): string {
     '<a href="/learn">Learn Chart Patterns</a> · ',
     '<a href="/chart-patterns-pdf">Chart Patterns PDF</a> · ',
     '<a href="/guess-the-chart">Guess the Chart</a> · ',
+    '<a href="/help">Help Center</a> · ',
+    '<a href="/tools/stock-profit-calculator">Profit Calculator</a> · ',
     '<a href="/blog">Blog</a> · ',
     '<a href="/pricing">Pricing &amp; Plans</a>',
     '</nav>',
@@ -197,6 +201,11 @@ export function buildCrawlerRootMarkup(seo: RouteSeoMetadata): string {
   else if (seo.kind === 'blog-index') body = renderBlogListBody(escapeHtml);
   else if (seo.kind === 'blog-article' && seo.blogPost) {
     body = renderBlogArticleBody(seo.blogPost.slug, escapeHtml);
+  } else if (seo.kind === 'help-hub') body = renderHelpHubBody(escapeHtml);
+  else if (seo.kind === 'help-article' && seo.helpArticle) {
+    body = renderHelpArticleBody(seo.helpArticle.slug, escapeHtml);
+  } else if (seo.kind === 'tool') {
+    body = renderStockProfitCalculatorBody(escapeHtml);
   } else if (seo.kind === 'pricing') body = renderPricingBody();
   else if (seo.kind === 'legal') body = renderLegalBody(seo);
 

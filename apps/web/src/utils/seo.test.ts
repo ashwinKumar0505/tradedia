@@ -39,12 +39,26 @@ test('pattern catalog generates 21 unique slugs and exposes exactly 8 public fre
 test('dynamic sitemap includes only valid public canonical URLs and accurate lastmod values', () => {
   const entries = getSitemapEntries();
   const locs = entries.map((e) => e.loc);
-  assert.equal(entries.length, 26);
-  assert.equal(new Set(locs).size, 26);
+  assert.equal(entries.length, 40);
+  assert.equal(new Set(locs).size, 40);
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/paper-trading-india`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/stock-screener`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/swing-trading-stock-screener`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/intraday-stock-screener`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/stock-technical-analysis`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/tools/stock-profit-calculator`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/guess-the-chart`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/chart-patterns-pdf`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/help`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/help/first-paper-trade`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/help/cnc-vs-mis`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/help/virtual-capital`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/help/paper-trading-charges`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/help/is-paper-trading-legal-in-india`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/help/is-tradedia-free`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/help/order-types-explained`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/help/nse-market-timings-and-amo`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/help/paper-trading-on-mobile`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog/practise-stock-trading-without-real-money`));
   assert.equal(
@@ -76,16 +90,23 @@ test('dynamic sitemap includes only valid public canonical URLs and accurate las
       { loc: `${CANONICAL_ORIGIN}/learn/double-top`, lastmod: '2026-11-27' },
       { loc: 'https://evil.example/spam', lastmod: '2026-11-27' },
       { loc: `${CANONICAL_ORIGIN}/search?q=reliance` },
+      { loc: `${CANONICAL_ORIGIN}/ai-stock-screener` },
+      { loc: `${CANONICAL_ORIGIN}/trade` },
+      { loc: `${CANONICAL_ORIGIN}/profile` },
+      { loc: `${CANONICAL_ORIGIN}/learn/head-and-shoulders` },
       { loc: `${CANONICAL_ORIGIN}/learn/custom-guide`, lastmod: '2026-11-27' },
     ],
   });
-  assert.equal(withDynamic.length, 27);
-  assert.ok(withDynamic.some((e) => e.loc === `${CANONICAL_ORIGIN}/learn/custom-guide` && e.lastmod === '2026-11-27'));
+  assert.equal(withDynamic.length, entries.length);
+  assert.ok(!withDynamic.some((e) => e.loc.includes('custom-guide')));
+  assert.ok(!withDynamic.some((e) => e.loc.endsWith('/ai-stock-screener')));
+  assert.ok(!withDynamic.some((e) => e.loc.endsWith('/trade')));
+  assert.ok(!withDynamic.some((e) => e.loc.endsWith('/profile')));
 
   const xml = renderSitemapXml(entries);
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.ok(xml.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
-  assert.equal((xml.match(/<url>/g) || []).length, 26);
+  assert.equal((xml.match(/<url>/g) || []).length, 40);
   assert.ok(!xml.includes('TradeDia'));
 });
 

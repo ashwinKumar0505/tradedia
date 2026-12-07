@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChartCandlestick } from 'lucide-react';
+import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
 import { FeatureHero } from '../components/FeatureHero';
 import {
@@ -10,12 +11,18 @@ import {
   FeatureStepsSection,
   FeatureWhatIsSection,
 } from '../components/FeatureSharedSections';
+import { PaperTradingFirstTradeDemo } from '../components/PaperTradingFirstTradeDemo';
 import { PaperTradingPreview } from '../components/PaperTradingPreview';
 import { PAPER_TRADING_CONTENT } from '../data/paperTradingContent';
 
 export const PaperTradingLandingPage: React.FC = () => (
   <div className="min-h-[calc(100dvh-var(--workspace-header-height,65px))] w-full max-w-full overflow-x-clip bg-[#F3F6F4] dark:bg-[#0B1310] text-[#15241D] dark:text-[#E9F2EE] font-sans">
     <main>
+      <div className="max-w-[1880px] mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+        <BreadcrumbsNav
+          items={[{ label: 'Home', href: '/' }, { label: PAPER_TRADING_CONTENT.breadcrumbLabel }]}
+        />
+      </div>
       <FeatureHero
         content={PAPER_TRADING_CONTENT}
         eyebrowIcon={<ChartCandlestick className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
@@ -35,6 +42,7 @@ export const PaperTradingLandingPage: React.FC = () => (
         subtitle={PAPER_TRADING_CONTENT.stepsSubtitle}
         steps={PAPER_TRADING_CONTENT.steps}
       />
+      <PaperTradingFirstTradeDemo />
       <PaperTradingPreview />
       <FeatureCardsSection
         id="paper-trading-audience"

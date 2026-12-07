@@ -120,7 +120,7 @@ export const BLOG_POSTS: readonly BlogPostSummary[] = [
       "how-to-read-candlestick-charts",
       "practise-stock-trading-without-real-money"
     ],
-    "wordCount": 1281,
+    "wordCount": 1280,
     "readingTime": 6,
     "readingTimeLabel": "6 min read"
   },

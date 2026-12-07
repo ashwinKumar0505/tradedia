@@ -149,7 +149,7 @@ Before testing this setup virtually, you would inspect weekly resistance near â‚
 
 ## Practising Screened Setups with Paper Trading
 
-Every Tradedia plan supports one-click handoff from Swing Screener setups and Stock Analysis into the [Paper Trading Desk](/paper-trading-india). Journaling 20 to 30 screened setups virtually reveals how often breakouts retest support, how overnight gaps behave, and how Delivery (CNC) charges impact short swing holds.
+Every Tradedia plan supports one-click handoff from Swing Screener setups and Stock Analysis into [Tradedia Paper Trading](/paper-trading-india). Journaling 20 to 30 screened setups virtually reveals how often breakouts retest support, how overnight gaps behave, and how Delivery (CNC) charges impact short swing holds.
 
 ## Limitations & Common Mistakes
 

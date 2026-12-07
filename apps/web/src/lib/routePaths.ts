@@ -24,6 +24,9 @@ export function canonicalPath(path: string): string {
   if (normalized.startsWith('/blog/')) {
     return `/blog/${normalized.slice('/blog/'.length).toLowerCase()}`;
   }
+  if (normalized.startsWith('/help/')) {
+    return `/help/${normalized.slice('/help/'.length).toLowerCase()}`;
+  }
   return aliases[normalized] || normalized;
 }
 
@@ -55,4 +58,15 @@ export function getTradeStockSymbolFromPath(pathname: string): string | null {
 
 export function buildTradeStockPath(symbol: string): string {
   return `/trade/${encodeURIComponent(symbol.trim().toUpperCase())}`;
+}
+
+export function getHelpSlugFromPath(pathname: string): string | null {
+  if (!pathname.startsWith('/help/')) return null;
+  const rest = pathname.slice('/help/'.length);
+  if (!rest || rest.includes('/')) return null;
+  try {
+    return decodeURIComponent(rest).trim().toLowerCase() || null;
+  } catch {
+    return rest.trim().toLowerCase() || null;
+  }
 }

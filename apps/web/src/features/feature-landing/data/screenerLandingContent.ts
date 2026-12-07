@@ -75,7 +75,7 @@ export const SCREENER_LANDING_CONTENT: FeatureLandingContent = {
       step: '03',
       title: 'Plain-English Insights & Paper Trading Handoff',
       description:
-        'Read clear explanations for every indicator weight, check company financials, and send screened setups into the Tradedia Paper Trading Desk to test execution without real risk.',
+        'Read clear explanations for every indicator weight, check company financials, and send screened setups into Tradedia Paper Trading to test execution without real risk.',
     },
   ],
   audienceTitle: 'Available Free Features & Why Learners Use the Screener',
@@ -97,7 +97,7 @@ export const SCREENER_LANDING_CONTENT: FeatureLandingContent = {
       title: 'Direct Bridge to Virtual Execution',
       badge: 'Screen → Practise',
       description:
-        'Move from Swing Screener setups or Stock Analysis straight to the Paper Trading Desk on every plan (with intraday handoff on Advanced) to rehearse entries and exits safely.',
+        'Move from Swing Screener setups or Stock Analysis straight into Tradedia Paper Trading on every plan (with intraday handoff on Advanced) to rehearse entries and exits safely.',
     },
   ],
   insightsSection: {
@@ -130,7 +130,7 @@ export const SCREENER_LANDING_CONTENT: FeatureLandingContent = {
   faqs: [
     {
       q: 'What is included for free in the Tradedia stock screener?',
-      a: 'Free Starter accounts include Top 3 Swing Screener setup previews on daily NSE candles, 3 Simple-Mode Stock Analyses per day across NIFTY 500 stocks, and 1-click handoff into Paper Trading. Beginner (₹299/mo) unlocks Top 15 Nifty 200 swing setups, Top 5 intraday signals, and 15 analyses/day with financials and 2-year backtests. Advanced (₹699/mo) unlocks full NIFTY 500 swing coverage, full Top 100 liquid intraday results with 5-minute auto-refresh, and unlimited Advanced Mode analyses.',
+      a: 'Free Starter accounts include Top 3 Swing Screener setup previews on daily NSE candles, 3 Simple-Mode Stock Analyses per day across NIFTY 500 stocks, and 1-click handoff into Paper Trading. Beginner (₹299/mo) unlocks Top 15 Swing setups, Top 5 intraday signals, and 15 analyses/day with company financials and support/resistance levels. Advanced (₹699/mo) unlocks full NIFTY 500 swing coverage, full Top 100 liquid intraday results with 5-minute auto-refresh, and unlimited Advanced Mode analyses with weighted indicators and 2-year historical backtests.',
     },
     {
       q: 'Which timeframes, indicators, and chart patterns does the screener evaluate?',

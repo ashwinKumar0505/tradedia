@@ -132,7 +132,7 @@ export const LegalPageContent: React.FC<LegalPageContentProps> = ({ kind }) => {
           <section className="space-y-2">
             <h2 className="text-base font-bold text-[#15241D] dark:text-white">2. Virtual Paper Trading Simulation</h2>
             <p>
-              The paper trading desk simulates market orders, limit orders, intraday 5× margin, and estimated statutory charges strictly using virtual credits. Simulated fills do not account for real-world market depth, slippage, liquidity shortages, or exchange circuit halts.
+              The paper trading platform simulates market orders, limit orders, intraday 5× margin, and estimated statutory charges strictly using virtual money. Simulated fills do not account for real-world market depth, slippage, liquidity shortages, or exchange circuit halts.
             </p>
           </section>
           <section className="space-y-2">

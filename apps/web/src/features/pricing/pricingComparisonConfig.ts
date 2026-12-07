@@ -160,7 +160,7 @@ export const PRICING_FAQS: PricingFaqItem[] = [
   },
   {
     q: 'What is included in each subscription?',
-    a: 'Each plan unlocks a different level of the Stock Screener, Paper Trading Desk and Learn & Quiz modules. The "Compare Plans in Detail" table above lists the exact limits for every feature.',
+    a: 'Each plan unlocks a different level of the Stock Screener, Paper Trading and Learn & Quiz modules. The "Compare Plans in Detail" table above lists the exact limits for every feature.',
   },
   {
     q: 'Can I upgrade or change my plan?',

@@ -59,7 +59,7 @@ faqs:
   - question: "Why does volume matter when reading candlestick charts?"
     answer: "Volume measures how many shares changed hands during a candle. A bullish breakout or reversal candle backed by above-average volume shows broader market participation than the same candle shape formed on thin volume."
   - question: "How can I practise reading candlestick charts without risking real money?"
-    answer: "You can study structured rules in Tradedia's interactive Chart Pattern Library (/learn), test your pattern recognition on synthetic charts in Guess the Chart (/guess-the-chart), and apply chart reading in a risk-free virtual portfolio on the Paper Trading Desk (/paper-trading-india)."
+    answer: "You can study structured rules in Tradedia's interactive Chart Pattern Library (/learn), test your pattern recognition on simulated educational charts in Guess the Chart (/guess-the-chart), and apply chart reading in a risk-free virtual portfolio with Tradedia Paper Trading (/paper-trading-india)."
 references:
   - label: "SEBI Investor Education Portal"
     url: "https://investor.sebi.gov.in/"
@@ -153,5 +153,5 @@ A pattern in the middle of random sideways chop carries little weight compared w
 Passive reading fades quickly; active visual repetition builds real chart fluency:
 
 1. **Study structured pattern rules:** Explore Tradedia's [Learn Chart Patterns Library](/learn) — 8 beginner patterns are open free without login (and 21 reversal, continuation, bilateral, and candlestick patterns are available across plans) with entry, stop-loss, and target rules. You can also download our [free Trading Chart Patterns PDF cheat sheet](/chart-patterns-pdf) for quick offline or printed reference.
-2. **Train active recall with Guess the Chart:** In [Guess the Chart](/guess-the-chart), inspect synthetic developing setups, commit to UP or DOWN *before* seeing the outcome, watch the next 20 candles play out, and beat hindsight bias.
+2. **Train active recall with Guess the Chart:** In [Guess the Chart](/guess-the-chart), inspect simulated developing setups, commit to UP or DOWN *before* seeing the outcome, watch the next 20 candles play out, and beat hindsight bias.
 3. **Apply chart study virtually:** Combine chart reading with risk-free simulated orders on the [Tradedia Paper Trading platform](/paper-trading-india) or follow our [7-day paper trading plan](/blog/practise-stock-trading-without-real-money).

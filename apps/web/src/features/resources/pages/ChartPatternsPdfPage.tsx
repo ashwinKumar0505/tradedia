@@ -1,5 +1,6 @@
 import React from 'react';
 import { BookOpen, CheckCircle2, Download, FileText } from 'lucide-react';
+import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
 import {
   FeatureCardsSection,
@@ -41,6 +42,15 @@ function handleDownload(placement: 'hero' | 'preview' | 'final_cta') {
 export const ChartPatternsPdfPage: React.FC = () => (
   <div className="min-h-[calc(100dvh-var(--workspace-header-height,65px))] w-full max-w-full overflow-x-clip bg-[#F3F6F4] dark:bg-[#0B1310] text-[#15241D] dark:text-[#E9F2EE] font-sans">
     <main>
+      <div className="max-w-[1880px] mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+        <BreadcrumbsNav
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'Learn Chart Patterns', href: '/learn' },
+            { label: 'Chart Patterns PDF' },
+          ]}
+        />
+      </div>
       <section className="pt-6 sm:pt-10 lg:pt-14 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 border-b border-emerald-900/10 dark:border-[#20332A]">
         <div className="w-full max-w-[1880px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-12">
           <div className="w-full lg:w-[54%] space-y-6 text-left">

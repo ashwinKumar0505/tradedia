@@ -7,10 +7,16 @@ import { fetchIndices, fetchStocks } from '../services/marketData';
 const LIVE_QUOTE_POLL_MS = 15_000;
 const MARKET_STATUS_POLL_MS = 30_000;
 
+export function shouldFetchTradingMarketData(pathname: string, hasUser: boolean): boolean {
+  if (!hasUser) return false;
+  return pathname === '/trade' || pathname.startsWith('/trade/');
+}
+
 export function useMarketQuotes(
   setStocks: Dispatch<SetStateAction<Stock[]>>,
   setIndices: Dispatch<SetStateAction<IndexData[]>>,
-  pathname: string = '/trade'
+  pathname: string = '/trade',
+  enabled: boolean = true
 ) {
   const [marketStatus, setMarketStatus] = useState<MarketStatus>(getIndianMarketStatus());
   const [isLiveConnected, setIsLiveConnected] = useState<boolean>(false);
@@ -150,13 +156,17 @@ export function useMarketQuotes(
     }
   }, [markQuotesUnavailableOrStale, setIndices, setStocks]);
 
-  const isTradingRoute = pathname === '/trade' || pathname.startsWith('/trade/');
+  const isTradingRoute = enabled && (pathname === '/trade' || pathname.startsWith('/trade/'));
 
   useEffect(() => {
+    if (!isTradingRoute) {
+      return;
+    }
+
     if (!hasInitialFetchRef.current) {
       hasInitialFetchRef.current = true;
       void refreshLiveMarketData();
-    } else if (isTradingRoute && Date.now() - lastFetchAtRef.current >= LIVE_QUOTE_POLL_MS) {
+    } else if (Date.now() - lastFetchAtRef.current >= LIVE_QUOTE_POLL_MS) {
       void refreshLiveMarketData();
     }
 
@@ -164,7 +174,7 @@ export function useMarketQuotes(
       setMarketStatus(getIndianMarketStatus());
     }, MARKET_STATUS_POLL_MS);
 
-    if (!marketStatus.isOpen || !isTradingRoute) {
+    if (!marketStatus.isOpen) {
       return () => clearInterval(statusTimer);
     }
 

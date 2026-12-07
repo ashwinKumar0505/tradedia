@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import { BookOpen, GraduationCap } from 'lucide-react';
+import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
 import { ErrorBoundary } from '../../../components/common/ErrorBoundary';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
 import { trackProductNavigation } from '../../../lib/analytics';
@@ -33,6 +34,11 @@ function ChallengeSkeleton() {
 export const GuessChartLandingPage: React.FC = () => (
   <div className="min-h-[calc(100dvh-var(--workspace-header-height,65px))] w-full max-w-full overflow-x-clip bg-[#F3F6F4] dark:bg-[#0B1310] text-[#15241D] dark:text-[#E9F2EE] font-sans">
     <main>
+      <div className="max-w-[1880px] mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+        <BreadcrumbsNav
+          items={[{ label: 'Home', href: '/' }, { label: GUESS_CHART_CONTENT.breadcrumbLabel }]}
+        />
+      </div>
       <FeatureHero
         content={GUESS_CHART_CONTENT}
         eyebrowIcon={<GraduationCap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}

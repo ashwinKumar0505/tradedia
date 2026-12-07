@@ -71,7 +71,7 @@ references:
     note: "Investor awareness guides on Demat accounts, order execution, and statutory market obligations."
 ---
 
-**Paper trading** simulates stock buying and selling using virtual credits with zero financial risk, while **real trading** deploys actual money through a SEBI-registered broker and Demat account where every gain, loss, fee, and tax directly affects your personal finances.
+**Paper trading** simulates stock buying and selling using virtual money with zero financial risk, while **real trading** deploys actual money through a SEBI-registered broker and Demat account where every gain, loss, fee, and tax directly affects your personal finances.
 
 Paper trading is an educational sandbox for learning order mechanics and chart workflows; real trading is a live financial commitment governed by exchange liquidity, statutory settlement, and human psychology.
 
@@ -89,7 +89,7 @@ In live Indian equity markets, orders compete inside a real order book, settle t
 
 | Dimension | Paper Trading (Virtual) | Real Trading (Live Exchange) |
 | --- | --- | --- |
-| **Capital Required** | ₹0 real money (virtual credits, e.g., ₹1,00,000) | Real savings transferred via bank/UPI |
+| **Capital Required** | ₹0 real money (virtual money, e.g., ₹1,00,000) | Real savings transferred via bank/UPI |
 | **Account & KYC** | Standard platform login; no Demat required | SEBI-registered broker, Demat account, PAN & KYC |
 | **Financial Risk** | Zero real financial loss | Permanent capital loss is possible |
 | **Emotional Pressure** | Low; virtual losses do not affect household finances | High; fear, greed, FOMO, and hesitation affect decisions |

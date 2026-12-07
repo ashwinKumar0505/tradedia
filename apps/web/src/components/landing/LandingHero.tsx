@@ -44,7 +44,7 @@ return (
                 className="px-6 py-3.5 rounded-xl font-extrabold text-sm text-[#04261C] bg-[#00D09C] hover:bg-[#00B386] shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-95"
               >
                 <ChartCandlestick className="w-4 h-4" />
-                <span>{user ? 'Open Paper Trading Desk' : 'Start Free Account Now'}</span>
+                <span>{user ? 'Start Paper Trading' : 'Create Your Free Account'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 

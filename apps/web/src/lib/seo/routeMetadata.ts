@@ -1,5 +1,7 @@
 import { getFeatureLandingContent } from '../../features/feature-landing/data/featureContentMap';
 import type { FeatureLandingRoute } from '../../features/feature-landing/types';
+import { getHelpArticleBySlug } from '../../features/help/data';
+import type { HelpArticle } from '../../features/help/types';
 import { resolvePatternBySlug, type PatternCatalogEntry } from '../../features/quiz/utils/patternCatalog';
 import {
   CHART_PATTERNS_PDF_CONTENT,
@@ -13,7 +15,7 @@ import {
   getPublishedBlogPosts,
 } from '../blog/generated/blogIndex';
 import type { BlogPostSummary } from '../blog/types';
-import { canonicalPath, getLearnPatternSlugFromPath } from '../routePaths';
+import { canonicalPath, getHelpSlugFromPath, getLearnPatternSlugFromPath } from '../routePaths';
 import {
   BRAND_NAME,
   CANONICAL_ORIGIN,
@@ -37,9 +39,11 @@ import {
   buildBreadcrumbSchema,
   buildChartPatternsPdfSchema,
   buildFaqPageSchema,
+  buildHelpArticleSchema,
   buildJsonLdGraph,
   buildOrganizationSchema,
   buildPatternLearningResourceSchema,
+  buildToolWebApplicationSchema,
   buildWebApplicationSchema,
   buildWebSiteSchema,
   type JsonLdGraph,
@@ -49,6 +53,7 @@ export type { LegalRouteKey };
 
 export type RouteSeoKind =
   | 'home' | 'feature-landing' | 'learn-hub' | 'learn-pattern' | 'educational-resource'
+  | 'help-hub' | 'help-article' | 'tool'
   | 'blog-index' | 'blog-article'
   | 'pricing' | 'legal' | 'auth-gated' | 'not-found';
 
@@ -75,6 +80,7 @@ export interface RouteSeoMetadata {
   blogPost?: BlogPostSummary;
   legalKind?: LegalRouteKey;
   featureRoute?: FeatureLandingRoute;
+  helpArticle?: HelpArticle;
 }
 
 function truncateSentence(text: string, maxLen = 158): string {
@@ -190,6 +196,17 @@ export function resolveRouteSeo(rawPathname: string): RouteSeoMetadata {
   const featureContent = getFeatureLandingContent(path);
   if (featureContent) {
     const meta = FEATURE_LANDING_META[featureContent.route];
+    const isScreenerChild =
+      featureContent.route === '/swing-trading-stock-screener' ||
+      featureContent.route === '/intraday-stock-screener' ||
+      featureContent.route === '/stock-technical-analysis';
+    const breadcrumbs = isScreenerChild
+      ? [
+          homeCrumb,
+          { name: 'Stock Screener', path: '/stock-screener' },
+          { name: meta.label, path: featureContent.route },
+        ]
+      : [homeCrumb, { name: meta.label, path: featureContent.route }];
     return makeSeo({
       kind: 'feature-landing',
       canonicalPath: featureContent.route,
@@ -200,7 +217,7 @@ export function resolveRouteSeo(rawPathname: string): RouteSeoMetadata {
       structuredData: buildJsonLdGraph([
         buildOrganizationSchema(),
         buildWebApplicationSchema(),
-        buildBreadcrumbSchema([homeCrumb, { name: meta.label, path: featureContent.route }]),
+        buildBreadcrumbSchema(breadcrumbs),
         buildFaqPageSchema(featureContent.faqs),
       ]),
       featureRoute: featureContent.route,
@@ -268,6 +285,67 @@ export function resolveRouteSeo(rawPathname: string): RouteSeoMetadata {
   if (path.startsWith('/blog/')) {
     const matched = getBlogPostSummaryBySlug(getBlogSlugFromPath(path));
     if (matched) return buildBlogArticleSeo(matched);
+  }
+
+  if (path === '/help') {
+    return makeSeo({
+      kind: 'help-hub',
+      canonicalPath: '/help',
+      ...PUBLIC_PAGE_COPY.helpHub,
+      structuredData: buildJsonLdGraph([
+        buildOrganizationSchema(),
+        buildWebSiteSchema(),
+        buildBreadcrumbSchema([homeCrumb, { name: 'Help Center', path: '/help' }]),
+      ]),
+    });
+  }
+
+  if (path.startsWith('/help/')) {
+    const article = getHelpArticleBySlug(getHelpSlugFromPath(path));
+    if (article) {
+      const articlePath = `/help/${article.slug}`;
+      return makeSeo({
+        kind: 'help-article',
+        canonicalPath: articlePath,
+        title: article.seoTitle,
+        description: article.seoDescription,
+        keywords: article.keywords,
+        ogType: 'article',
+        articleModifiedAt: article.updatedAt,
+        articleSection: article.category,
+        structuredData: buildJsonLdGraph([
+          buildOrganizationSchema(),
+          buildBreadcrumbSchema([
+            homeCrumb,
+            { name: 'Help Center', path: '/help' },
+            { name: article.shortLabel, path: articlePath },
+          ]),
+          buildHelpArticleSchema(article),
+        ]),
+        helpArticle: article,
+      });
+    }
+  }
+
+  if (path === '/tools/stock-profit-calculator') {
+    return makeSeo({
+      kind: 'tool',
+      canonicalPath: '/tools/stock-profit-calculator',
+      ...PUBLIC_PAGE_COPY.stockProfitCalculator,
+      structuredData: buildJsonLdGraph([
+        buildOrganizationSchema(),
+        buildBreadcrumbSchema([
+          homeCrumb,
+          { name: 'Paper Trading India', path: '/paper-trading-india' },
+          { name: 'Stock Profit Calculator', path: '/tools/stock-profit-calculator' },
+        ]),
+        buildToolWebApplicationSchema({
+          path: '/tools/stock-profit-calculator',
+          name: `${BRAND_NAME} Stock Profit & Loss Calculator India`,
+          description: PUBLIC_PAGE_COPY.stockProfitCalculator.description,
+        }),
+      ]),
+    });
   }
 
   if (path === '/pricing') {

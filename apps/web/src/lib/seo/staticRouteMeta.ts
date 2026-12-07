@@ -25,6 +25,33 @@ export const FEATURE_LANDING_META: Record<
       'stock screener India, AI powered stock screener, stock screener Indian stocks, intraday stock screener, swing stock screener, bullish stock screener, Tradedia',
     ogImageAlt: `${BRAND_NAME} AI Powered Stock Screener for Indian equities`,
   },
+  '/swing-trading-stock-screener': {
+    label: 'Swing Trading Stock Screener',
+    title: `Swing Trading Stock Screener India – Daily EOD | ${BRAND_NAME}`,
+    description:
+      'Scan daily EOD NIFTY 500 charts for swing trading breakouts, Confirmed vs Watchlist setups, EMA trend alignment, and reference trade plans on Tradedia.',
+    keywords:
+      'swing trading stock screener India, NSE EOD breakout screener, NIFTY 500 swing screener, daily candlestick screener India, Tradedia',
+    ogImageAlt: `${BRAND_NAME} Swing Trading Stock Screener for daily EOD NSE charts`,
+  },
+  '/intraday-stock-screener': {
+    label: 'Intraday Stock Screener',
+    title: `Intraday Stock Screener India – 15-Min NSE Scans | ${BRAND_NAME}`,
+    description:
+      'Learn how 15-minute intraday scanning evaluates top 100 liquid NSE equities using Session VWAP, Opening Range Breakouts, and volume surges on Tradedia.',
+    keywords:
+      'intraday stock screener India, 15 minute NSE scanner, session VWAP screener, opening range breakout scanner India, Tradedia',
+    ogImageAlt: `${BRAND_NAME} 15-Minute Intraday Stock Screener for NSE sessions`,
+  },
+  '/stock-technical-analysis': {
+    label: 'Stock Technical Analysis',
+    title: `Stock Technical Analysis India – Indicators & Backtests | ${BRAND_NAME}`,
+    description:
+      'Understand NSE stock technical analysis with weighted EMA, RSI, MACD, ADX indicators, support/resistance zones, and transparent 2-year historical studies.',
+    keywords:
+      'stock technical analysis India, NSE stock analysis, historical chart pattern analysis, NSE stock backtesting, technical setup score, Tradedia',
+    ogImageAlt: `${BRAND_NAME} Stock Technical Analysis and historical study methodology`,
+  },
   '/guess-the-chart': {
     label: 'Guess the Chart Quiz',
     title: `Guess the Chart – Stock Market Chart Quiz | ${BRAND_NAME}`,
@@ -69,6 +96,22 @@ export const PUBLIC_PAGE_COPY = {
     keywords:
       'Tradedia pricing, paper trading India plans, AI stock screener subscription, virtual trading India, chart pattern library',
     ogImageAlt: `${BRAND_NAME} Pricing & Membership Plans`,
+  },
+  helpHub: {
+    title: `Paper Trading Help Center – NSE Guides & FAQs | ${BRAND_NAME}`,
+    description:
+      'Step-by-step Tradedia Help Center guides for Indian learners: placing your first NSE paper trade, CNC vs MIS margins, virtual capital resets, and simulated charges.',
+    keywords:
+      'how to start paper trading in India, Tradedia help center, CNC vs MIS guide, paper trading charges India, virtual capital reset',
+    ogImageAlt: `${BRAND_NAME} Help Center – Indian Paper Trading Guides`,
+  },
+  stockProfitCalculator: {
+    title: `Stock Profit & Loss Calculator India – INR P&L | ${BRAND_NAME}`,
+    description:
+      'Free INR stock profit and loss calculator for Indian equities. Compute gross P&L, net profit after brokerage and taxes, percentage return, and breakeven price.',
+    keywords:
+      'stock profit calculator India, stock loss calculator India, intraday P&L calculator, stock percentage return, breakeven calculator India, Tradedia',
+    ogImageAlt: `${BRAND_NAME} Free INR Stock Profit and Loss Calculator`,
   },
 } as const;
 

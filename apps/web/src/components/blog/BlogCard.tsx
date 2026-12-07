@@ -13,12 +13,8 @@ export function BlogCard({ post, onCardClick, priorityImage = false }: BlogCardP
   const href = buildBlogPostPath(post.slug);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#CFDCD5] bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00B386]/60 hover:shadow-lg dark:border-[#20332A] dark:bg-[#111C17] dark:hover:border-[#00D09C]/50">
-      <AppLink
-        href={href}
-        onClick={onCardClick}
-        className="relative block aspect-[1200/630] w-full overflow-hidden bg-[#07110D] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00D09C]"
-      >
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#CFDCD5] bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00B386]/60 hover:shadow-lg dark:border-[#20332A] dark:bg-[#111C17] dark:hover:border-[#00D09C]/50 cursor-pointer">
+      <div className="relative block aspect-[1200/630] w-full overflow-hidden bg-[#07110D]">
         <img
           src={post.coverImage}
           alt={post.coverImageAlt}
@@ -28,7 +24,7 @@ export function BlogCard({ post, onCardClick, priorityImage = false }: BlogCardP
           decoding={priorityImage ? 'sync' : 'async'}
           className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
         />
-      </AppLink>
+      </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
@@ -45,7 +41,7 @@ export function BlogCard({ post, onCardClick, priorityImage = false }: BlogCardP
           <AppLink
             href={href}
             onClick={onCardClick}
-            className="focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00D09C]"
+            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-[#00D09C]"
           >
             {post.title}
           </AppLink>
@@ -64,17 +60,13 @@ export function BlogCard({ post, onCardClick, priorityImage = false }: BlogCardP
             {formatBlogDate(post.publishedAt)}
           </time>
 
-          <AppLink
-            href={href}
-            onClick={onCardClick}
-            className="inline-flex items-center gap-1 font-bold text-[#00B386] transition-colors hover:text-[#008C69] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00D09C] dark:text-[#00D09C] dark:hover:text-[#34EAB9]"
-          >
+          <span className="inline-flex items-center gap-1 font-bold text-[#00B386] transition-colors group-hover:text-[#008C69] dark:text-[#00D09C] dark:group-hover:text-[#34EAB9]">
             <span>Read Article</span>
             <ArrowRight
               className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"
             />
-          </AppLink>
+          </span>
         </div>
       </div>
     </article>

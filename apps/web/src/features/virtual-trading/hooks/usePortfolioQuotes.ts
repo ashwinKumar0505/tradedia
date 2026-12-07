@@ -11,7 +11,8 @@ export function usePortfolioQuotes(
   orders: Order[],
   setStocks: Dispatch<SetStateAction<Stock[]>>,
   watchlists: Watchlist[] = [],
-  isMarketOpen = true
+  isMarketOpen = true,
+  enabled = true
 ) {
   // Persisted trades and watchlists may refer to search results outside INITIAL_STOCKS.
   // Restore those quotes independently of the default market-list endpoint.
@@ -19,6 +20,7 @@ export function usePortfolioQuotes(
     portfolioQuoteSymbols(holdings, intradayPositions, orders, watchlists)
   );
   useEffect(() => {
+    if (!enabled) return;
     const symbols: string[] = JSON.parse(portfolioSymbolsKey);
     if (symbols.length === 0) return;
     const controller = new AbortController();
@@ -63,6 +65,6 @@ export function usePortfolioQuotes(
       controller.abort();
       if (timer) clearInterval(timer);
     };
-  }, [portfolioSymbolsKey, isMarketOpen]);
+  }, [portfolioSymbolsKey, isMarketOpen, enabled]);
 
 }

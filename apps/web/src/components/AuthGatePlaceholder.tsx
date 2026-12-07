@@ -25,7 +25,7 @@ const FEATURE_COPY = {
   },
   trade: {
     eyebrow: 'TRADEDIA PAPER TRADING PLATFORM',
-    title: 'Sign in to access the Paper Trading Desk',
+    title: 'Sign in to Start Paper Trading',
     description:
       'Practice your technical strategies risk-free with up to ₹10,00,000 in virtual capital, Delivery (CNC) and 5x Intraday (MIS) orders, and live NSE session charts.',
   },

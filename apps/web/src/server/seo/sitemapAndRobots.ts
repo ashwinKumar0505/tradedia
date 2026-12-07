@@ -1,14 +1,17 @@
+import { HELP_ARTICLES, HELP_CENTER_UPDATED_ISO } from '../../features/help/data';
 import { getPublicPatternEntries } from '../../features/quiz/utils/patternCatalog';
 import {
   BLOG_LATEST_MODIFIED_ISO,
   getPublishedBlogPosts,
 } from '../../lib/blog/generated/blogIndex';
+import { canonicalPath } from '../../lib/routePaths';
 import {
   CANONICAL_ORIGIN,
   CHART_PATTERNS_PDF_UPDATED_ISO,
   LEGAL_LAST_UPDATED_ISO,
   buildCanonicalUrl,
 } from '../../lib/seo/constants';
+import { resolveRouteSeo } from '../../lib/seo/routeMetadata';
 
 export interface SitemapEntry {
   loc: string;
@@ -31,7 +34,11 @@ function normalizeDynamicEntry(entry: SitemapEntry): SitemapEntry | null {
     const parsed = new URL(entry.loc, CANONICAL_ORIGIN);
     if (parsed.origin !== CANONICAL_ORIGIN) return null;
     if (parsed.search || parsed.hash) return null;
-    const loc = buildCanonicalUrl(parsed.pathname);
+    const rawPathname = parsed.pathname.replace(/\/+$/, '') || '/';
+    if (canonicalPath(rawPathname) !== rawPathname) return null;
+    const loc = buildCanonicalUrl(rawPathname);
+    const seo = resolveRouteSeo(rawPathname);
+    if (seo.statusCode !== 200 || !seo.indexable || seo.canonicalUrl !== loc) return null;
     const lastmod =
       entry.lastmod && ISO_DATE_RE.test(entry.lastmod.trim()) ? entry.lastmod.trim() : undefined;
     return lastmod ? { loc, lastmod } : { loc };
@@ -47,6 +54,9 @@ export function getSitemapEntries(options?: {
     { loc: buildCanonicalUrl('/') },
     { loc: buildCanonicalUrl('/paper-trading-india') },
     { loc: buildCanonicalUrl('/stock-screener') },
+    { loc: buildCanonicalUrl('/swing-trading-stock-screener') },
+    { loc: buildCanonicalUrl('/intraday-stock-screener') },
+    { loc: buildCanonicalUrl('/stock-technical-analysis') },
     { loc: buildCanonicalUrl('/guess-the-chart') },
     { loc: buildCanonicalUrl('/learn') },
     ...getPublicPatternEntries().map((pattern) => ({
@@ -64,6 +74,18 @@ export function getSitemapEntries(options?: {
       loc: buildCanonicalUrl(`/blog/${post.slug}`),
       lastmod: post.updatedAt || post.publishedAt,
     })),
+    {
+      loc: buildCanonicalUrl('/help'),
+      lastmod: HELP_CENTER_UPDATED_ISO,
+    },
+    ...HELP_ARTICLES.map((article) => ({
+      loc: buildCanonicalUrl(`/help/${article.slug}`),
+      lastmod: article.updatedAt,
+    })),
+    {
+      loc: buildCanonicalUrl('/tools/stock-profit-calculator'),
+      lastmod: HELP_CENTER_UPDATED_ISO,
+    },
     { loc: buildCanonicalUrl('/pricing') },
     { loc: buildCanonicalUrl('/contact'), lastmod: LEGAL_LAST_UPDATED_ISO },
     { loc: buildCanonicalUrl('/terms'), lastmod: LEGAL_LAST_UPDATED_ISO },
@@ -122,9 +144,14 @@ export function renderRobotsTxt(options?: { host?: string }): string {
     'Allow: /',
     'Allow: /paper-trading-india',
     'Allow: /stock-screener',
+    'Allow: /swing-trading-stock-screener',
+    'Allow: /intraday-stock-screener',
+    'Allow: /stock-technical-analysis',
     'Allow: /guess-the-chart',
     'Allow: /learn',
     'Allow: /chart-patterns-pdf',
+    'Allow: /help',
+    'Allow: /tools/',
     'Allow: /blog',
     'Allow: /downloads/',
     'Allow: /images/',

@@ -30,6 +30,7 @@ export function useOrderTicket({
   const [showCharges, setShowCharges] = useState(false);
   const [showTypes, setShowTypes] = useState(false);
   const [showDepth, setShowDepth] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   useEffect(() => {
     setExchange(stock.exchange);
@@ -40,6 +41,7 @@ export function useOrderTicket({
     setPriceText(stock.price.toFixed(2));
     setTriggerText('');
     setError('');
+    setShowConfirm(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stock.symbol, defaultAction, defaultProduct, defaultQuantity]);
 
@@ -144,6 +146,31 @@ export function useOrderTicket({
     e.preventDefault();
     setError('');
     if (!Number.isSafeInteger(qty) || qty <= 0) return setError('Enter a positive whole number of shares');
+    if (needsPrice && (!Number.isFinite(limitPrice) || limitPrice <= 0)) {
+      return setError('Enter a valid positive limit price');
+    }
+    if (needsTrigger && (!Number.isFinite(triggerPrice) || triggerPrice <= 0)) {
+      return setError('Enter a valid positive trigger price');
+    }
+    if (intradayBlocked) {
+      return setError("Intraday cut-off (3:20 PM) passed. Only position exits are permitted.");
+    }
+    if ((product === 'DELIVERY' || product === 'MTF') && !isBuy && qty > sellableQty) {
+      return setError(
+        sellableQty > 0
+          ? `Only ${sellableQty} shares available to sell after open sell orders`
+          : 'No holdings available to sell in Delivery/MTF mode'
+      );
+    }
+    if (insufficient) {
+      return setError('Insufficient virtual balance for this order');
+    }
+    setShowConfirm(true);
+  };
+
+  const confirmOrder = () => {
+    setShowConfirm(false);
+    setError('');
     const res = executeOrder({
       symbol: stock.symbol, action, product, orderType, exchange, quantity: qty,
       limitPrice: needsPrice ? limitPrice : undefined, triggerPrice: needsTrigger ? triggerPrice : undefined,
@@ -162,10 +189,11 @@ export function useOrderTicket({
     action, setAction, product, setProduct, exchange, setExchange, orderType, setOrderType,
     qtyText, setQtyText, priceText, setPriceText, triggerText, setTriggerText, error, setError,
     showCharges, setShowCharges, showTypes, setShowTypes, showDepth, setShowDepth,
-    nsePrice, bsePrice, qty, isBuy, accent, needsPrice, needsTrigger, effPrice,
+    showConfirm, setShowConfirm,
+    nsePrice, bsePrice, qty, limitPrice, triggerPrice, isBuy, accent, needsPrice, needsTrigger, effPrice,
     heldQty, reservedSell, sellableQty, position, isExit, quickQuantities,
     charges, value, required, insufficient, tradable, intradayBlocked, depth,
-    switchType, submit, submitLabel,
+    switchType, submit, confirmOrder, submitLabel,
   };
 }
 

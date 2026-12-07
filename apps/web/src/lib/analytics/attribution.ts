@@ -5,6 +5,9 @@ export const LANDING_ORIGIN_STORAGE_KEY = 'tradedia_landing_origin_v1';
 const FEATURE_LANDING_PATHS = new Set<FeatureLandingPath>([
   '/paper-trading-india',
   '/stock-screener',
+  '/swing-trading-stock-screener',
+  '/intraday-stock-screener',
+  '/stock-technical-analysis',
   '/guess-the-chart',
 ]);
 

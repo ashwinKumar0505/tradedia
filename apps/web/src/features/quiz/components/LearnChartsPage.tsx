@@ -4,7 +4,9 @@ import {
   GraduationCap,
   Sparkles,
 } from 'lucide-react';
+import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
 import { MobilePageHeader } from '../../../components/common/MobilePageHeader';
+import { SebiEducationalAlert } from '../../../components/common/SebiEducationalAlert';
 import { LockedFeatureCard } from '../../../components/LockedFeatureCard';
 import { Button } from '../../../components/ui/button';
 import { AppLink, navigate, usePathname } from '../../../lib/navigation';
@@ -78,6 +80,15 @@ export function LearnChartsPage({ onStartQuiz }: Props) {
 
         {/* Ordered Lesson Content: 1. Title -> 2. Description -> 3. Why the Chart -> 4. Interactive Chart */}
         <main className="mx-auto w-full max-w-[1920px] px-4 py-6 sm:px-8 lg:px-10 sm:py-8 space-y-6">
+          {!isLearnHub && (
+            <BreadcrumbsNav
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'Learn Chart Patterns', href: '/learn' },
+                { label: shortName(pattern.name) },
+              ]}
+            />
+          )}
           {isLearnHub && (
             <header className="rounded-2xl border border-[#e2eae6] dark:border-[#20332a] bg-white dark:bg-[#111c17] p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1.5 max-w-3xl">
@@ -115,6 +126,7 @@ export function LearnChartsPage({ onStartQuiz }: Props) {
             </>
           )}
           <LearnChartsSeoGuide />
+          <SebiEducationalAlert />
         </main>
       </div>
     </div>

@@ -1,7 +1,9 @@
+import { getHelpArticleBySlug } from '../../features/help/data';
 import { resolvePatternBySlug } from '../../features/quiz/utils/patternCatalog';
 import { getBlogSlugFromPath } from '../blog/blogRoutes';
 import { getBlogPostSummaryBySlug } from '../blog/generated/blogIndex';
 import { canonicalPath, getLearnPatternSlugFromPath } from '../navigation';
+import { getHelpSlugFromPath } from '../routePaths';
 import type { AnalyticsPrimitive, SanitizedPageData } from './types';
 
 const GA4_MEASUREMENT_ID_RE = /^G-[A-Z0-9]{6,20}$/i;
@@ -13,8 +15,13 @@ const GA4_EVENT_NAME_RE = /^[a-z][a-z0-9_]{0,39}$/;
 const ALLOWED_STATIC_ROUTES = new Set<string>([
   '/',
   '/blog',
+  '/help',
+  '/tools/stock-profit-calculator',
   '/paper-trading-india',
   '/stock-screener',
+  '/swing-trading-stock-screener',
+  '/intraday-stock-screener',
+  '/stock-technical-analysis',
   '/guess-the-chart',
   '/trade',
   '/screener',
@@ -44,8 +51,13 @@ const ALLOWED_QUERY_PARAMS = new Set<string>([
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'Tradedia – One Place to Learn Trading',
   '/blog': 'Tradedia Blog – Stock Market Guides & Trading Education',
+  '/help': 'Tradedia Help Center – Paper Trading Guides',
+  '/tools/stock-profit-calculator': 'Stock Profit & Loss Calculator India | Tradedia',
   '/paper-trading-india': 'Paper Trading in India | Tradedia',
   '/stock-screener': 'AI Powered Stock Screener | Tradedia',
+  '/swing-trading-stock-screener': 'Swing Trading Stock Screener India | Tradedia',
+  '/intraday-stock-screener': 'Intraday Stock Screener India | Tradedia',
+  '/stock-technical-analysis': 'Stock Technical Analysis India | Tradedia',
   '/guess-the-chart': 'Guess the Chart Quiz | Tradedia',
   '/trade': 'Paper Trading Desk | Tradedia',
   '/trade/:symbol': 'Stock Paper Trading | Tradedia',
@@ -136,6 +148,10 @@ export function sanitizePagePath(rawPathname: string): string {
     const matched = getBlogPostSummaryBySlug(getBlogSlugFromPath(canonical));
     return matched ? `/blog/${matched.slug}` : '/not-found';
   }
+  if (canonical.startsWith('/help/')) {
+    const matched = getHelpArticleBySlug(getHelpSlugFromPath(canonical));
+    return matched ? `/help/${matched.slug}` : '/not-found';
+  }
   return ALLOWED_STATIC_ROUTES.has(canonical) ? canonical : '/not-found';
 }
 
@@ -147,6 +163,10 @@ export function getSanitizedPageTitle(sanitizedPath: string): string {
   if (sanitizedPath.startsWith('/blog/')) {
     const matched = getBlogPostSummaryBySlug(getBlogSlugFromPath(sanitizedPath));
     if (matched) return `${matched.title} | Tradedia Blog`;
+  }
+  if (sanitizedPath.startsWith('/help/')) {
+    const matched = getHelpArticleBySlug(getHelpSlugFromPath(sanitizedPath));
+    if (matched) return `${matched.shortLabel} | Tradedia Help`;
   }
   return ROUTE_TITLES[sanitizedPath] || ROUTE_TITLES['/not-found'];
 }

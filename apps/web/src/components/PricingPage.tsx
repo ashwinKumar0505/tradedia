@@ -8,6 +8,7 @@ import { FeatureComparison } from '../features/pricing/components/FeatureCompari
 import { VirtualCapitalInfo } from '../features/pricing/components/VirtualCapitalInfo';
 import { PricingFAQ } from '../features/pricing/components/PricingFAQ';
 import { PricingCTA } from '../features/pricing/components/PricingCTA';
+import { SebiEducationalAlert } from './common/SebiEducationalAlert';
 
 const MAX_YEARLY_SAVINGS = getMaxYearlySavingsPercent(Object.values(SUBSCRIPTION_PLANS));
 
@@ -31,6 +32,7 @@ export const PricingPage: React.FC = () => {
         <VirtualCapitalInfo />
         <PricingFAQ />
         <PricingCTA />
+        <SebiEducationalAlert />
       </main>
     </div>
   );

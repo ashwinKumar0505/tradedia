@@ -46,7 +46,7 @@ export function useLandingPage() {
   const faqs = [
     {
       q: 'What are the 3 tools included inside Tradedia?',
-      a: 'Tradedia brings together three connected tools in one place: (1) Paper Trading Desk to practice Delivery and 5x Intraday orders with ₹1,00,000 to ₹50,00,000 in virtual capital, (2) Stock Screener AI Powered & Stock Analysis to find Swing and Intraday technical setups across Nifty 500 using chart analysis, backtested strategies, and AI-powered insights, and (3) Interactive Learning & Guess the Chart to master 21 candlestick patterns and step through synthetic educational chart scenarios.',
+      a: 'Tradedia brings together three connected tools in one place: (1) Paper Trading to practice Delivery and 5x Intraday orders with ₹1,00,000 to ₹50,00,000 in virtual money, (2) Stock Screener AI Powered & Stock Analysis to find Swing and Intraday technical setups across Nifty 500 using chart analysis, backtested strategies, and AI-powered insights, and (3) Interactive Learning & Guess the Chart to master 21 candlestick patterns and step through simulated educational chart scenarios.',
     },
     {
       q: 'How does the Stock Screener evaluate stocks?',
@@ -57,7 +57,7 @@ export function useLandingPage() {
       a: 'Type any Nifty 500 stock (like Reliance, TCS, or HDFC Bank) to see a confidence-based verdict (BUY, WAIT, or AVOID), chart structure with support/resistance levels, company revenue & profit, 2-year historical strategy backtests (with full advanced indicator & risk diagnostics on Advanced), and a rule-based technical commentary layer.',
     },
     {
-      q: 'How does the Paper Trading Desk work?',
+      q: 'How does Tradedia Paper Trading work?',
       a: 'Practice risk-free with ₹1,00,000 (scalable up to ₹50,00,000) in virtual capital. Place Delivery (CNC) or 5x leveraged Intraday (MIS) Market and Limit orders on NSE stock prices, see realistic brokerage and statutory tax breakdowns, and track your portfolio performance without risking real money.',
     },
     {

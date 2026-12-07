@@ -52,11 +52,87 @@ export function useQueryParams(): [URLSearchParams, (params: Record<string, stri
   return [params, setParams];
 }
 
+let cancelPendingHashScroll: (() => void) | null = null;
+
+export function extractHashFromPath(path: string): string {
+  const hashIndex = path.indexOf('#');
+  return hashIndex >= 0 ? path.slice(hashIndex) : '';
+}
+
+export function parseHashTargetId(rawHash: string): string {
+  const stripped = rawHash.replace(/^#/, '').trim();
+  if (!stripped) return '';
+  try {
+    return decodeURIComponent(stripped).trim();
+  } catch {
+    return '';
+  }
+}
+
+export function scrollToHashTarget(rawHash: string): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  cancelPendingHashScroll?.();
+  cancelPendingHashScroll = null;
+
+  const targetId = parseHashTargetId(rawHash);
+  if (!targetId) return false;
+
+  const scrollIntoTarget = (el: HTMLElement) => {
+    const run = () => el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(run);
+    } else {
+      run();
+    }
+  };
+
+  const immediate = document.getElementById(targetId);
+  if (immediate) {
+    scrollIntoTarget(immediate);
+    return true;
+  }
+
+  if (typeof MutationObserver === 'undefined' || !document.body) return false;
+
+  let finished = false;
+  const cleanup = () => {
+    if (finished) return;
+    finished = true;
+    observer.disconnect();
+    clearTimeout(timeoutId);
+    if (cancelPendingHashScroll === cleanup) {
+      cancelPendingHashScroll = null;
+    }
+  };
+
+  const observer = new MutationObserver(() => {
+    const found = document.getElementById(targetId);
+    if (found) {
+      cleanup();
+      scrollIntoTarget(found);
+    }
+  });
+
+  observer.observe(document.body, { childList: true, subtree: true });
+  const timeoutId = setTimeout(cleanup, 3000);
+  cancelPendingHashScroll = cleanup;
+  return true;
+}
+
 export function navigate(path: string) {
-  const current = window.location.pathname + window.location.search;
+  const current = window.location.pathname + window.location.search + window.location.hash;
+  const hash = extractHashFromPath(path);
+
   if (current !== path) {
     window.history.pushState(null, '', path);
     window.dispatchEvent(new PopStateEvent('popstate'));
+  }
+
+  if (hash) {
+    scrollToHashTarget(hash);
+  } else if (current !== path) {
+    cancelPendingHashScroll?.();
+    cancelPendingHashScroll = null;
     window.scrollTo(0, 0);
   }
 }

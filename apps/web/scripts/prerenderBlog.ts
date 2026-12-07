@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { HELP_ARTICLES } from '../src/features/help/data';
 import { getPublicPatternEntries } from '../src/features/quiz/utils/patternCatalog';
 import { getPublishedBlogPosts } from '../src/lib/blog/generated/blogIndex';
 import { resolveRouteSeo } from '../src/lib/seo/routeMetadata';
@@ -14,6 +15,9 @@ const DIST_DIR = path.join(WEB_ROOT, 'dist');
 const CORE_PUBLIC_ROUTES = [
   '/paper-trading-india',
   '/stock-screener',
+  '/swing-trading-stock-screener',
+  '/intraday-stock-screener',
+  '/stock-technical-analysis',
   '/guess-the-chart',
   '/chart-patterns-pdf',
   '/learn',
@@ -30,12 +34,15 @@ export function prerenderPublicSeoRoutes(distDir = DIST_DIR): { routesRendered: 
   const routes = [
     ...CORE_PUBLIC_ROUTES,
     ...publicPatterns.map((p) => `/learn/${p.slug}`),
+    '/help',
+    ...HELP_ARTICLES.map((article) => `/help/${article.slug}`),
+    '/tools/stock-profit-calculator',
     '/blog',
     ...posts.map((p) => `/blog/${p.slug}`),
   ];
 
-  // Clean previous blog and learn prerender directories so removed/unpublished routes never linger
-  for (const dirName of ['blog', 'learn']) {
+  // Clean previous blog, learn, help, and tools prerender directories so removed/unpublished routes never linger
+  for (const dirName of ['blog', 'learn', 'help', 'tools']) {
     const outRoot = path.join(distDir, dirName);
     if (fs.existsSync(outRoot)) {
       fs.rmSync(outRoot, { recursive: true, force: true });

@@ -1,4 +1,4 @@
-import React,{ lazy,Suspense } from 'react';
+import React,{ lazy,Suspense,useEffect } from 'react';
 import { AuthGatePlaceholder } from '../components/AuthGatePlaceholder';
 import { LoadingState } from '../components/common/LoadingState';
 import { LegalPage,type LegalPageKind } from '../components/LegalPages';
@@ -8,7 +8,8 @@ import { useTrading } from '../context/TradingContext';
 import { resolvePatternBySlug } from '../features/quiz/utils/patternCatalog';
 import TradingWorkspace from '../features/virtual-trading/components/TradingWorkspace';
 import { getBlogSlugFromPath } from '../lib/blog/blogRoutes';
-import { getLearnPatternSlugFromPath, usePathname } from '../lib/navigation';
+import { getHelpSlugFromPath, getLearnPatternSlugFromPath } from '../lib/routePaths';
+import { scrollToHashTarget, usePathname } from '../lib/navigation';
 import { BlogNotFoundPage } from '../pages/blog/BlogNotFoundPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
@@ -22,21 +23,42 @@ const PaperTradingLandingPage = lazy(
 const ScreenerLandingPage = lazy(
   () => import('../features/feature-landing/pages/ScreenerLandingPage')
 );
+const ScreenerPillarLandingPage = lazy(
+  () => import('../features/feature-landing/pages/ScreenerPillarLandingPage')
+);
 const GuessChartLandingPage = lazy(
   () => import('../features/feature-landing/pages/GuessChartLandingPage')
 );
 const ChartPatternsPdfPage = lazy(
   () => import('../features/resources/pages/ChartPatternsPdfPage')
 );
+const HelpCenterHubPage = lazy(
+  () => import('../features/help/pages/HelpCenterHubPage')
+);
+const HelpArticlePage = lazy(
+  () => import('../features/help/pages/HelpArticlePage')
+);
+const StockProfitCalculatorPage = lazy(
+  () => import('../features/tools/pages/StockProfitCalculatorPage')
+);
 
 export const WorkspaceContent: React.FC = () => {
   const { user } = useTrading();
   const pathname = usePathname();
 
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hash) {
+      scrollToHashTarget(window.location.hash);
+    }
+  }, [pathname]);
+
   // 0. Public Feature Landing Pages & Pricing are open without login
   if (
     pathname === '/paper-trading-india' ||
     pathname === '/stock-screener' ||
+    pathname === '/swing-trading-stock-screener' ||
+    pathname === '/intraday-stock-screener' ||
+    pathname === '/stock-technical-analysis' ||
     pathname === '/guess-the-chart'
   ) {
     return (
@@ -51,6 +73,12 @@ export const WorkspaceContent: React.FC = () => {
           <PaperTradingLandingPage />
         ) : pathname === '/stock-screener' ? (
           <ScreenerLandingPage />
+        ) : pathname === '/swing-trading-stock-screener' ? (
+          <ScreenerPillarLandingPage kind="swing" />
+        ) : pathname === '/intraday-stock-screener' ? (
+          <ScreenerPillarLandingPage kind="intraday" />
+        ) : pathname === '/stock-technical-analysis' ? (
+          <ScreenerPillarLandingPage kind="analysis" />
         ) : (
           <GuessChartLandingPage />
         )}
@@ -98,6 +126,50 @@ export const WorkspaceContent: React.FC = () => {
         }
       >
         <BlogArticlePage slug={blogSlug} />
+      </Suspense>
+    );
+  }
+
+  if (pathname === '/help') {
+    return (
+      <Suspense
+        fallback={
+          <LoadingState className="p-12 text-center text-slate-500 dark:text-[#9ab0a5]">
+            Loading Help Center…
+          </LoadingState>
+        }
+      >
+        <HelpCenterHubPage />
+      </Suspense>
+    );
+  }
+
+  if (pathname.startsWith('/help/')) {
+    const helpSlug = getHelpSlugFromPath(pathname);
+    if (!helpSlug) return <NotFoundPage />;
+    return (
+      <Suspense
+        fallback={
+          <LoadingState className="p-12 text-center text-slate-500 dark:text-[#9ab0a5]">
+            Loading Help Guide…
+          </LoadingState>
+        }
+      >
+        <HelpArticlePage slug={helpSlug} />
+      </Suspense>
+    );
+  }
+
+  if (pathname === '/tools/stock-profit-calculator') {
+    return (
+      <Suspense
+        fallback={
+          <LoadingState className="p-12 text-center text-slate-500 dark:text-[#9ab0a5]">
+            Loading Stock Profit Calculator…
+          </LoadingState>
+        }
+      >
+        <StockProfitCalculatorPage />
       </Suspense>
     );
   }

@@ -9,6 +9,7 @@ SCHEDULED_ORDER_DISCLAIMER
 import { useOrderTicket } from '../hooks/useOrderTicket';
 import type { OrderPanelProps } from '../types/orderTicket';
 import { BUY,inr,SELL } from '../utils/orderTicket';
+import { OrderConfirmationModal } from './OrderConfirmationModal';
 import { Notice } from './OrderNotices';
 import { OrderPriceInputs } from './OrderPriceInputs';
 import { OrderProductSelector } from './OrderProductSelector';
@@ -19,7 +20,12 @@ import { OrderSubmitFooter } from './OrderSubmitFooter';
 export const OrderPanel: React.FC<OrderPanelProps> = (props) => {
   const { stock, onClose } = props;
   const ticket = useOrderTicket(props);
-  const { balance, holdings, action, setAction, product, error, setError, qty, isBuy, position, isExit, value, tradable, intradayBlocked, submit } = ticket;
+  const {
+    balance, action, setAction, product, exchange, orderType, error, setError,
+    qty, limitPrice, triggerPrice, effPrice, isBuy, accent, position, isExit,
+    value, charges, required, tradable, intradayBlocked, showConfirm, setShowConfirm,
+    submit, confirmOrder, submitLabel,
+  } = ticket;
 
   return (
     <form
@@ -107,6 +113,27 @@ export const OrderPanel: React.FC<OrderPanelProps> = (props) => {
       </div>
 
       <OrderSubmitFooter {...ticket} />
+      <OrderConfirmationModal
+        open={showConfirm}
+        stock={stock}
+        action={action}
+        product={product}
+        exchange={exchange}
+        orderType={orderType}
+        qty={qty}
+        effPrice={effPrice}
+        limitPrice={limitPrice}
+        triggerPrice={triggerPrice}
+        value={value}
+        chargesTotal={charges.total}
+        required={required}
+        balance={balance}
+        tradable={tradable}
+        accent={accent}
+        submitLabel={submitLabel}
+        onCancel={() => setShowConfirm(false)}
+        onConfirm={confirmOrder}
+      />
     </form>
   );
 };

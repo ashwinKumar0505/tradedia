@@ -10,8 +10,11 @@ import type {
   BlogReadProgressPayload,
   BlogSearchPayload,
   BlogSharePayload,
+  CalculatorUsedPayload,
   ChartPatternLearningPayload,
   FeatureCtaClickPayload,
+  PaperDemoActivityPayload,
+  PaperDemoInteractionPayload,
   PaperTradeActivityPayload,
   ProductNavigationPayload,
   QuizCompletionPayload,
@@ -172,6 +175,79 @@ export function trackBlogReadProgress(payload: BlogReadProgressPayload): boolean
     article_title: payload.articleTitle.slice(0, 100),
     category: toAnalyticsSlug(payload.category),
     scroll_percentage: payload.scrollPercentage,
+    source_page: sanitizePagePath(payload.sourcePage),
+  });
+}
+
+export function trackPaperDemoActivity(payload: PaperDemoActivityPayload): boolean {
+  return trackEvent('paper_demo_activity', {
+    action: payload.action,
+    product_mode: payload.productMode,
+    side: payload.side,
+    source_page: sanitizePagePath(payload.sourcePage),
+  });
+}
+
+export function trackPaperDemoStarted(payload: Pick<PaperDemoInteractionPayload, 'sourcePage'>): boolean {
+  return trackEvent('paper_trading_demo_started', {
+    source_page: sanitizePagePath(payload.sourcePage),
+  });
+}
+
+export function trackPaperDemoStockSelected(
+  payload: Pick<PaperDemoInteractionPayload, 'sector' | 'sourcePage'>
+): boolean {
+  return trackEvent('paper_trading_demo_stock_selected', {
+    sector: toAnalyticsSlug(payload.sector),
+    source_page: sanitizePagePath(payload.sourcePage),
+  });
+}
+
+export function trackPaperDemoOrderPlaced(
+  payload: Pick<PaperDemoInteractionPayload, 'tradingType' | 'orderSide' | 'sourcePage'>
+): boolean {
+  return trackEvent('paper_trading_demo_order_placed', {
+    trading_type: payload.tradingType,
+    order_side: payload.orderSide,
+    source_page: sanitizePagePath(payload.sourcePage),
+  });
+}
+
+export function trackPaperDemoPriceAdjusted(
+  payload: Pick<PaperDemoInteractionPayload, 'tradingType' | 'orderSide' | 'moveDirection' | 'sourcePage'>
+): boolean {
+  return trackEvent('paper_trading_demo_price_adjusted', {
+    trading_type: payload.tradingType,
+    order_side: payload.orderSide,
+    move_direction: payload.moveDirection,
+    source_page: sanitizePagePath(payload.sourcePage),
+  });
+}
+
+export function trackPaperDemoReset(
+  payload: Pick<PaperDemoInteractionPayload, 'tradingType' | 'sourcePage'>
+): boolean {
+  return trackEvent('paper_trading_demo_reset', {
+    trading_type: payload.tradingType,
+    source_page: sanitizePagePath(payload.sourcePage),
+  });
+}
+
+export function trackPaperDemoSignupClicked(
+  payload: Pick<PaperDemoInteractionPayload, 'ctaPlacement' | 'authenticated' | 'sourcePage'>
+): boolean {
+  return trackEvent('paper_trading_demo_signup_clicked', {
+    cta_placement: payload.ctaPlacement,
+    is_authenticated: payload.authenticated,
+    source_page: sanitizePagePath(payload.sourcePage),
+  });
+}
+
+export function trackCalculatorUsed(payload: CalculatorUsedPayload): boolean {
+  return trackEvent('calculator_used', {
+    tool_id: payload.toolId,
+    action: payload.action,
+    trade_mode: payload.tradeMode,
     source_page: sanitizePagePath(payload.sourcePage),
   });
 }

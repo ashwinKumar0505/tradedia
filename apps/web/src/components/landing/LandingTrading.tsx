@@ -38,7 +38,7 @@ return (
             <div className="lg:col-span-6 space-y-6 text-left order-1 lg:order-2">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#00D09C]/15 text-[#008F6B] dark:text-[#00D09C] border border-[#00D09C]/30 text-xs font-extrabold uppercase tracking-wider">
                 <ChartCandlestick className="w-3.5 h-3.5" />
-                <span>Paper Trading Desk · Risk-Free Practice</span>
+                <span>Paper Trading · Risk-Free Practice</span>
               </div>
 
               <h2 className="text-3xl sm:text-5xl font-black text-[#15241D] dark:text-white tracking-tight leading-tight">
@@ -101,7 +101,7 @@ return (
                   onClick={handleGetStarted}
                   className="px-6 py-3.5 rounded-xl font-extrabold text-sm text-[#04261C] bg-[#00D09C] hover:bg-[#00B386] shadow-sm transition-all flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Open Paper Trading Desk</span>
+                  <span>Start Paper Trading</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <AppLink

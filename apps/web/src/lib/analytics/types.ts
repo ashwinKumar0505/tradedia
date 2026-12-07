@@ -61,6 +61,9 @@ export type AuthAnalyticsMethod = 'google' | 'email';
 export type FeatureLandingPath =
   | '/paper-trading-india'
   | '/stock-screener'
+  | '/swing-trading-stock-screener'
+  | '/intraday-stock-screener'
+  | '/stock-technical-analysis'
   | '/guess-the-chart';
 
 export interface FeatureCtaClickPayload {
@@ -73,7 +76,40 @@ export interface FeatureCtaClickPayload {
 export interface ProductNavigationPayload {
   sourcePage: string;
   targetPage: string;
-  navLocation: 'homepage_section' | 'feature_related' | 'footer' | 'inline' | 'blog' | 'resource';
+  navLocation:
+    | 'homepage_section'
+    | 'feature_related'
+    | 'footer'
+    | 'inline'
+    | 'blog'
+    | 'resource'
+    | 'help'
+    | 'tool'
+    | 'breadcrumb';
+}
+
+export interface PaperDemoActivityPayload {
+  action: 'order_placed' | 'reset' | 'cta_clicked';
+  productMode: 'delivery' | 'intraday';
+  side: 'buy' | 'sell';
+  sourcePage: string;
+}
+
+export interface PaperDemoInteractionPayload {
+  sourcePage: string;
+  tradingType?: 'delivery' | 'intraday';
+  orderSide?: 'buy' | 'sell';
+  sector?: string;
+  moveDirection?: 'positive' | 'negative' | 'flat';
+  ctaPlacement?: 'empty_state' | 'success_banner';
+  authenticated?: boolean;
+}
+
+export interface CalculatorUsedPayload {
+  toolId: 'stock_profit_calculator';
+  action: 'calculated' | 'preset_loaded' | 'cta_clicked';
+  tradeMode?: 'delivery' | 'intraday';
+  sourcePage: string;
 }
 
 export interface ResourceDownloadPayload {

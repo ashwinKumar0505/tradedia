@@ -1,6 +1,9 @@
 import React,{ createContext,useContext } from 'react';
 import { useAccountSync } from '../features/virtual-trading/hooks/useAccountSync';
-import { useMarketQuotes } from '../features/virtual-trading/hooks/useMarketQuotes';
+import {
+  shouldFetchTradingMarketData,
+  useMarketQuotes,
+} from '../features/virtual-trading/hooks/useMarketQuotes';
 import { useNotifications } from '../features/virtual-trading/hooks/useNotifications';
 import { useOrderEngine } from '../features/virtual-trading/hooks/useOrderEngine';
 import { useOrderExecution } from '../features/virtual-trading/hooks/useOrderExecution';
@@ -28,14 +31,21 @@ const TradingContext = createContext<TradingContextType | undefined>(undefined);
 
 export const TradingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const state = useTradingState();
-  const market = useMarketQuotes(state.setStocks, state.setIndices, state.pathname);
+  const shouldFetchMarketData = shouldFetchTradingMarketData(state.pathname, Boolean(state.user));
+  const market = useMarketQuotes(
+    state.setStocks,
+    state.setIndices,
+    state.pathname,
+    shouldFetchMarketData
+  );
   usePortfolioQuotes(
     state.holdings,
     state.intradayPositions,
     state.orders,
     state.setStocks,
     state.watchlists,
-    market.marketStatus.isOpen
+    market.marketStatus.isOpen,
+    shouldFetchMarketData
   );
   useAccountSync(state);
   useTradingPersistence(state);
@@ -118,6 +128,8 @@ export const TradingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     </TradingContext.Provider>
   );
 };
+
+export const useOptionalTrading = () => useContext(TradingContext);
 
 export const useTrading = () => {
   const context = useContext(TradingContext);

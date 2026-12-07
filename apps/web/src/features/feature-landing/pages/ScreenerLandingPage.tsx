@@ -1,7 +1,9 @@
 import React from 'react';
-import { Radar, Search, TrendingUp, Zap } from 'lucide-react';
+import { ArrowRight, Radar, Search, TrendingUp, Zap } from 'lucide-react';
+import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
 import { LandingScreenerStrategyCard } from '../../../components/landing/LandingScreenerStrategyCard';
+import { AppLink } from '../../../lib/navigation';
 import { sectionHeading, textMuted } from '../../pricing/pricingStyles';
 import { FeatureHero } from '../components/FeatureHero';
 import {
@@ -18,6 +20,11 @@ import { SCREENER_LANDING_CONTENT } from '../data/screenerLandingContent';
 export const ScreenerLandingPage: React.FC = () => (
   <div className="min-h-[calc(100dvh-var(--workspace-header-height,65px))] w-full max-w-full overflow-x-clip bg-[#F3F6F4] dark:bg-[#0B1310] text-[#15241D] dark:text-[#E9F2EE] font-sans">
     <main>
+      <div className="max-w-[1880px] mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+        <BreadcrumbsNav
+          items={[{ label: 'Home', href: '/' }, { label: SCREENER_LANDING_CONTENT.breadcrumbLabel }]}
+        />
+      </div>
       <FeatureHero
         content={SCREENER_LANDING_CONTENT}
         eyebrowIcon={<Radar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
@@ -74,12 +81,35 @@ export const ScreenerLandingPage: React.FC = () => (
               features={[
                 { title: 'Weighted Indicators', desc: 'Plain-English indicator table with individual weights.' },
                 { title: 'Company Financials', desc: 'Yearly and quarterly revenue, profit, and valuation ratios.' },
-                { title: '2-Year Strategy Backtests', desc: 'Historical rule performance on Beginner & Advanced plans.' },
+                { title: '2-Year Strategy Backtests', desc: 'Historical rule performance in Advanced Mode.' },
               ]}
               footerNote="Free: 3/day · Beginner: 15/day · Advanced: Unlimited"
               ctaText="Analyse a Stock"
               ctaHref="/screener/analysis"
             />
+          </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs sm:text-sm font-extrabold">
+            <AppLink
+              href="/swing-trading-stock-screener"
+              className="inline-flex items-center gap-1.5 text-[#008F6B] dark:text-[#00D09C] hover:underline"
+            >
+              <span>Deep Dive: Swing Trading Stock Screener</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </AppLink>
+            <AppLink
+              href="/intraday-stock-screener"
+              className="inline-flex items-center gap-1.5 text-[#008F6B] dark:text-[#00D09C] hover:underline"
+            >
+              <span>Deep Dive: 15-Min Intraday Stock Screener</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </AppLink>
+            <AppLink
+              href="/stock-technical-analysis"
+              className="inline-flex items-center gap-1.5 text-[#008F6B] dark:text-[#00D09C] hover:underline"
+            >
+              <span>Deep Dive: Stock Technical Analysis &amp; Backtests</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </AppLink>
           </div>
         </div>
       </section>

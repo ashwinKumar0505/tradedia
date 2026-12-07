@@ -3,6 +3,9 @@ import type { GlowVariant } from '../../components/FloatingIllustration';
 export type FeatureLandingRoute =
   | '/paper-trading-india'
   | '/stock-screener'
+  | '/swing-trading-stock-screener'
+  | '/intraday-stock-screener'
+  | '/stock-technical-analysis'
   | '/guess-the-chart';
 
 export interface FeatureCardItem {

@@ -13,7 +13,7 @@ const PRODUCTS = [
   },
   {
     icon: ChartCandlestick,
-    title: 'Paper Trading Desk',
+    title: 'Paper Trading',
     description: 'Practice real market order flows with virtual capital and realistic charges.',
     href: '/trade',
     cta: 'Try Paper Trading',
