@@ -76,7 +76,7 @@ export function createExpressApp(store: DurableStore = defaultStore): Express {
     })
   );
 
-  app.use('/api', createMarketRouter());
+  app.use('/api', createMarketRouter(store));
   app.use('/api', createAuthRouter(store));
   app.use('/api', createPaymentRouter(store));
   app.use('/api', createPaperTradingRouter(store));

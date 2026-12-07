@@ -48,15 +48,40 @@ export function isJwtTokenExpired(token: string, now = Date.now(), skewMs = 30_0
   return expMs <= now + skewMs;
 }
 
-export async function getActiveBearerToken(): Promise<string | null> {
-  const stored = getStoredSessionToken();
-  if (stored) {
-    if (!isJwtTokenExpired(stored)) return stored;
-    setStoredSessionToken(null);
+async function waitForFirebaseAuthReady(timeoutMs = 3000): Promise<void> {
+  if (typeof window === 'undefined' || !auth || auth.currentUser || typeof auth.authStateReady !== 'function') {
+    return;
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      auth.authStateReady(),
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, timeoutMs);
+      }),
+    ]);
+  } catch {
+    // Ignore Firebase readiness error in offline/test mode
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+export async function getActiveBearerToken(
+  options?: { forceRefresh?: boolean }
+): Promise<string | null> {
+  const forceRefresh = Boolean(options?.forceRefresh);
+  if (!forceRefresh) {
+    const stored = getStoredSessionToken();
+    if (stored) {
+      if (!isJwtTokenExpired(stored)) return stored;
+      setStoredSessionToken(null);
+    }
   }
   try {
+    await waitForFirebaseAuthReady();
     if (auth?.currentUser) {
-      const fbToken = await auth.currentUser.getIdToken();
+      const fbToken = await auth.currentUser.getIdToken(forceRefresh);
       if (fbToken) return fbToken;
     }
   } catch {

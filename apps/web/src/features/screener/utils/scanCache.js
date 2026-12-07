@@ -153,6 +153,31 @@ export function saveCachedScan(key, data, ttlMs = CACHE_TTL_MS.swing) {
   return annotateCacheEntry(entry, ttlMs);
 }
 
+export function isScanCappedBelowTier(data, mode, tier) {
+  if (!data || typeof data !== 'object') return false;
+  const applied =
+    typeof data.applied_tier_signal_limit === 'number' ? data.applied_tier_signal_limit : null;
+  const locked = typeof data.locked_signals_count === 'number' ? data.locked_signals_count : 0;
+  const signalsLen = Array.isArray(data.signals) ? data.signals.length : 0;
+
+  if (mode === 'swing') {
+    if (tier === 'beginner') {
+      return (applied !== null && applied < 15) || (locked > 0 && signalsLen < 15);
+    }
+    if (tier === 'advanced') {
+      return applied !== null || locked > 0;
+    }
+  } else if (mode === 'intraday') {
+    if (tier === 'beginner') {
+      return (applied !== null && applied < 5) || (locked > 0 && signalsLen < 5);
+    }
+    if (tier === 'advanced') {
+      return applied !== null || locked > 0;
+    }
+  }
+  return false;
+}
+
 export function clearCachedScan(key) {
   delete memory[key];
   try {

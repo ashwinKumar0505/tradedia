@@ -1,5 +1,6 @@
 // Centralized Screener & Stock Analysis API Client
 // Never fabricates signals, prices, candles, backtests, or financial statements ('Historical Financial Statements (Provider Feed)') on API failure.
+import { getActiveBearerToken, setStoredSessionToken } from '../../../lib/authSession';
 import { getIndianMarketStatus } from '../../../utils/marketHours';
 import { NSE_SYMBOL_CATALOG } from '../../../server/providers/symbolCatalog';
 import {
@@ -60,14 +61,44 @@ function emitScreenerApiStatus(event) {
   });
 }
 
-function getAuthHeaders() {
+function isSameOriginBase(base) {
+  if (base.startsWith('/')) return true;
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return base.startsWith(`${window.location.origin}/`);
+  }
+  return false;
+}
+
+async function getAuthHeaders({ forceRefresh = false } = {}) {
   try {
-    if (typeof localStorage === 'undefined') return {};
-    const token = localStorage.getItem('tradedia_auth_token_v1');
+    const token = await getActiveBearerToken({ forceRefresh });
     return token ? { Authorization: `Bearer ${token}` } : {};
   } catch {
     return {};
   }
+}
+
+async function extractErrorDetail(res) {
+  let detail = `HTTP ${res.status}`;
+  try {
+    const errJson = await res.json();
+    detail = errJson.message || errJson.detail || detail;
+    if (typeof detail === 'object') detail = detail.message || JSON.stringify(detail);
+  } catch {}
+  return String(detail);
+}
+
+function formatClientHttpError(status, detail) {
+  if (status === 401) {
+    return 'Your session has expired. Please sign in again to load screener setups for your plan.';
+  }
+  if (status === 403 && /Operation requires 'PRO' tier/i.test(detail)) {
+    return 'This screener feature requires the Beginner Package or higher. If you already have an active plan, please refresh the page or sign in again.';
+  }
+  if (status === 403 && /Operation requires 'PREMIUM' tier/i.test(detail)) {
+    return 'This screener feature requires the Advanced Package.';
+  }
+  return detail;
 }
 
 const DEFAULT_TIMEOUT_MS = 10000;
@@ -94,33 +125,64 @@ async function request(path, options = {}) {
   let lastErr = null;
 
   for (const base of CANDIDATE_API_BASES) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    const isSameOriginProxy = isSameOriginBase(base);
+    const hasBody = Boolean(fetchOptions.body);
+    const targetUrl = `${base.replace(/\/$/, '')}${path}`;
+
+    const executeFetch = async (authHeaders) => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(targetUrl, {
+          headers: {
+            ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+            ...authHeaders,
+            ...(headers || {}),
+          },
+          signal: controller.signal,
+          ...fetchOptions,
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
+    };
+
     try {
-      const isSameOriginProxy = base.startsWith('/');
-      const hasBody = Boolean(fetchOptions.body);
-      const res = await fetch(`${base.replace(/\/$/, '')}${path}`, {
-        headers: {
-          ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
-          ...(isSameOriginProxy ? getAuthHeaders() : {}),
-          ...(headers || {}),
-        },
-        signal: controller.signal,
-        ...fetchOptions,
-      });
-      clearTimeout(timeout);
+      let authHeaders = isSameOriginProxy ? await getAuthHeaders() : {};
+      let res = await executeFetch(authHeaders);
+
+      let detail = null;
+      if (isSameOriginProxy && res.status === 401) {
+        setStoredSessionToken(null);
+        authHeaders = await getAuthHeaders({ forceRefresh: true });
+        res = await executeFetch(authHeaders);
+      } else if (isSameOriginProxy && res.status === 403) {
+        detail = await extractErrorDetail(res);
+        if (/verified caller tier:\s*'FREE'/i.test(detail)) {
+          setStoredSessionToken(null);
+          const refreshedHeaders = await getAuthHeaders({ forceRefresh: true });
+          if (refreshedHeaders.Authorization && refreshedHeaders.Authorization !== authHeaders.Authorization) {
+            authHeaders = refreshedHeaders;
+            res = await executeFetch(authHeaders);
+            detail = null;
+          }
+        }
+      }
+
       if (res.status === 404 && isSameOriginProxy) continue;
 
       if (!res.ok) {
-        let detail = `HTTP ${res.status}`;
-        try {
-          const errJson = await res.json();
-          detail = errJson.message || errJson.detail || detail;
-          if (typeof detail === 'object') detail = detail.message || JSON.stringify(detail);
-        } catch {}
+        detail = detail ?? (await extractErrorDetail(res));
         if (res.status === 503 && isSameOriginProxy) {
           lastErr = new Error(detail);
           continue;
+        }
+        if (res.status >= 400 && res.status < 500) {
+          emitScreenerApiStatus({ ok: true, path });
+          const clientErr = new Error(formatClientHttpError(res.status, detail));
+          clientErr.status = res.status;
+          clientErr.isClientError = true;
+          throw clientErr;
         }
         throw new Error(detail);
       }
@@ -133,7 +195,9 @@ async function request(path, options = {}) {
       emitScreenerApiStatus({ ok: true, path });
       return json;
     } catch (err) {
-      clearTimeout(timeout);
+      if (err?.isClientError) {
+        throw err;
+      }
       lastErr = err;
       if (err instanceof Error && /^HTTP 4\d\d|Invalid|Operation requires|Rate limit/i.test(err.message)) {
         break;

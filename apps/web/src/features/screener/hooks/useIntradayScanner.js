@@ -5,7 +5,14 @@ import { trackScreenerUsage } from '../../../lib/analytics';
 import { SUBSCRIPTION_PLANS } from '../../../lib/subscription';
 import { api } from '../api/client';
 import { shortDate, timeAgo } from '../utils/format';
-import { CACHE_KEYS, CACHE_TTL_MS, loadCachedScan, saveCachedScan } from '../utils/scanCache';
+import {
+  CACHE_KEYS,
+  CACHE_TTL_MS,
+  clearCachedScan,
+  isScanCappedBelowTier,
+  loadCachedScan,
+  saveCachedScan,
+} from '../utils/scanCache';
 import {
   computeIntradayCounts,
   extractSectors,
@@ -16,10 +23,21 @@ import { useRefreshCooldown } from './useRefreshCooldown';
 
 const MIN_MANUAL_FEEDBACK_MS = 400;
 
+function loadTierIntradayCache(tier) {
+  const key = `${CACHE_KEYS.intraday}.${tier}`;
+  const cached = loadCachedScan(key, CACHE_TTL_MS.intraday);
+  if (cached?.data && isScanCappedBelowTier(cached.data, 'intraday', tier)) {
+    clearCachedScan(key);
+    return null;
+  }
+  return cached;
+}
+
 export function useIntradayScanner(marketStatus) {
-  const { subscriptionTier, planConfig, openUpgradeModal, addToast } = useTrading();
+  const { user, subscriptionTier, planConfig, openUpgradeModal, addToast } = useTrading();
+  const userUid = user?.uid || 'guest';
   const cacheKey = `${CACHE_KEYS.intraday}.${subscriptionTier}`;
-  const [scan, setScan] = useState(() => loadCachedScan(cacheKey, CACHE_TTL_MS.intraday));
+  const [scan, setScan] = useState(() => loadTierIntradayCache(subscriptionTier));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilterState] = useState(() =>
@@ -87,7 +105,12 @@ export function useIntradayScanner(marketStatus) {
               new Promise((resolve) => setTimeout(resolve, MIN_MANUAL_FEEDBACK_MS)),
             ])
           : [await scanPromise];
-      setScan(saveCachedScan(cacheKey, res, CACHE_TTL_MS.intraday));
+      if (isScanCappedBelowTier(res, 'intraday', subscriptionTier)) {
+        clearCachedScan(cacheKey);
+        setScan({ data: res, savedAt: new Date().toISOString(), isAuthentic: true, isStale: false });
+      } else {
+        setScan(saveCachedScan(cacheKey, res, CACHE_TTL_MS.intraday));
+      }
       if (source === 'manual') {
         const sessionLabel = res?.session_date ? ` (${shortDate(res.session_date)})` : '';
         const totalFound =
@@ -113,7 +136,7 @@ export function useIntradayScanner(marketStatus) {
         err.message ||
         'Intraday screener service is currently unreachable. Please retry when the service is online.';
       setError(msg);
-      const cached = loadCachedScan(cacheKey, CACHE_TTL_MS.intraday);
+      const cached = loadTierIntradayCache(subscriptionTier);
       if (cached) {
         setScan({
           ...cached,
@@ -131,11 +154,11 @@ export function useIntradayScanner(marketStatus) {
   };
 
   useEffect(() => {
-    const cached = loadCachedScan(cacheKey, CACHE_TTL_MS.intraday);
+    const cached = loadTierIntradayCache(subscriptionTier);
     setScan(cached);
     if (!cached && !isLocked) fetchSignals(false, 'initial');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLocked, subscriptionTier]);
+  }, [isLocked, subscriptionTier, userUid]);
 
   useEffect(() => {
     if (!isMarketOpen || !planConfig.intradayAutoRefresh) return undefined;

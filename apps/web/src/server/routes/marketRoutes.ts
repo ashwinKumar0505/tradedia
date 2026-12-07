@@ -3,9 +3,10 @@ import type { Timeframe } from '../../types/market';
 import { getIndianMarketStatus } from '../../utils/marketHours';
 import { sanitizeErrorMessage } from '../middleware/security';
 import { marketDataRegistry } from '../providers/providerRegistry';
-import { handleScreenerProxyRequest } from './screenerProxyRoute';
+import { defaultStore, type DurableStore } from '../storage/durableStore';
+import { createScreenerProxyHandler } from './screenerProxyRoute';
 
-export function createMarketRouter(): Router {
+export function createMarketRouter(store: DurableStore = defaultStore): Router {
   const router = Router();
 
   router.get('/market/status', (_req: Request, res: Response) => {
@@ -175,6 +176,6 @@ export function createMarketRouter(): Router {
     });
   });
 
-  router.all('/v1/*', handleScreenerProxyRequest);
+  router.all('/v1/*', createScreenerProxyHandler(store));
   return router;
 }

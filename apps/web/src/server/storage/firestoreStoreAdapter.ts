@@ -129,13 +129,33 @@ export class FirestoreStoreAdapter {
       this.client.listCollection(COLS.serverState),
     ]);
 
+    const tierRank: Record<string, number> = { free: 0, beginner: 1, advanced: 2 };
+    const effectiveTierRank = (u: DurableUserAccount) => {
+      const isExpired =
+        u.subscriptionTier !== 'free' && Boolean(u.subscriptionExpiresAt && u.subscriptionExpiresAt <= now);
+      const isHalted = u.subscriptionStatus === 'halted' || u.subscriptionStatus === 'expired';
+      return isExpired || isHalted ? 0 : (tierRank[u.subscriptionTier] ?? 0);
+    };
+
     for (const doc of uDocs) {
       const d = decodeFirestoreFields(doc.fields);
       const uid = String(d.uid || d.userId || extractDocIdFromName(doc.name));
       if (!uid || !d.email) continue;
       const user = hydrateUser(uid, d);
       state.users[uid] = user;
-      state.emailIndex[user.email] = uid;
+      const prevUid = state.emailIndex[user.email];
+      const prevUser = prevUid ? state.users[prevUid] : undefined;
+      if (!prevUser) {
+        state.emailIndex[user.email] = uid;
+      } else {
+        const nextRank = effectiveTierRank(user);
+        const prevRank = effectiveTierRank(prevUser);
+        const nextUpdated = user.subscriptionUpdatedAt || user.updatedAt || 0;
+        const prevUpdated = prevUser.subscriptionUpdatedAt || prevUser.updatedAt || 0;
+        if (nextRank > prevRank || (nextRank === prevRank && nextUpdated >= prevUpdated)) {
+          state.emailIndex[user.email] = uid;
+        }
+      }
     }
     for (const doc of lDocs) {
       const d = decodeFirestoreFields(doc.fields);

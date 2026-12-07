@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { exchangeFirebaseServerSession } from '../../../components/auth/authModalService';
-import { getActiveBearerToken } from '../../../lib/authSession';
+import {
+  getActiveBearerToken,
+  getStoredSessionToken,
+  isJwtTokenExpired,
+} from '../../../lib/authSession';
 import { auth, onAuthStateChanged } from '../../../lib/firebase';
 import { normalizeUsageQuota } from '../../../lib/subscription';
 import type { UserProfile } from '../../../types/market';
@@ -98,7 +102,9 @@ export function useAccountSync({
       const fallbackName =
         fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'Tradedia Trader');
       try {
-        let token = await getActiveBearerToken();
+        const storedToken = getStoredSessionToken();
+        const hasValidStoredToken = Boolean(storedToken && !isJwtTokenExpired(storedToken));
+        let token = hasValidStoredToken ? storedToken : null;
         if (!token) {
           const idToken = await fbUser.getIdToken();
           await exchangeFirebaseServerSession({

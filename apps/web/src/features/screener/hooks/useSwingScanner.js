@@ -5,7 +5,14 @@ import { trackScreenerUsage } from '../../../lib/analytics';
 import { SUBSCRIPTION_PLANS } from '../../../lib/subscription';
 import { api } from '../api/client';
 import { shortDate, timeAgo } from '../utils/format';
-import { CACHE_KEYS, CACHE_TTL_MS, loadCachedScan, saveCachedScan } from '../utils/scanCache';
+import {
+  CACHE_KEYS,
+  CACHE_TTL_MS,
+  clearCachedScan,
+  isScanCappedBelowTier,
+  loadCachedScan,
+  saveCachedScan,
+} from '../utils/scanCache';
 import {
   computeSwingCounts,
   extractSectors,
@@ -19,14 +26,20 @@ const FULL_UNIVERSE_LIMIT = 500;
 const MIN_MANUAL_FEEDBACK_MS = 400;
 
 function loadTierSwingCache(tier) {
-  const cached = loadCachedScan(`${CACHE_KEYS.swing}.${tier}`, CACHE_TTL_MS.swing);
+  const key = `${CACHE_KEYS.swing}.${tier}`;
+  const cached = loadCachedScan(key, CACHE_TTL_MS.swing);
   const reqSize = cached?.data?.scan_coverage?.requested_universe_size;
   if (typeof reqSize === 'number' && reqSize < FULL_UNIVERSE_LIMIT) return null;
+  if (cached?.data && isScanCappedBelowTier(cached.data, 'swing', tier)) {
+    clearCachedScan(key);
+    return null;
+  }
   return cached;
 }
 
 export function useSwingScanner() {
-  const { subscriptionTier, planConfig, openUpgradeModal, addToast } = useTrading();
+  const { user, subscriptionTier, planConfig, openUpgradeModal, addToast } = useTrading();
+  const userUid = user?.uid || 'guest';
   const cacheKey = `${CACHE_KEYS.swing}.${subscriptionTier}`;
   const [scan, setScan] = useState(() => loadTierSwingCache(subscriptionTier));
   const [loading, setLoading] = useState(false);
@@ -84,7 +97,12 @@ export function useSwingScanner() {
               new Promise((resolve) => setTimeout(resolve, MIN_MANUAL_FEEDBACK_MS)),
             ])
           : [await scanPromise];
-      setScan(saveCachedScan(cacheKey, res, CACHE_TTL_MS.swing));
+      if (isScanCappedBelowTier(res, 'swing', subscriptionTier)) {
+        clearCachedScan(cacheKey);
+        setScan({ data: res, savedAt: new Date().toISOString(), isAuthentic: true, isStale: false });
+      } else {
+        setScan(saveCachedScan(cacheKey, res, CACHE_TTL_MS.swing));
+      }
       setSelectedSignalState(null);
       if (trigger === 'manual') {
         const asOfLabel = res?.data_as_of_date ? ` (EOD ${shortDate(res.data_as_of_date)})` : '';
@@ -121,16 +139,17 @@ export function useSwingScanner() {
   };
 
   useEffect(() => {
+    const scopeKey = `${subscriptionTier}:${userUid}`;
     const cached = loadTierSwingCache(subscriptionTier);
     setScan(cached);
-    if (!cached && loadedTierRef.current !== subscriptionTier) {
-      loadedTierRef.current = subscriptionTier;
+    if (!cached && loadedTierRef.current !== scopeKey) {
+      loadedTierRef.current = scopeKey;
       runScan(false, 'initial');
     } else if (cached) {
-      loadedTierRef.current = subscriptionTier;
+      loadedTierRef.current = scopeKey;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [subscriptionTier]);
+  }, [subscriptionTier, userUid]);
 
   const sectors = useMemo(() => extractSectors(data?.signals), [data]);
 
