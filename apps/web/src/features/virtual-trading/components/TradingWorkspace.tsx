@@ -40,12 +40,12 @@ const MainContent: React.FC = () => {
 
   return (
     <main className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 min-w-0">
-      <EducationalDisclaimer variant="paper-trading" compact className="mb-4 sm:mb-5" />
       {activeTab === 'explore' && <ExploreView />}
       {activeTab === 'stock-detail' && <StockDetailView />}
       {activeTab === 'holdings' && <HoldingsView />}
       {activeTab === 'watchlist' && <WatchlistView />}
       {activeTab === 'orders' && <OrdersView />}
+      <EducationalDisclaimer variant="paper-trading" compact className="mt-4 mb-6" />
     </main>
   );
 };
