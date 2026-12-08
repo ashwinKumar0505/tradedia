@@ -3,6 +3,7 @@ import type { Stock } from '../../types/market';
 import { AUTO_SQUARE_OFF_CHARGE } from '../../utils/charges';
 import { classifyQuoteFreshness, getIndianMarketStatus, isPastIntradayCutoff, type MarketCalendarConfig } from '../../utils/marketHours';
 import { applyFill, processOrderQueue, type EngineState } from '../../utils/orderEngine';
+import { recordCommittedPaperTradeExecution } from '../activity/paperTradeTracker';
 import type { DurableStore, DurableTradingLedger } from '../storage/durableStore';
 import { defaultStore } from '../storage/durableStore';
 import { getOrCreateTradingLedger } from './ledgerCapital';
@@ -56,6 +57,13 @@ export async function processAccountBackgroundQueue(params: {
         const pendingSquareOffSymbols = new Set<string>();
 
         for (const ord of queueRes.executedOrders) {
+          recordCommittedPaperTradeExecution({
+            store,
+            ledger,
+            userId: params.userId,
+            orderId: ord.id,
+            executedAt: now,
+          });
           ledger.executions.unshift({
             executionId: `EXE-${crypto.randomBytes(5).toString('hex').toUpperCase()}`,
             orderId: ord.id, userId: params.userId, symbol: ord.symbol, action: ord.action, product: ord.product,
@@ -93,6 +101,13 @@ export async function processAccountBackgroundQueue(params: {
             nextOrders = [fillRes.order, ...nextOrders];
             nextExecutedKeys.add(sqKey);
             changed = true;
+            recordCommittedPaperTradeExecution({
+              store,
+              ledger,
+              userId: params.userId,
+              orderId: fillRes.order.id,
+              executedAt: now,
+            });
             ledger.executions.unshift({
               executionId: `EXE-${crypto.randomBytes(5).toString('hex').toUpperCase()}`,
               orderId: fillRes.order.id, userId: params.userId, symbol: fillRes.order.symbol,

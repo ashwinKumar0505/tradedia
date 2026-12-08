@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Crown, LogOut, User, Wallet } from 'lucide-react';
+import { Crown, LogOut, ShieldCheck, User, Wallet } from 'lucide-react';
 import type { SubscriptionPlanConfig, SubscriptionTier } from '../../lib/subscription';
 import { navigate } from '../../lib/navigation';
 import type { UserProfile } from '../../types/market';
@@ -10,6 +10,7 @@ interface UserProfileDropdownProps {
   planConfig: SubscriptionPlanConfig;
   subscriptionTier: SubscriptionTier;
   tierBadgeClass: string;
+  isAdmin?: boolean;
   onClose: () => void;
   onOpenWallet: () => void;
   onLogOut: () => void;
@@ -21,6 +22,7 @@ export const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
   planConfig,
   subscriptionTier,
   tierBadgeClass,
+  isAdmin = false,
   onClose,
   onOpenWallet,
   onLogOut,
@@ -111,6 +113,20 @@ export const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
               Max ₹{(planConfig.maxWalletLimit / 100000).toFixed(0)}L
             </span>
           </button>
+
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                navigate('/admin');
+              }}
+              className="w-full px-3 py-2 text-sm font-medium text-[#15241D] dark:text-[#E9F2EE] hover:bg-[#EEF5F1] dark:hover:bg-[#16241E] rounded-xl transition-colors flex items-center gap-2.5 cursor-pointer"
+            >
+              <ShieldCheck className="w-4 h-4 text-[#00B386] dark:text-[#00D09C]" />
+              <span>Admin Panel</span>
+            </button>
+          )}
 
           <div className="my-1 border-t border-emerald-900/10 dark:border-[#20332A]" />
 

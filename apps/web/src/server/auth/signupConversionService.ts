@@ -18,8 +18,26 @@ export function generateOpaqueSignupConversionId(uid: string): string {
 
 export function toPublicUserAccount(
   user: DurableUserAccount
-): Omit<DurableUserAccount, 'signupConversionId' | 'signupConversionClaimedAt'> {
-  const { signupConversionId: _id, signupConversionClaimedAt: _claimedAt, ...publicUser } = user;
+): Omit<
+  DurableUserAccount,
+  | 'signupConversionId'
+  | 'signupConversionClaimedAt'
+  | 'lastActiveAt'
+  | 'firstPaperTradeAt'
+  | 'lastPaperTradeAt'
+  | 'paperTradeExecutionCount'
+  | 'activityTrackingStartedAt'
+> {
+  const {
+    signupConversionId: _id,
+    signupConversionClaimedAt: _claimedAt,
+    lastActiveAt: _lastActive,
+    firstPaperTradeAt: _firstTrade,
+    lastPaperTradeAt: _lastTrade,
+    paperTradeExecutionCount: _tradeCount,
+    activityTrackingStartedAt: _trackingStart,
+    ...publicUser
+  } = user;
   return publicUser;
 }
 

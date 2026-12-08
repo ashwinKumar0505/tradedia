@@ -150,6 +150,8 @@ export function resolveOrCreateCanonicalUser(
       lastAutoResetMonth: getCurrentMonthKey(),
     },
     signupConversionId: generateOpaqueSignupConversionId(uid),
+    lastActiveAt: now,
+    activityTrackingStartedAt: now,
     createdAt: now,
     updatedAt: now,
   };

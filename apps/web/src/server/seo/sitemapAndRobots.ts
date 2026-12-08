@@ -157,6 +157,7 @@ export function renderRobotsTxt(options?: { host?: string }): string {
     'Allow: /images/',
     'Allow: /assets/',
     'Disallow: /api/',
+    'Disallow: /admin',
     'Disallow: /profile',
     'Disallow: /trade',
     'Disallow: /markets',

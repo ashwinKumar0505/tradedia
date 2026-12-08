@@ -1,3 +1,4 @@
+import { isAdminPath } from '../routePaths';
 import { getAdMeasurementConsent, getAnalyticsConsent, getConsentPreferences } from './consent';
 import { getGoogleAdsConfig } from './googleAdsConfig';
 import {
@@ -176,10 +177,11 @@ export function trackPageView(input?: {
   search?: string;
 }): boolean {
   try {
+    const pathname = input?.pathname ?? (typeof window !== 'undefined' ? window.location?.pathname || '/' : '/');
+    if (isAdminPath(pathname)) return false;
     if (!canSendAnalytics()) return false;
-    const origin = input?.origin ?? (typeof window !== 'undefined' ? window.location.origin : '');
-    const pathname = input?.pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
-    const search = input?.search ?? (typeof window !== 'undefined' ? window.location.search : '');
+    const origin = input?.origin ?? (typeof window !== 'undefined' ? window.location?.origin || '' : '');
+    const search = input?.search ?? (typeof window !== 'undefined' ? window.location?.search || '' : '');
 
     const sanitized = sanitizePageLocation({ origin, pathname, search });
     if (lastTrackedPageKey === sanitized.pageKey) {
@@ -200,6 +202,13 @@ export function trackPageView(input?: {
 
 export function trackEvent(eventName: string, params?: AnalyticsEventParams): boolean {
   try {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.location?.pathname === 'string' &&
+      isAdminPath(window.location.pathname)
+    ) {
+      return false;
+    }
     if (!isValidEventName(eventName) || !canSendAnalytics()) return false;
     const sanitizedParams = sanitizeEventParams(params);
     window.gtag?.('event', eventName, sanitizedParams);

@@ -26,6 +26,7 @@ from app.engine.scan_snapshots import (
     save_intraday_snapshot,
     save_swing_snapshot,
 )
+from app.engine.scanner_ops_state import record_scan_attempt, record_scheduler_tick
 from app.engine.scoring import (
     evaluate_intraday_session_signals,
     evaluate_swing_candidate,
@@ -481,6 +482,12 @@ def run_swing_scanner(
             market_cache.save_json_artifact(f"latest_swing_scan_{caps.provider_id}", canonical_resp.model_dump())
             if caps.provider_id == "yfinance":
                 market_cache.save_json_artifact("latest_swing_scan", canonical_resp.model_dump())
+            record_scan_attempt(
+                "swing",
+                status=resp_status,
+                error="Provider returned no usable symbols." if resp_status == "PROVIDER_UNAVAILABLE" else None,
+                timestamp_ist=canonical_resp.scan_timestamp_ist,
+            )
             return _serve_swing_view(
                 canonical_resp,
                 threshold=threshold,
@@ -813,6 +820,12 @@ def run_intraday_scanner(
             market_cache.save_json_artifact(f"latest_intraday_scan_{caps.provider_id}", canonical_resp.model_dump())
             if caps.provider_id == "yfinance":
                 market_cache.save_json_artifact("latest_intraday_scan", canonical_resp.model_dump())
+            record_scan_attempt(
+                "intraday",
+                status=resp_status,
+                error="Provider returned no usable symbols." if resp_status == "PROVIDER_UNAVAILABLE" else None,
+                timestamp_ist=canonical_resp.scan_timestamp_ist,
+            )
             return build_intraday_response_view(
                 canonical_resp,
                 cap_results=cap_results,
@@ -914,10 +927,12 @@ async def intraday_auto_scheduler_loop(stop_event: asyncio.Event) -> None:
     )
     while not stop_event.is_set():
         try:
-            await asyncio.to_thread(run_scheduler_tick)
+            action = await asyncio.to_thread(run_scheduler_tick)
+            record_scheduler_tick(action)
         except asyncio.CancelledError:
             raise
         except Exception as exc:
+            record_scheduler_tick("error", error=exc)
             logger.error("Scheduled screener tick failed: %s", exc)
 
         try:

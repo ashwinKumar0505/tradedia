@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLocationSearch, usePathname } from '../navigation';
+import { isAdminPath } from '../routePaths';
 import { recordLandingOrigin } from './attribution';
 import { useConsentPreferences } from './consent';
 import {
@@ -13,22 +14,24 @@ export function useAnalyticsTracking(): void {
   const pathname = usePathname();
   const search = useLocationSearch();
   const preferences = useConsentPreferences();
+  const isAdmin = isAdminPath(pathname);
 
   useEffect(() => {
+    if (isAdmin) return;
     recordLandingOrigin(pathname);
-  }, [pathname]);
+  }, [pathname, isAdmin]);
 
   useEffect(() => {
-    if (!isTrackingEligible()) return;
+    if (isAdmin || !isTrackingEligible()) return;
     applyConsentPreferences(preferences);
-  }, [preferences.analytics, preferences.adMeasurement]);
+  }, [preferences.analytics, preferences.adMeasurement, isAdmin]);
 
   useEffect(() => {
-    if (!isAnalyticsEligible() || preferences.analytics !== 'granted') return;
+    if (isAdmin || !isAnalyticsEligible() || preferences.analytics !== 'granted') return;
     trackPageView({
       origin: window.location.origin,
       pathname,
       search,
     });
-  }, [preferences.analytics, pathname, search]);
+  }, [preferences.analytics, pathname, search, isAdmin]);
 }

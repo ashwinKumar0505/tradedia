@@ -80,6 +80,13 @@ function hydrateUser(uid: string, d: Record<string, unknown>): DurableUserAccoun
     signupConversionId: typeof d.signupConversionId === 'string' ? d.signupConversionId : undefined,
     signupConversionClaimedAt:
       typeof d.signupConversionClaimedAt === 'number' ? d.signupConversionClaimedAt : undefined,
+    lastActiveAt: typeof d.lastActiveAt === 'number' ? d.lastActiveAt : undefined,
+    firstPaperTradeAt: typeof d.firstPaperTradeAt === 'number' ? d.firstPaperTradeAt : undefined,
+    lastPaperTradeAt: typeof d.lastPaperTradeAt === 'number' ? d.lastPaperTradeAt : undefined,
+    paperTradeExecutionCount:
+      typeof d.paperTradeExecutionCount === 'number' ? d.paperTradeExecutionCount : undefined,
+    activityTrackingStartedAt:
+      typeof d.activityTrackingStartedAt === 'number' ? d.activityTrackingStartedAt : undefined,
   };
 }
 

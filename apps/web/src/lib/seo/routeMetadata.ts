@@ -372,6 +372,15 @@ export function resolveRouteSeo(rawPathname: string): RouteSeoMetadata {
     });
   }
 
+  if (path === '/admin' || path.startsWith('/admin/')) {
+    return makeSeo({
+      kind: 'auth-gated',
+      canonicalPath: path,
+      canonicalUrl: null,
+      ...AUTH_GATED_META['/admin'],
+    });
+  }
+
   const authMeta = path.startsWith('/trade/') ? AUTH_GATED_META['/trade'] : AUTH_GATED_META[path];
   if (authMeta) return makeSeo({ kind: 'auth-gated', canonicalPath: path, ...authMeta });
 

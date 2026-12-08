@@ -70,6 +70,14 @@ export function createScreenerProxyHandler(store: DurableStore = defaultStore) {
   return async function handleScreenerProxyWithStore(req: Request, res: Response): Promise<void> {
     const subPath = req.originalUrl.replace(/^\/api\/v1/, '') || '/';
     const urlPathOnly = `/api/v1${subPath.split('?')[0]}`;
+    if (urlPathOnly === '/api/v1/internal' || urlPathOnly.startsWith('/api/v1/internal/')) {
+      res.status(403).json({
+        status: 'ERROR',
+        error_code: 'FORBIDDEN_INTERNAL_ENDPOINT',
+        message: 'Internal analytics endpoints are not publicly accessible.',
+      });
+      return;
+    }
     const isProd = (process.env.NODE_ENV || '').toLowerCase() === 'production';
     const configuredBase = process.env.SCREENER_BACKEND_URL?.trim();
     const bases = isProd

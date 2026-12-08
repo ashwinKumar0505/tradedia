@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTrading } from '../../context/TradingContext';
 import { ChevronDown, Crown } from 'lucide-react';
+import { useAdminClaimStatus } from '../../lib/useAdminClaimStatus';
 import { UserProfileDropdown } from './UserProfileDropdown';
 
 export const UserProfileMenu: React.FC = () => {
@@ -15,6 +16,7 @@ export const UserProfileMenu: React.FC = () => {
     setIsWalletModalOpen,
   } = useTrading();
   const [isOpen, setIsOpen] = useState(false);
+  const isAdmin = useAdminClaimStatus(Boolean(user));
 
   const initials = user?.name
     ? user.name
@@ -107,6 +109,7 @@ export const UserProfileMenu: React.FC = () => {
           planConfig={planConfig}
           subscriptionTier={subscriptionTier}
           tierBadgeClass={tierBadgeClass}
+          isAdmin={isAdmin}
           onClose={() => setIsOpen(false)}
           onOpenWallet={() => setIsWalletModalOpen(true)}
           onLogOut={logOutUser}

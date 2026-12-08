@@ -74,15 +74,16 @@ export function createSubscriptionManageRouter(store: DurableStore = defaultStor
     try {
       const authUser = req.authUser!;
       const user = store.getState().users[authUser.uid];
-      const subscriptionId =
-        typeof req.body?.subscriptionId === 'string' && req.body.subscriptionId.trim()
-          ? req.body.subscriptionId.trim()
-          : user?.razorpaySubscriptionId || '';
+      const requestedSubscriptionId =
+        typeof req.body?.subscriptionId === 'string' ? req.body.subscriptionId.trim() : '';
+      const ownedSubscriptionId = user?.razorpaySubscriptionId || '';
 
-      if (user?.razorpaySubscriptionId && subscriptionId && subscriptionId !== user.razorpaySubscriptionId) {
+      if (requestedSubscriptionId && (!ownedSubscriptionId || requestedSubscriptionId !== ownedSubscriptionId)) {
         res.status(403).json({ success: false, message: 'Cannot query a subscription belonging to another user.' });
         return;
       }
+
+      const subscriptionId = requestedSubscriptionId || ownedSubscriptionId;
 
       const credsRes = resolveRazorpayCredentials();
       if (credsRes.ok && subscriptionId.startsWith('sub_')) {

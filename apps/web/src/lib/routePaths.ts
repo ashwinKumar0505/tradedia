@@ -70,3 +70,20 @@ export function getHelpSlugFromPath(pathname: string): string | null {
     return rest.trim().toLowerCase() || null;
   }
 }
+
+export function isAdminPath(pathname: string): boolean {
+  const clean = pathname.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+  return clean === '/admin' || clean.startsWith('/admin/');
+}
+
+export function getAdminUserIdFromPath(pathname: string): string | null {
+  const clean = pathname.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+  if (!clean.startsWith('/admin/users/')) return null;
+  const rest = clean.slice('/admin/users/'.length);
+  if (!rest || rest.includes('/')) return null;
+  try {
+    return decodeURIComponent(rest).trim() || null;
+  } catch {
+    return rest.trim() || null;
+  }
+}

@@ -29,6 +29,11 @@ export interface DurableUserAccount {
   usageQuota: UserUsageQuota;
   signupConversionId?: string;
   signupConversionClaimedAt?: number;
+  lastActiveAt?: number;
+  firstPaperTradeAt?: number;
+  lastPaperTradeAt?: number;
+  paperTradeExecutionCount?: number;
+  activityTrackingStartedAt?: number;
   createdAt: number;
   updatedAt: number;
 }

@@ -199,4 +199,9 @@ export const AUTH_GATED_META: Record<string, AuthGatedRouteMeta> = {
     description: 'Manage your Tradedia account, virtual capital limits, and subscription billing.',
     robots: 'noindex, nofollow',
   },
+  '/admin': {
+    title: `Admin Workspace | ${BRAND_NAME}`,
+    description: 'Internal Tradedia administration workspace.',
+    robots: 'noindex, nofollow',
+  },
 };

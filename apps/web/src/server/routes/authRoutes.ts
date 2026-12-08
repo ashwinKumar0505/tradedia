@@ -1,4 +1,5 @@
 import { Router, type Request, type Response } from 'express';
+import { recordUserActivityIfNeeded } from '../activity/userActivityTracker';
 import {
   claimNewAccountSignupConversion, getPendingSignupConversion, issueSessionToken,
   resolveOrCreateCanonicalUser, revokeSessionToken, toPublicUserAccount,
@@ -56,6 +57,7 @@ export function createAuthRouter(store: DurableStore = defaultStore): Router {
         return;
       }
       const ledger = getOrCreateTradingLedger(result.uid!, store);
+      recordUserActivityIfNeeded(result.uid, store);
       const signupClaim =
         req.body?.claimSignupConversion === true
           ? await getPendingSignupConversion({ uid: result.uid!, store })
@@ -98,6 +100,7 @@ export function createAuthRouter(store: DurableStore = defaultStore): Router {
       });
       const firebaseCustomToken = tryCreateFirebaseCustomToken(userAccount.uid, userAccount.email);
       const ledger = getOrCreateTradingLedger(userAccount.uid, store);
+      recordUserActivityIfNeeded(userAccount.uid, store);
       const shouldClaimSignup = req.body?.claimSignupConversion === true && authUser.emailVerified === true;
       const signupClaim = shouldClaimSignup
         ? await getPendingSignupConversion({ uid: userAccount.uid, store })
@@ -148,6 +151,7 @@ export function createAuthRouter(store: DurableStore = defaultStore): Router {
     );
     const { tier, plan } = resolveAuthoritativeUserTier(userAccount);
     const ledger = getOrCreateTradingLedger(userAccount.uid, store);
+    recordUserActivityIfNeeded(userAccount.uid, store);
     res.json({
       success: true,
       user: { ...toPublicUserAccount(userAccount), subscriptionTier: tier },
@@ -158,12 +162,14 @@ export function createAuthRouter(store: DurableStore = defaultStore): Router {
 
   router.post('/entitlements/consume-quota', requireAuth, (req: AuthenticatedRequest, res: Response) => {
     const quotaType = req.body?.quotaType === 'quiz' ? 'quiz' : 'analysis';
+    recordUserActivityIfNeeded(req.authUser!.uid, store);
     const result = consumeAuthoritativeQuota({ userId: req.authUser!.uid, quotaType, store });
     res.status(result.status).json({ success: result.allowed, ...result });
   });
 
   router.post('/entitlements/check-screener', requireAuth, (req: AuthenticatedRequest, res: Response) => {
     const user = store.getState().users[req.authUser!.uid];
+    recordUserActivityIfNeeded(req.authUser!.uid, store);
     const scannerType = req.body?.scannerType === 'intraday' ? 'intraday' : 'swing';
     const forceRefresh = Boolean(req.body?.forceRefresh);
     const check = validateScreenerEntitlement({ user, scannerType, forceRefresh });
@@ -182,6 +188,7 @@ export function createAuthRouter(store: DurableStore = defaultStore): Router {
 
   router.post('/entitlements/check-quiz', requireAuth, (req: AuthenticatedRequest, res: Response) => {
     const user = store.getState().users[req.authUser!.uid];
+    recordUserActivityIfNeeded(req.authUser!.uid, store);
     const check = validateQuizEntitlement({
       user,
       mode: req.body?.mode,

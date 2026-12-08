@@ -10,8 +10,11 @@ import {
   securityHeadersAndCors,
   type AuthenticatedRequest,
 } from './middleware/security';
+import { pruneUserActivityCache } from './activity/userActivityTracker';
+import { pruneFirebaseIdentityCache } from './admin/firebaseIdentityClient';
 import { pruneOtpRateLimits } from './auth/otpService';
 import { marketDataRegistry } from './providers/providerRegistry';
+import { createAdminRouter, type AdminRouterOptions } from './routes/adminRoutes';
 import { createAuthRouter } from './routes/authRoutes';
 import { createMarketRouter } from './routes/marketRoutes';
 import { createPaperTradingRouter } from './routes/paperTradingRoutes';
@@ -39,10 +42,15 @@ export function pruneServerIdleCaches(
   marketDataRegistry.pruneExpiredCaches(now);
   pruneRateLimitBuckets(now);
   pruneOtpRateLimits(now);
+  pruneUserActivityCache(now);
+  pruneFirebaseIdentityCache(now);
   store.pruneExpiredState(now);
 }
 
-export function createExpressApp(store: DurableStore = defaultStore): Express {
+export function createExpressApp(
+  store: DurableStore = defaultStore,
+  options?: { admin?: AdminRouterOptions }
+): Express {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -80,6 +88,7 @@ export function createExpressApp(store: DurableStore = defaultStore): Express {
   app.use('/api', createAuthRouter(store));
   app.use('/api', createPaymentRouter(store));
   app.use('/api', createPaperTradingRouter(store));
+  app.use('/api', createAdminRouter(store, options?.admin));
   app.use('/api', (_req, res) => {
     res.status(404).json({
       success: false,

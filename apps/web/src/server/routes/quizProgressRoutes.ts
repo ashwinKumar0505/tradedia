@@ -1,4 +1,5 @@
 import { Router, type Response } from 'express';
+import { recordUserActivityIfNeeded } from '../activity/userActivityTracker';
 import { createRequireAuth, sanitizeErrorMessage, type AuthenticatedRequest } from '../middleware/security';
 import type { DurableQuizProgress, DurableStore } from '../storage/durableStore';
 import { defaultStore } from '../storage/durableStore';
@@ -64,6 +65,7 @@ export function createQuizProgressRouter(store: DurableStore = defaultStore): Ro
         };
 
         store.getState().quizProgress[userId] = record;
+        recordUserActivityIfNeeded(userId, store, now, { skipPersist: true });
       });
 
       res.json({ success: true, userId, progress: store.getState().quizProgress[userId] });

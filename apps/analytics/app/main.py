@@ -10,12 +10,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.admin_ops import internal_ops_router
 from app.api.routes import router
 from app.config import settings
 from app.data.nse_calendar import get_now_ist
 from app.data.provider import data_provider
 from app.data.providers.base import ProviderError
 from app.engine.scanner import intraday_auto_scheduler_loop
+from app.engine.scanner_ops_state import set_scheduler_running
 from app.models.common import APIErrorResponse
 
 logging.basicConfig(
@@ -33,12 +35,15 @@ async def lifespan(app: FastAPI):
     scheduler_task = None
     if settings.ENABLE_BACKGROUND_SCHEDULER:
         scheduler_task = asyncio.create_task(intraday_auto_scheduler_loop(stop_event))
+        set_scheduler_running(True)
         logger.info("Tradedia Analytics Backend started (scheduler active, env=%s).", settings.ENVIRONMENT)
     else:
+        set_scheduler_running(False)
         logger.info("Tradedia Analytics Backend started (scheduler disabled, env=%s).", settings.ENVIRONMENT)
     try:
         yield
     finally:
+        set_scheduler_running(False)
         stop_event.set()
         if scheduler_task is not None:
             scheduler_task.cancel()
@@ -137,6 +142,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 
 
 app.include_router(router)
+app.include_router(internal_ops_router)
 
 
 @app.get("/")

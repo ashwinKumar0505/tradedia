@@ -1,6 +1,7 @@
 import { Router, type Response } from 'express';
 import type { PlaceOrderInput, Stock } from '../../types/market';
 import { getIndianMarketStatus } from '../../utils/marketHours';
+import { recordUserActivityIfNeeded } from '../activity/userActivityTracker';
 import { createRequireAuth, sanitizeErrorMessage, type AuthenticatedRequest } from '../middleware/security';
 import { marketDataRegistry } from '../providers/providerRegistry';
 import type { DurableStore } from '../storage/durableStore';
@@ -83,6 +84,7 @@ export function createPaperTradingRouter(store: DurableStore = defaultStore): Ro
     try {
       const now = Date.now();
       const userId = req.authUser!.uid;
+      recordUserActivityIfNeeded(userId, store, now);
       const { order: orderInput, idempotencyKey } = req.body || {};
       const provider = marketDataRegistry.getProviderForUseCase('paper_trading');
 
@@ -114,6 +116,7 @@ export function createPaperTradingRouter(store: DurableStore = defaultStore): Ro
     try {
       const now = Date.now();
       const userId = req.authUser!.uid;
+      recordUserActivityIfNeeded(userId, store, now);
       const { orderId } = req.params;
       const result = await cancelAuthoritativeOrder({ userId, orderId, store, now });
 
@@ -130,6 +133,7 @@ export function createPaperTradingRouter(store: DurableStore = defaultStore): Ro
   router.post('/paper-trading/wallet/topup', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const userId = req.authUser!.uid;
+      recordUserActivityIfNeeded(userId, store);
       const result = await addFreeTierVirtualCash({
         userId,
         amount: Number(req.body?.amount),
@@ -148,6 +152,7 @@ export function createPaperTradingRouter(store: DurableStore = defaultStore): Ro
   router.post('/paper-trading/wallet/reset', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const userId = req.authUser!.uid;
+      recordUserActivityIfNeeded(userId, store);
       const result = await resetAuthoritativePortfolio({
         userId,
         startingCash: typeof req.body?.startingCash === 'number' ? req.body.startingCash : undefined,

@@ -4,6 +4,7 @@ import type { PlaceOrderInput, Stock, WalletTransaction } from '../../types/mark
 import { getIndianMarketStatus, type MarketCalendarConfig } from '../../utils/marketHours';
 import { cancelOrder, migrateLegacyPaperState, submitOrder, type OrderBookState } from '../../utils/orderEngine';
 import { resolveAuthoritativeUserTier, validateTradingOrderEntitlement } from '../entitlements/entitlementService';
+import { recordCommittedPaperTradeExecution } from '../activity/paperTradeTracker';
 import type { DurableStore, DurableTradingLedger } from '../storage/durableStore';
 import { defaultStore } from '../storage/durableStore';
 import { getOrCreateTradingLedger } from './ledgerCapital';
@@ -146,6 +147,13 @@ export async function submitAuthoritativeOrder(params: {
     ledger.updatedAt = now;
 
     if (result.success && result.order && result.order.status === 'EXECUTED') {
+      recordCommittedPaperTradeExecution({
+        store,
+        ledger,
+        userId: params.userId,
+        orderId: result.order.id,
+        executedAt: now,
+      });
       ledger.executions.unshift({
         executionId: `EXE-${crypto.randomBytes(5).toString('hex').toUpperCase()}`,
         orderId: result.order.id, userId: params.userId, symbol: result.order.symbol,
