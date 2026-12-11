@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COMPARISON_CATEGORIES } from '../features/pricing/pricingComparisonConfig';
+import { PLAN_CARDS } from '../features/pricing/pricingConfig';
 import { canUseOneClickPaperTrade, SUBSCRIPTION_PLANS } from '../lib/subscription';
 import {
   formatINR,
@@ -127,5 +128,19 @@ test('one-click Paper Trading handoff from Swing Screener and Stock Analysis is 
     free: 'Swing & analysis',
     beginner: 'Swing & analysis',
     advanced: 'Swing, analysis & intraday',
+  });
+});
+
+test('pricing cards and comparison table advertise manual portfolio & cash reset for Beginner and Advanced only', () => {
+  assert.equal(PLAN_CARDS.free.features.some((f) => /reset/i.test(f.text)), false);
+  assert.equal(PLAN_CARDS.beginner.features.some((f) => /portfolio & cash resets.*₹10 Lakhs.*My Profile/i.test(f.text)), true);
+  assert.equal(PLAN_CARDS.advanced.features.some((f) => /portfolio & cash resets.*₹50 Lakhs.*My Profile/i.test(f.text)), true);
+
+  const paperCategory = COMPARISON_CATEGORIES.find((c) => c.id === 'paper-trading');
+  const resetRow = paperCategory?.rows.find((r) => r.feature === 'Manual portfolio & cash reset');
+  assert.deepEqual(resetRow?.values, {
+    free: false,
+    beginner: 'Unlimited (up to ₹10 Lakhs)',
+    advanced: 'Unlimited (up to ₹50 Lakhs)',
   });
 });

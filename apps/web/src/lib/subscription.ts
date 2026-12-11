@@ -84,7 +84,7 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, SubscriptionPlanConfig
     quizAllowedDifficulties: ['Beginner', 'Intermediate'], quizAllowHistoryDrawer: false,
     highlights: [
       '₹10,00,000 (10L) Virtual Capital + Auto Monthly 10L Reset',
-      'Unlimited Free Top-Ups (up to ₹10L Cap) & Unlimited Resets',
+      'Unlimited Free Top-Ups (up to ₹10L Cap) & One-Click Portfolio & Cash Resets (My Profile & Wallet)',
       'Delivery (CNC) + 5x Intraday (MIS) + MTF 5.00x Leverage',
       'Market & Limit Orders + Statutory Charges Breakdown',
       'Nifty 500 Swing Screener (Top 15 Backtested Setups) + 1-Click Trade',
@@ -113,7 +113,7 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, SubscriptionPlanConfig
     quizAllowedDifficulties: ['Beginner', 'Intermediate', 'Advanced', 'All'], quizAllowHistoryDrawer: true,
     highlights: [
       '₹50,00,000 (50L) Max Virtual Capital + Auto Monthly 50L Reset',
-      'Unlimited Free Top-Ups (up to ₹50L Cap) & Unlimited Resets',
+      'Unlimited Free Top-Ups (up to ₹50L Cap) & One-Click Portfolio & Cash Resets (My Profile & Wallet)',
       'All Order Types: Market, Limit, SL & SL-M Orders',
       'Market Depth (When Supported by Data Feed) + Detailed Brokerage, STT & GST Breakdowns',
       'Full Nifty 500 Backtested Swing Screener + Live Entry-Zone Tracking',

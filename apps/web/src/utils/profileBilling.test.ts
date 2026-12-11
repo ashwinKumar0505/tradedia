@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ProfileWalletCard } from '../components/profile/ProfileWalletCard';
 import { INITIAL_STOCKS } from '../data/mockStocks';
 import { SUBSCRIPTION_PLANS, normalizeUsageQuota } from '../lib/subscription';
 import type { Holding, IntradayPosition, Stock } from '../types/market';
@@ -122,4 +125,47 @@ test('mergeBillingHistoryRecords filters out topup_1l and attaches Razorpay rece
   assert.equal(merged[0].transactionId, 'pay_abc');
   assert.equal(merged[0].receiptUrl, 'https://rzp.io/i/test123');
   assert.equal(merged[0].amountINR, 299);
+});
+
+test('ProfileWalletCard shows Reset Portfolio & Cash button only for Beginner and Advanced tiers', () => {
+  const baseProps = {
+    balance: 100000,
+    holdings: [],
+    intradayPositions: [],
+    orders: [],
+    stocks: INITIAL_STOCKS,
+    usageQuota: normalizeUsageQuota(null),
+    onOpenWallet: () => {},
+    onAddVirtualCash: () => {},
+    onRequestResetPortfolio: () => {},
+  };
+
+  const freeHtml = renderToStaticMarkup(
+    React.createElement(ProfileWalletCard, {
+      ...baseProps,
+      subscriptionTier: 'free',
+      planConfig: SUBSCRIPTION_PLANS.free,
+    })
+  );
+  assert.equal(freeHtml.includes('Reset Portfolio'), false);
+
+  const beginnerHtml = renderToStaticMarkup(
+    React.createElement(ProfileWalletCard, {
+      ...baseProps,
+      balance: 1000000,
+      subscriptionTier: 'beginner',
+      planConfig: SUBSCRIPTION_PLANS.beginner,
+    })
+  );
+  assert.equal(beginnerHtml.includes('Reset Portfolio &amp; Cash (₹10,00,000)'), true);
+
+  const advancedHtml = renderToStaticMarkup(
+    React.createElement(ProfileWalletCard, {
+      ...baseProps,
+      balance: 5000000,
+      subscriptionTier: 'advanced',
+      planConfig: SUBSCRIPTION_PLANS.advanced,
+    })
+  );
+  assert.equal(advancedHtml.includes('Reset Portfolio &amp; Cash (₹50,00,000)'), true);
 });

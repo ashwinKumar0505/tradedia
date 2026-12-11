@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import type { MutableRefObject, RefObject } from 'react';
 import type { TradingContextType } from '../../../features/virtual-trading/types/tradingContext';
 import { trackPaperTradeActivity } from '../../../lib/analytics';
 import { getCurrentMonthKey, normalizeUsageQuota, UserUsageQuota } from '../../../lib/subscription';
@@ -22,14 +22,16 @@ type Options = Pick<
   Pick<TradingContextType, 'addToast'> & {
     engineRef: RefObject<OrderBookState>;
     commitEngine: (patch: Partial<OrderBookState>) => void;
+    mutationSeqRef?: MutableRefObject<number>;
   };
 
 export function useWalletActions({
   addToast, subscriptionTier, planConfig, engineRef,
-  openUpgradeModal, commitEngine, setWalletTransactions, user,
+  openUpgradeModal, commitEngine, mutationSeqRef, setWalletTransactions, user,
   setInitialBalance, setIsWalletModalOpen, usageQuota, setUsageQuota,
 }: Options) {
   const applyAuthoritativeLedger = (state: ServerTradingLedgerState) => {
+    if (mutationSeqRef) mutationSeqRef.current += 1;
     commitEngine({
       balance: state.balance,
       holdings: state.holdings,

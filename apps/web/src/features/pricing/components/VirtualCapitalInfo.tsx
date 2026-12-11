@@ -9,7 +9,7 @@ import { accentText, btnSecondary, textMuted, textStrong } from '../pricingStyle
 const POINTS = [
   { icon: ShieldCheck, text: '100% simulated money. It cannot be withdrawn or converted to real cash.' },
   { icon: CalendarClock, text: "Balance resets automatically to your plan's capital at the start of each month." },
-  { icon: PlusCircle, text: 'Beginner and Advanced subscriptions include free virtual refills up to your plan limit and unlimited manual resets.' },
+  { icon: PlusCircle, text: 'Beginner and Advanced subscriptions include free virtual refills up to your plan limit and unlimited portfolio & cash resets from My Profile or Paper Wallet.' },
 ];
 
 export const VirtualCapitalInfo: React.FC = () => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { PlusCircle, Wallet } from 'lucide-react';
+import { PlusCircle, RotateCcw, Wallet } from 'lucide-react';
 import type { SubscriptionPlanConfig, SubscriptionTier, UserUsageQuota } from '../../lib/subscription';
 import type { Holding, IntradayPosition, Order, Stock } from '../../types/market';
 import { formatINR } from '../../utils/pricing';
@@ -17,6 +17,7 @@ interface ProfileWalletCardProps {
   usageQuota: UserUsageQuota;
   onOpenWallet: () => void;
   onAddVirtualCash: () => void;
+  onRequestResetPortfolio?: () => void;
 }
 
 export const ProfileWalletCard: React.FC<ProfileWalletCardProps> = ({
@@ -30,7 +31,9 @@ export const ProfileWalletCard: React.FC<ProfileWalletCardProps> = ({
   usageQuota,
   onOpenWallet,
   onAddVirtualCash,
+  onRequestResetPortfolio,
 }) => {
+  const canManualReset = subscriptionTier !== 'free' && planConfig.allowUnlimitedWalletResets;
   const metrics = computeProfileWalletMetrics({
     balance,
     holdings,
@@ -118,6 +121,17 @@ export const ProfileWalletCard: React.FC<ProfileWalletCardProps> = ({
           <Wallet className="w-4 h-4 text-[#10B981]" />
           <span>Open Paper Wallet</span>
         </Button>
+        {canManualReset && onRequestResetPortfolio && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onRequestResetPortfolio}
+            className="w-full whitespace-nowrap cursor-pointer transition-colors border-rose-500/30 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-rose-950/30 dark:hover:text-rose-200"
+          >
+            <RotateCcw className="w-4 h-4" />
+            <span>Reset Portfolio &amp; Cash ({formatINR(planConfig.defaultStartingCash)})</span>
+          </Button>
+        )}
         <p className="text-[11px] text-center text-[#5B7066] dark:text-[#8CA398]">
           Virtual funds only — cannot be withdrawn as real money.
         </p>

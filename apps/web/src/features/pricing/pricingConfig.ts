@@ -72,7 +72,7 @@ export const PLAN_CARDS: Record<SubscriptionTier, PlanCardContent> = {
       { icon: Sparkles, text: `${B.analysisDailyLimit} chart, technical & AI-powered analyses/day · 2-year backtests, levels & financials` },
       { icon: BookOpen, text: 'All 21 chart patterns unlocked' },
       { icon: Gamepad2, text: 'Unlimited quiz + Survival mode' },
-      { icon: RotateCcw, text: `Free top-ups & resets up to ${formatLakhsWords(B.maxWalletLimit)}` },
+      { icon: RotateCcw, text: `Unlimited portfolio & cash resets (up to ${formatLakhsWords(B.maxWalletLimit)}) from My Profile & Wallet` },
     ],
   },
   advanced: {
@@ -88,6 +88,7 @@ export const PLAN_CARDS: Record<SubscriptionTier, PlanCardContent> = {
       { icon: BarChart3, text: 'Market depth (when supported by data feed)' },
       { icon: Gamepad2, text: '10-round single-player Challenge mode, all difficulties' },
       { icon: ListChecks, text: `Up to ${A.maxWatchlists} watchlists` },
+      { icon: RotateCcw, text: `Unlimited portfolio & cash resets (up to ${formatLakhsWords(A.maxWalletLimit)}) from My Profile & Wallet` },
     ],
   },
 };

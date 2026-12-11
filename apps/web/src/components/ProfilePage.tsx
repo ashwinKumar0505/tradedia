@@ -5,6 +5,7 @@ import { BillingHistoryModal } from './profile/BillingHistoryModal';
 import { ProfileHeader } from './profile/ProfileHeader';
 import { ProfileSubscriptionCard } from './profile/ProfileSubscriptionCard';
 import { ProfileWalletCard } from './profile/ProfileWalletCard';
+import { ResetPortfolioModal } from './profile/ResetPortfolioModal';
 
 export const ProfilePage: React.FC = () => {
   const {
@@ -18,6 +19,7 @@ export const ProfilePage: React.FC = () => {
     planConfig,
     usageQuota,
     setIsWalletModalOpen,
+    resetPortfolio,
     openUpgradeModal,
     openRazorpayCheckout,
     cancelSubscription,
@@ -26,8 +28,12 @@ export const ProfilePage: React.FC = () => {
 
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [isBillingModalOpen, setIsBillingModalOpen] = useState(false);
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
 
   if (!user) return null;
+
+  const canManualReset = subscriptionTier !== 'free' && planConfig.allowUnlimitedWalletResets;
+  const openOrdersCount = orders.filter((o) => o.status === 'PENDING' || o.status === 'SCHEDULED').length;
 
   const billingCycle = user.subscriptionBillingCycle || 'free';
   const razorpaySubscriptionId =
@@ -72,8 +78,22 @@ export const ProfilePage: React.FC = () => {
           usageQuota={usageQuota}
           onOpenWallet={() => setIsWalletModalOpen(true)}
           onAddVirtualCash={handleAddVirtualCash}
+          onRequestResetPortfolio={canManualReset ? () => setIsResetModalOpen(true) : undefined}
         />
       </div>
+
+      {canManualReset && (
+        <ResetPortfolioModal
+          isOpen={isResetModalOpen}
+          onClose={() => setIsResetModalOpen(false)}
+          planName={planConfig.name}
+          targetCash={planConfig.defaultStartingCash}
+          holdingsCount={holdings.length}
+          positionsCount={intradayPositions.length}
+          openOrdersCount={openOrdersCount}
+          onConfirmReset={() => resetPortfolio(planConfig.defaultStartingCash)}
+        />
+      )}
 
       <CancelSubscriptionModal
         isOpen={isCancelModalOpen}

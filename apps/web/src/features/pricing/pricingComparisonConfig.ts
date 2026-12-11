@@ -46,7 +46,15 @@ export const COMPARISON_CATEGORIES: ComparisonCategory[] = [
         feature: 'Capital top-ups',
         values: { free: false, beginner: `Free, up to ${formatLakhsWords(B.maxWalletLimit)}`, advanced: `Free, up to ${formatLakhsWords(A.maxWalletLimit)}` },
       },
-      { feature: 'Manual portfolio reset', values: byTier((t) => (plan(t).allowUnlimitedWalletResets ? 'Unlimited' : false)) },
+      {
+        feature: 'Manual portfolio & cash reset',
+        tooltip: 'Reset all holdings, open positions, and orders, and restore virtual cash to your plan capital anytime from My Profile or Paper Wallet (Beginner & Advanced only).',
+        values: byTier((t) =>
+          plan(t).allowUnlimitedWalletResets
+            ? `Unlimited (up to ${formatLakhsWords(plan(t).maxWalletLimit)})`
+            : false
+        ),
+      },
       {
         feature: '5x Intraday (MIS) & MTF 5.00x',
         tooltip: 'Intraday (MIS) uses 5x leverage and auto squares off at 3:20 PM IST. MTF 5.00x lets you pay 20% margin and carry delivery holdings forward.',
@@ -156,7 +164,7 @@ export const PRICING_FAQS: PricingFaqItem[] = [
   },
   {
     q: 'How do virtual capital resets and refills work?',
-    a: `At the start of each calendar month your balance is automatically reset to your plan's capital: ${formatLakhsWords(F.defaultStartingCash)} on Free, ${formatLakhsWords(B.defaultStartingCash)} on Beginner and ${formatLakhsWords(A.defaultStartingCash)} on Advanced. Free accounts rely on the automatic monthly reset, while Beginner and Advanced subscriptions include free virtual refills up to the plan limit and unlimited manual resets.`,
+    a: `At the start of each calendar month your balance is automatically reset to your plan's capital: ${formatLakhsWords(F.defaultStartingCash)} on Free, ${formatLakhsWords(B.defaultStartingCash)} on Beginner and ${formatLakhsWords(A.defaultStartingCash)} on Advanced. Free accounts rely on the automatic monthly reset, while Beginner and Advanced subscriptions include free virtual refills up to the plan limit and unlimited one-click portfolio & cash resets from My Profile or Paper Wallet.`,
   },
   {
     q: 'What is included in each subscription?',
