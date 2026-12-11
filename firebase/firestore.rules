@@ -32,7 +32,12 @@ service cloud.firestore {
         'intradayPositions',
         'orders',
         'executedOrderKeys',
-        'walletTransactions'
+        'walletTransactions',
+        'lastActiveAt',
+        'firstPaperTradeAt',
+        'lastPaperTradeAt',
+        'paperTradeExecutionCount',
+        'activityTrackingStartedAt'
       ];
     }
 
@@ -47,6 +52,11 @@ service cloud.firestore {
         && !('razorpayPaymentId' in data)
         && !('razorpayOrderId' in data)
         && !('razorpaySubscriptionId' in data)
+        && !('lastActiveAt' in data)
+        && !('firstPaperTradeAt' in data)
+        && !('lastPaperTradeAt' in data)
+        && !('paperTradeExecutionCount' in data)
+        && !('activityTrackingStartedAt' in data)
         && (!('paidTopUpCredit' in data) || data.paidTopUpCredit == 0)
         && (!('balance' in data) || data.balance == 100000)
         && (!('initialBalance' in data) || data.initialBalance == 100000)
