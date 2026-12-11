@@ -3,7 +3,8 @@ import type { Holding, IntradayPosition, Order, Stock } from '../types/market';
 /** Cash excludes reserved funds. Add reservations exactly once to obtain equity. */
 export function summarizePortfolio(balance: number, holdings: Holding[], positions: IntradayPosition[], orders: Order[], stocks: Stock[]) {
   const quote = (symbol: string, exchange: string) => {
-    const price = stocks.find(s => s.symbol === symbol && s.exchange === exchange)?.price;
+    const upper = symbol.toUpperCase();
+    const price = stocks.find(s => s.symbol.toUpperCase() === upper && s.exchange === exchange)?.price;
     return price !== undefined && Number.isFinite(price) && price > 0 ? price : undefined;
   };
   const invested = holdings.reduce((s, h) => s + h.totalInvested, 0);

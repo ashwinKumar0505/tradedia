@@ -8,7 +8,8 @@ import { indexQuotesByInstrumentKey, parseUpstoxQuoteToIndex, parseUpstoxQuoteTo
 import { UpstoxApiError, type UpstoxQuoteEntry } from './upstoxTypes';
 import { setBoundedMapEntry } from '../utils/boundedCache';
 
-export const QUOTE_TTL_MS = 15_000;
+export const QUOTE_TTL_MS = 4_000;
+const FORCE_REFRESH_FLOOR_MS = 1_500;
 export const MAX_QUOTE_CACHE_ENTRIES = 150;
 const MAX_QUOTES_PER_BATCH = 100;
 
@@ -53,15 +54,17 @@ export async function fetchUpstoxBulkQuotes(params: {
   resolveKey: (symbol: string) => Promise<string | null>;
   quoteCache: Map<string, CachedQuoteEntry>;
   dynamicInstruments: Map<string, { instrumentKey: string; name: string }>;
+  forceRefresh?: boolean;
 }): Promise<ProviderResponse<Stock[]>> {
-  const { client, symbols, now, resolveKey, quoteCache, dynamicInstruments } = params;
+  const { client, symbols, now, resolveKey, quoteCache, dynamicInstruments, forceRefresh } = params;
+  const effectiveTtlMs = forceRefresh ? FORCE_REFRESH_FLOOR_MS : QUOTE_TTL_MS;
   const normalized = symbols.map((s) => s.trim().toUpperCase()).filter(Boolean);
   const resolved = new Map<string, Stock>();
   const toFetch: Array<{ symbol: string; key: string }> = [];
 
   for (const sym of normalized) {
     const hit = quoteCache.get(sym);
-    if (hit && now - hit.cachedAt < QUOTE_TTL_MS && hit.stock.providerAvailable !== false) {
+    if (hit && now - hit.cachedAt < effectiveTtlMs && hit.stock.providerAvailable !== false) {
       resolved.set(sym, annotateUpstoxStock(hit.stock, now, true));
       continue;
     }
@@ -120,11 +123,13 @@ export async function fetchUpstoxIndexQuotes(params: {
   client: UpstoxHttpClient;
   now: number;
   indexCache: Map<string, CachedIndexEntry>;
+  forceRefresh?: boolean;
 }): Promise<ProviderResponse<IndexData[]>> {
-  const { client, now, indexCache } = params;
+  const { client, now, indexCache, forceRefresh } = params;
+  const effectiveTtlMs = forceRefresh ? FORCE_REFRESH_FLOOR_MS : QUOTE_TTL_MS;
   const marketStatus = getIndianMarketStatus(now);
   const entries = Object.entries(INDICES_CATALOG);
-  if (entries.every(([sym]) => { const h = indexCache.get(sym); return h && now - h.cachedAt < QUOTE_TTL_MS; })) {
+  if (entries.every(([sym]) => { const h = indexCache.get(sym); return h && now - h.cachedAt < effectiveTtlMs; })) {
     const data = entries.map(([sym]) => indexCache.get(sym)!.index);
     return { available: true, data, metadata: data[0].dataStatus! };
   }

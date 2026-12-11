@@ -1,29 +1,33 @@
-import type { RefObject } from 'react';
+import type { MutableRefObject, RefObject } from 'react';
 import type { ExecuteOrderParams, TradingContextType } from '../../../features/virtual-trading/types/tradingContext';
 import { trackPaperTradeActivity } from '../../../lib/analytics';
 import { Order, Stock } from '../../../types/market';
 import { getIndianMarketStatus } from '../../../utils/marketHours';
 import { cancelOrder, OrderBookState, submitOrder } from '../../../utils/orderEngine';
+import { selectBestStockQuote, upsertStockQuote } from '../../../utils/portfolioQuotes';
 import { postAuthoritativeServerCancelOrder, postAuthoritativeServerOrder } from '../services/paperTradingApi';
 import type { TradingState } from './useTradingState';
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
-type Options = Pick<TradingState, 'stocks' | 'selectedStock' | 'planConfig' | 'openUpgradeModal' | 'user' | 'setLastExecutedOrder'> &
+type Options = Pick<TradingState, 'stocks' | 'setStocks' | 'selectedStock' | 'planConfig' | 'openUpgradeModal' | 'user' | 'setLastExecutedOrder'> &
   Pick<TradingContextType, 'addToast'> & {
     engineRef: RefObject<OrderBookState>;
     commitEngine: (patch: Partial<OrderBookState>) => void;
+    mutationSeqRef: MutableRefObject<number>;
+    inFlightMutationsRef: MutableRefObject<number>;
   };
 
 export function useOrderExecution({
-  stocks, selectedStock, planConfig, openUpgradeModal,
-  engineRef, commitEngine, user, addToast, setLastExecutedOrder,
+  stocks, setStocks, selectedStock, planConfig, openUpgradeModal,
+  engineRef, commitEngine, mutationSeqRef, inFlightMutationsRef,
+  user, addToast, setLastExecutedOrder,
 }: Options) {
   const executeOrder = (
     params: ExecuteOrderParams,
     opts: { silent?: boolean } = {}
   ): { success: boolean; message: string; order?: Order } => {
     const { symbol, action, product, orderType, exchange, quantity } = params;
-    const stock = stocks.find((s) => s.symbol === symbol) || (selectedStock.symbol === symbol ? selectedStock : undefined);
+    const stock = selectBestStockQuote(stocks, selectedStock, symbol, exchange);
     if (!stock || !Number.isFinite(stock.price) || !(stock.price > 0)) {
       return { success: false, message: 'Stock quote not available' };
     }
@@ -88,6 +92,7 @@ export function useOrderExecution({
       stock: stockWithBounds, now, marketStatus: currentMarketStatus, idempotencyKey,
     });
 
+    const orderSeq = ++mutationSeqRef.current;
     commitEngine({
       balance: result.state.balance,
       holdings: result.state.holdings,
@@ -96,8 +101,45 @@ export function useOrderExecution({
       executedOrderKeys: result.state.executedOrderKeys || [],
     });
 
-    if (user?.uid) {
-      void postAuthoritativeServerOrder({ order: orderPayload, idempotencyKey, commitEngine });
+    if (result.success) {
+      // Ensure HoldingsView has the stock quote immediately (0ms) even for search-discovered stocks.
+      setStocks((prev) => upsertStockQuote(prev, stockWithBounds));
+    }
+
+    if (user?.uid && result.success) {
+      inFlightMutationsRef.current += 1;
+      void postAuthoritativeServerOrder({
+        order: orderPayload,
+        idempotencyKey,
+        commitEngine,
+        shouldApplyState: () => mutationSeqRef.current === orderSeq,
+      })
+        .then((serverRes) => {
+          if (
+            serverRes.ok &&
+            serverRes.order?.status === 'EXECUTED' &&
+            typeof serverRes.order.executionPrice === 'number' &&
+            Number.isFinite(serverRes.order.executionPrice) &&
+            serverRes.order.executionPrice > 0
+          ) {
+            const fillPrice = serverRes.order.executionPrice;
+            const fillTs = serverRes.timestamp ?? Date.now();
+            setStocks((prev) =>
+              prev.map((s) =>
+                s.symbol.toUpperCase() === symbol.toUpperCase() &&
+                s.exchange === exchange &&
+                fillTs >= (s.fetchedAt ?? 0)
+                  ? { ...s, price: fillPrice, close: fillPrice, fetchedAt: fillTs }
+                  : s
+              )
+            );
+          } else if (!serverRes.ok && serverRes.status >= 400 && serverRes.message) {
+            addToast('Order could not be confirmed', serverRes.message, 'error');
+          }
+        })
+        .finally(() => {
+          inFlightMutationsRef.current = Math.max(0, inFlightMutationsRef.current - 1);
+        });
     }
     if (result.toast) {
       addToast(result.toast.title, result.toast.description, result.toast.type);
@@ -132,10 +174,18 @@ export function useOrderExecution({
   const cancelLimitOrder = (orderId: string) => {
     const cancelled = cancelOrder(engineRef.current, orderId, Date.now());
     if (!cancelled.cancelled) return;
+    const cancelSeq = ++mutationSeqRef.current;
     commitEngine({ balance: cancelled.state.balance, orders: cancelled.state.orders });
     trackPaperTradeActivity({ activityType: 'order_cancelled' });
     if (user?.uid) {
-      void postAuthoritativeServerCancelOrder({ orderId, commitEngine });
+      inFlightMutationsRef.current += 1;
+      void postAuthoritativeServerCancelOrder({
+        orderId,
+        commitEngine,
+        shouldApplyState: () => mutationSeqRef.current === cancelSeq,
+      }).finally(() => {
+        inFlightMutationsRef.current = Math.max(0, inFlightMutationsRef.current - 1);
+      });
     }
     if (cancelled.toast) {
       addToast(cancelled.toast.title, cancelled.toast.description, cancelled.toast.type);

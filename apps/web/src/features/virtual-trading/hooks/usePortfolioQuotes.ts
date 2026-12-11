@@ -1,9 +1,9 @@
-import { useEffect,type Dispatch,type SetStateAction } from 'react';
-import type { Holding,IntradayPosition,Order,Stock,Watchlist } from '../../../types/market';
-import { mergePortfolioQuote,portfolioQuoteSymbols } from '../../../utils/portfolioQuotes';
-import { fetchPortfolioQuote } from '../services/marketData';
+import { useEffect, type Dispatch, type SetStateAction } from 'react';
+import type { Holding, IntradayPosition, Order, Stock, Watchlist } from '../../../types/market';
+import { mergePortfolioQuote, portfolioQuoteSymbols } from '../../../utils/portfolioQuotes';
+import { fetchPortfolioQuote, fetchStocks } from '../services/marketData';
 
-const PORTFOLIO_QUOTE_POLL_MS = 15_000;
+const PORTFOLIO_QUOTE_POLL_MS = 5_000;
 
 export function usePortfolioQuotes(
   holdings: Holding[],
@@ -12,10 +12,11 @@ export function usePortfolioQuotes(
   setStocks: Dispatch<SetStateAction<Stock[]>>,
   watchlists: Watchlist[] = [],
   isMarketOpen = true,
-  enabled = true
+  enabled = true,
+  onQuotesUpdated?: (updatedAt: Date) => void
 ) {
   // Persisted trades and watchlists may refer to search results outside INITIAL_STOCKS.
-  // Restore those quotes independently of the default market-list endpoint.
+  // Restore and keep those quotes fresh in a single fast bulk call (avoiding fundamentals overhead).
   const portfolioSymbolsKey = JSON.stringify(
     portfolioQuoteSymbols(holdings, intradayPositions, orders, watchlists)
   );
@@ -39,23 +40,47 @@ export function usePortfolioQuotes(
       }
       running = true;
       try {
-        await Promise.allSettled(targets.map(async symbol => {
-          const data = await fetchPortfolioQuote(symbol, controller.signal);
-          if (!data) return;
-          if (!controller.signal.aborted && data.success && data.stock) {
-            loadedSymbols.add(symbol);
-            const quote = data.stock;
-            setStocks(previous => mergePortfolioQuote(previous, symbol, quote));
+        let updatedAny = false;
+        const missing = new Set(targets);
+        const batch = await fetchStocks({ symbols: targets, signal: controller.signal }).catch(() => null);
+        if (!controller.signal.aborted && batch?.success && Array.isArray(batch.stocks)) {
+          for (const quote of batch.stocks) {
+            const sym = quote.symbol.toUpperCase();
+            if (missing.has(sym) && Number.isFinite(quote.price) && quote.price > 0) {
+              loadedSymbols.add(sym);
+              missing.delete(sym);
+              updatedAny = true;
+              setStocks((previous) => mergePortfolioQuote(previous, sym, quote));
+            }
           }
-        }));
+        }
+        if (!controller.signal.aborted && missing.size > 0) {
+          await Promise.allSettled(
+            Array.from(missing).map(async (symbol) => {
+              const data = await fetchPortfolioQuote(symbol, controller.signal);
+              if (!data) return;
+              if (!controller.signal.aborted && data.success && data.stock) {
+                loadedSymbols.add(symbol);
+                updatedAny = true;
+                const quote = data.stock;
+                setStocks((previous) => mergePortfolioQuote(previous, symbol, quote));
+              }
+            })
+          );
+        }
+        if (!controller.signal.aborted && updatedAny) {
+          onQuotesUpdated?.(new Date());
+        }
         if (!isMarketOpen && loadedSymbols.size >= symbols.length && timer) {
           clearInterval(timer);
           timer = null;
         }
-      } finally { running = false; }
+      } finally {
+        running = false;
+      }
     };
     void refresh();
-    // Poll every 15s during live hours; when closed, retry only missing quotes until loaded.
+    // Poll every 5s during live hours; when closed, retry only missing quotes until loaded.
     timer = setInterval(() => {
       if (typeof document === 'undefined' || !document.hidden) {
         void refresh();
@@ -65,6 +90,5 @@ export function usePortfolioQuotes(
       controller.abort();
       if (timer) clearInterval(timer);
     };
-  }, [portfolioSymbolsKey, isMarketOpen, enabled]);
-
+  }, [portfolioSymbolsKey, isMarketOpen, enabled, setStocks, onQuotesUpdated]);
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, type MutableRefObject } from 'react';
 import { useIntradaySquareOff } from '../../../features/virtual-trading/hooks/useIntradaySquareOff';
 import type { TradingContextType } from '../../../features/virtual-trading/types/tradingContext';
 import { buildAuthenticatedHeaders } from '../../../lib/authSession';
@@ -27,7 +27,10 @@ type Options = Pick<
   | 'setWalletTransactions'
   | 'user'
 > &
-  Pick<TradingContextType, 'addToast' | 'marketStatus'>;
+  Pick<TradingContextType, 'addToast' | 'marketStatus'> & {
+    mutationSeqRef: MutableRefObject<number>;
+    inFlightMutationsRef: MutableRefObject<number>;
+  };
 
 export function useOrderEngine({
   intradayPositions,
@@ -48,6 +51,8 @@ export function useOrderEngine({
   user,
   addToast,
   marketStatus,
+  mutationSeqRef,
+  inFlightMutationsRef,
 }: Options) {
   const engineRef = useRef<OrderBookState>({
     balance,
@@ -98,6 +103,8 @@ export function useOrderEngine({
     if (!user?.uid) return;
     const syncTimer = setTimeout(async () => {
       try {
+        if (inFlightMutationsRef.current > 0) return;
+        const syncStartSeq = mutationSeqRef.current;
         const headers = await buildAuthenticatedHeaders();
         if (!headers.Authorization) return;
         const currentBook = engineRef.current;
@@ -115,6 +122,8 @@ export function useOrderEngine({
         });
         if (!r.ok) return;
         const data = await r.json();
+        // Never overwrite fresher local orders/mutations with an older sync snapshot
+        if (mutationSeqRef.current !== syncStartSeq || inFlightMutationsRef.current > 0) return;
         if (data?.success && data.state) {
           commitEngine({
             balance: data.state.balance,
@@ -139,7 +148,7 @@ export function useOrderEngine({
     }, 600);
 
     return () => clearTimeout(syncTimer);
-  }, [user?.uid, marketStatus.isOpen, commitEngine, addToast, setInitialBalance, setWalletTransactions]);
+  }, [user?.uid, marketStatus.isOpen, commitEngine, addToast, setInitialBalance, setWalletTransactions, mutationSeqRef, inFlightMutationsRef]);
 
   // Process SCHEDULED (AMO) and PENDING orders against authentic tradable quotes
   useEffect(() => {

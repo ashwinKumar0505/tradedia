@@ -181,7 +181,7 @@ export interface TradingContextType {
   lastLiveUpdate: Date | null;
   isRefreshingLive: boolean;
   marketDataFreshness: QuoteFreshness;
-  refreshLiveMarketData: () => Promise<void>;
+  refreshLiveMarketData: (forceRefresh?: boolean) => Promise<void>;
   fetchRealChart: (symbol: string, timeframe: Timeframe) => Promise<ChartPoint[] | null>;
 
   // Theme

@@ -1,4 +1,4 @@
-import React,{ createContext,useContext } from 'react';
+import React, { createContext, useContext, useMemo, useRef } from 'react';
 import { useAccountSync } from '../features/virtual-trading/hooks/useAccountSync';
 import {
   shouldFetchTradingMarketData,
@@ -24,6 +24,7 @@ import { useWalletActions } from '../features/virtual-trading/hooks/useWalletAct
 import { useWatchlistActions } from '../features/virtual-trading/hooks/useWatchlistActions';
 import { fetchRealChart } from '../features/virtual-trading/services/marketData';
 import type { TradingContextType } from '../features/virtual-trading/types/tradingContext';
+import { portfolioQuoteSymbols } from '../utils/portfolioQuotes';
 
 
 export const MAX_WALLET_LIMIT = 5000000;
@@ -31,12 +32,28 @@ const TradingContext = createContext<TradingContextType | undefined>(undefined);
 
 export const TradingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const state = useTradingState();
+  const mutationSeqRef = useRef(0);
+  const inFlightMutationsRef = useRef(0);
   const shouldFetchMarketData = shouldFetchTradingMarketData(state.pathname, Boolean(state.user));
-  const market = useMarketQuotes(
+  const extraQuoteSymbols = useMemo(() => {
+    const syms = portfolioQuoteSymbols(
+      state.holdings,
+      state.intradayPositions,
+      state.orders,
+      state.watchlists
+    );
+    if (state.selectedStock?.symbol && state.selectedStock.sector !== 'Index') {
+      const sel = state.selectedStock.symbol.toUpperCase();
+      if (!syms.includes(sel)) syms.push(sel);
+    }
+    return syms;
+  }, [state.holdings, state.intradayPositions, state.orders, state.watchlists, state.selectedStock]);
+  const { setLastLiveUpdate, ...publicMarket } = useMarketQuotes(
     state.setStocks,
     state.setIndices,
     state.pathname,
-    shouldFetchMarketData
+    shouldFetchMarketData,
+    extraQuoteSymbols
   );
   usePortfolioQuotes(
     state.holdings,
@@ -44,14 +61,15 @@ export const TradingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     state.orders,
     state.setStocks,
     state.watchlists,
-    market.marketStatus.isOpen,
-    shouldFetchMarketData
+    publicMarket.marketStatus.isOpen,
+    shouldFetchMarketData,
+    setLastLiveUpdate
   );
-  useAccountSync(state);
+  useAccountSync({ ...state, mutationSeqRef, inFlightMutationsRef });
   useTradingPersistence(state);
   const theme = useTheme(state);
   const notifications = useNotifications(state);
-  const options = { ...state, ...market, ...notifications };
+  const options = { ...state, ...publicMarket, ...notifications, mutationSeqRef, inFlightMutationsRef };
   const selection = useStockSelection(options);
   useQuoteDisplay(options);
   const engine = useOrderEngine(options);
@@ -108,7 +126,7 @@ export const TradingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       closeRazorpayCheckout: state.closeRazorpayCheckout,
       toasts: state.toasts,
       isDarkMode: state.isDarkMode,
-      ...market,
+      ...publicMarket,
       ...theme,
       ...notifications,
       ...selection,

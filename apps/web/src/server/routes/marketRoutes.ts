@@ -28,12 +28,14 @@ export function createMarketRouter(store: DurableStore = defaultStore): Router {
     });
   });
 
-  router.get('/market/indices', async (_req: Request, res: Response) => {
+  router.get('/market/indices', async (req: Request, res: Response) => {
     const now = Date.now();
     const marketStatus = getIndianMarketStatus(now);
+    const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true';
+    res.setHeader('Cache-Control', 'no-store');
     try {
       const provider = marketDataRegistry.getProviderForUseCase('stock_analytics');
-      const result = await provider.getIndexQuotes(now);
+      const result = await provider.getIndexQuotes(now, { forceRefresh });
       if (!result.available || !result.data || result.data.length === 0) {
         res.status(503).json({
           success: false, available: false, indices: [], marketStatus, freshness: 'UNAVAILABLE',
@@ -53,12 +55,18 @@ export function createMarketRouter(store: DurableStore = defaultStore): Router {
     }
   });
 
-  router.get('/stocks', async (_req: Request, res: Response) => {
+  router.get('/stocks', async (req: Request, res: Response) => {
     const now = Date.now();
     const marketStatus = getIndianMarketStatus(now);
+    const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true';
+    const rawSymbols = typeof req.query.symbols === 'string' ? req.query.symbols : '';
+    const requestedSymbols = rawSymbols
+      ? Array.from(new Set(rawSymbols.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean))).slice(0, 100)
+      : undefined;
+    res.setHeader('Cache-Control', 'no-store');
     try {
       const provider = marketDataRegistry.getProviderForUseCase('stock_analytics');
-      const result = await provider.getStockQuotes(undefined, now);
+      const result = await provider.getStockQuotes(requestedSymbols, now, { forceRefresh });
       if (!result.available || !result.data || result.data.length === 0) {
         res.status(503).json({
           success: false, available: false, stocks: [], marketStatus, freshness: 'UNAVAILABLE',
@@ -82,6 +90,8 @@ export function createMarketRouter(store: DurableStore = defaultStore): Router {
     const symbol = decodeURIComponent(req.params.symbol || '').trim().toUpperCase();
     const now = Date.now();
     const marketStatus = getIndianMarketStatus(now);
+    const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true';
+    res.setHeader('Cache-Control', 'no-store');
     if (!symbol) {
       res.status(400).json({ success: false, message: 'Stock symbol is required.' });
       return;
@@ -89,7 +99,7 @@ export function createMarketRouter(store: DurableStore = defaultStore): Router {
 
     try {
       const provider = marketDataRegistry.getProviderForUseCase('stock_analytics');
-      const result = await provider.getStockQuote(symbol, now);
+      const result = await provider.getStockQuote(symbol, now, { forceRefresh });
       if (!result.available || !result.data) {
         res.status(503).json({
           success: false, available: false, freshness: 'UNAVAILABLE', metadata: result.metadata, marketStatus,

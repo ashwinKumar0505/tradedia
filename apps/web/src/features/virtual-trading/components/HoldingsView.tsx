@@ -1,5 +1,5 @@
 import { ArrowUpRight,Briefcase,Search,Wallet } from 'lucide-react';
-import React,{ useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTrading } from '../../../context/TradingContext';
 import { formatINR } from '../../../utils/orderEngine';
 import { summarizePortfolio } from '../../../utils/portfolio';
@@ -9,11 +9,30 @@ const tone = (n: number) => n < 0 ? 'text-[#d84949] dark:text-red-400' : 'text-[
 
 export const HoldingsView: React.FC = () => {
   const { holdings, intradayPositions, stocks, orders, balance, selectStockBySymbol, openOrderModal,
-    setIsWalletModalOpen, setCurrentTab, isLiveConnected, lastLiveUpdate, marketStatus, marketDataFreshness } = useTrading();
+    setIsWalletModalOpen, setCurrentTab, isLiveConnected, lastLiveUpdate, marketStatus, marketDataFreshness,
+    refreshLiveMarketData } = useTrading();
   const [activeTab, setActiveTab] = useState<'delivery' | 'intraday'>(() => holdings.length === 0 && intradayPositions.length > 0 ? 'intraday' : 'delivery');
   const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    if (!marketStatus.isOpen) return;
+    const ageMs = lastLiveUpdate ? Date.now() - lastLiveUpdate.getTime() : Infinity;
+    if (ageMs >= 3_000) {
+      void refreshLiveMarketData(true);
+    }
+    // Refresh quotes once when opening Holdings during live market hours
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [marketStatus.isOpen]);
+
   const summary = summarizePortfolio(balance, holdings, intradayPositions, orders, stocks);
-  const hasQuote = (symbol: string, exchange: string) => stocks.some(s => s.symbol === symbol && s.exchange === exchange && Number.isFinite(s.price) && s.price > 0);
+  const findStock = (symbol: string, exchange: string) => {
+    const upper = symbol.toUpperCase();
+    return stocks.find(s => s.symbol.toUpperCase() === upper && s.exchange === exchange);
+  };
+  const hasQuote = (symbol: string, exchange: string) => {
+    const s = findStock(symbol, exchange);
+    return Boolean(s && Number.isFinite(s.price) && s.price > 0);
+  };
   const missingHoldings = holdings.some(h => !hasQuote(h.symbol, h.exchange));
   const missingPositions = intradayPositions.some(p => !hasQuote(p.symbol, p.exchange));
   const missingQuotes = missingHoldings || missingPositions;
@@ -77,7 +96,7 @@ export const HoldingsView: React.FC = () => {
           {['Stock', 'Quantity', 'Average price', 'Current price (LTP)', isDelivery ? 'Invested / Current value' : 'Margin used', 'Returns', ''].map((h, i) => <th key={i} className={`px-5 py-4 font-medium ${i === 0 ? 'text-left' : ''}`}>{h}</th>)}
         </tr></thead>
         <tbody className="divide-y divide-gray-100 dark:divide-gray-700">{filtered.map(row => {
-          const stock = stocks.find(s => s.symbol === row.symbol && s.exchange === row.exchange);
+          const stock = findStock(row.symbol, row.exchange);
           const price = stock?.price;
           const pnl = price === undefined ? undefined : (price - row.average) * row.quantity * (row.side === 'BUY' ? 1 : -1);
           return <tr key={row.key} className="hover:bg-gray-50 dark:hover:bg-[#20242F]">

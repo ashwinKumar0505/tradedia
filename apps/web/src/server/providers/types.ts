@@ -81,13 +81,17 @@ export interface ProviderResponse<T> {
   error?: string;
 }
 
+export interface QuoteFetchOptions {
+  forceRefresh?: boolean;
+}
+
 export interface MarketDataProvider {
   readonly id: ProviderId;
   getCapabilities(): ProviderCapabilities;
   searchStocks(query: string, limit?: number, now?: number): Promise<ProviderResponse<StockSearchItem[]>>;
-  getStockQuote(symbol: string, now?: number): Promise<ProviderResponse<Stock>>;
-  getStockQuotes(symbols?: string[], now?: number): Promise<ProviderResponse<Stock[]>>;
-  getIndexQuotes(now?: number): Promise<ProviderResponse<IndexData[]>>;
+  getStockQuote(symbol: string, now?: number, options?: QuoteFetchOptions): Promise<ProviderResponse<Stock>>;
+  getStockQuotes(symbols?: string[], now?: number, options?: QuoteFetchOptions): Promise<ProviderResponse<Stock[]>>;
+  getIndexQuotes(now?: number, options?: QuoteFetchOptions): Promise<ProviderResponse<IndexData[]>>;
   getHistoricalCandles(
     symbol: string,
     timeframe: Timeframe,

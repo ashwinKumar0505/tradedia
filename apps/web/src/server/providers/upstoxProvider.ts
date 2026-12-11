@@ -1,7 +1,7 @@
 import type { IndexData, MarketDepthItem, Stock, StockFundamentals, Timeframe } from '../../types/market';
 import { buildMarketDataMetadata } from '../../utils/marketHours';
 import { isSupportedSymbolFormat, NSE_SYMBOL_CATALOG, resolveCanonicalSymbol, resolveCatalogUpstoxInstrumentKey } from './symbolCatalog';
-import type { MarketDataProvider, ProviderCapabilities, ProviderChartPayload, ProviderResponse, StockSearchItem } from './types';
+import type { MarketDataProvider, ProviderCapabilities, ProviderChartPayload, ProviderResponse, QuoteFetchOptions, StockSearchItem } from './types';
 import { fetchUpstoxHistoricalChart, mergeUpstoxCandles, type CachedChartEntry } from './upstoxCandles';
 import { extractIsinFromInstrumentKey, fetchUpstoxFundamentals, resolveCatalogIsin, type CachedFundamentalsEntry } from './upstoxFundamentals';
 import { UpstoxHttpClient } from './upstoxHttpClient';
@@ -76,11 +76,12 @@ export class UpstoxMarketDataProvider implements MarketDataProvider {
     return buildMarketDataMetadata({ source: this.id, freshness: 'UNAVAILABLE', providerAvailable: false, now });
   }
 
-  async getStockQuotes(symbols = Object.keys(NSE_SYMBOL_CATALOG), now = Date.now()): Promise<ProviderResponse<Stock[]>> {
+  async getStockQuotes(symbols = Object.keys(NSE_SYMBOL_CATALOG), now = Date.now(), options?: QuoteFetchOptions): Promise<ProviderResponse<Stock[]>> {
     const res = await fetchUpstoxBulkQuotes({
       client: this.client, symbols, now,
       resolveKey: (sym) => this.resolveInstrumentKey(sym),
       quoteCache: this.authenticQuotes, dynamicInstruments: this.dynamicInstruments,
+      forceRefresh: options?.forceRefresh,
     });
     if (res.data) {
       res.data = res.data.map((s) => {
@@ -91,12 +92,12 @@ export class UpstoxMarketDataProvider implements MarketDataProvider {
     return res;
   }
 
-  async getStockQuote(rawSymbol: string, now = Date.now()): Promise<ProviderResponse<Stock>> {
+  async getStockQuote(rawSymbol: string, now = Date.now(), options?: QuoteFetchOptions): Promise<ProviderResponse<Stock>> {
     const symbol = rawSymbol.trim().toUpperCase();
     if (!isSupportedSymbolFormat(symbol)) {
       return { available: false, data: null, metadata: this.unavailableMeta(now), error: `Unsupported NSE symbol '${symbol}'.` };
     }
-    const batch = await this.getStockQuotes([symbol], now);
+    const batch = await this.getStockQuotes([symbol], now, options);
     const stock = batch.data?.[0] ?? null;
     if (!stock) {
       return { available: false, data: null, metadata: batch.metadata, error: batch.error || `Authentic market quote for ${symbol} is currently unavailable.` };
@@ -104,8 +105,8 @@ export class UpstoxMarketDataProvider implements MarketDataProvider {
     return { available: true, data: stock, metadata: stock.dataStatus! };
   }
 
-  async getIndexQuotes(now = Date.now()): Promise<ProviderResponse<IndexData[]>> {
-    return fetchUpstoxIndexQuotes({ client: this.client, now, indexCache: this.authenticIndices });
+  async getIndexQuotes(now = Date.now(), options?: QuoteFetchOptions): Promise<ProviderResponse<IndexData[]>> {
+    return fetchUpstoxIndexQuotes({ client: this.client, now, indexCache: this.authenticIndices, forceRefresh: options?.forceRefresh });
   }
 
   async getHistoricalCandles(rawSymbol: string, timeframe: Timeframe, now = Date.now()): Promise<ProviderResponse<ProviderChartPayload>> {

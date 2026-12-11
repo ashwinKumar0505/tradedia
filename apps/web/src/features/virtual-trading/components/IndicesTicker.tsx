@@ -117,7 +117,7 @@ export const IndicesTicker: React.FC = () => {
           </div>
 
           <button
-            onClick={() => refreshLiveMarketData()}
+            onClick={() => void refreshLiveMarketData(true)}
             disabled={isRefreshingLive}
             className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#20242F] text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors disabled:opacity-60 cursor-pointer active:scale-95"
             title={

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MutableRefObject } from 'react';
 import { exchangeFirebaseServerSession } from '../../../components/auth/authModalService';
 import {
   getActiveBearerToken,
@@ -29,12 +29,15 @@ type Options = Pick<
   | 'setIntradayPositions' | 'setOrders' | 'setExecutedOrderKeys'
   | 'setWatchlists' | 'setWalletTransactions' | 'setUsageQuota'
   | 'user' | 'isDarkMode'
->;
+> & {
+  mutationSeqRef?: MutableRefObject<number>;
+  inFlightMutationsRef?: MutableRefObject<number>;
+};
 
 export function useAccountSync({
   setUser, setBalance, setInitialBalance, setHoldings, setIntradayPositions,
   setOrders, setExecutedOrderKeys, setWatchlists, setWalletTransactions,
-  setUsageQuota, user, isDarkMode,
+  setUsageQuota, user, isDarkMode, mutationSeqRef, inFlightMutationsRef,
 }: Options) {
   const authoritativeSyncedUidRef = useRef<string | null>(null);
   const isDarkModeRef = useRef(isDarkMode);
@@ -54,14 +57,20 @@ export function useAccountSync({
       fallbackEmail?: string;
       fallbackProvider?: 'google' | 'email';
       fallbackAvatar?: string;
-    }
+    },
+    startSeq?: number
   ) => {
     const { profile, portfolio, usageQuota } = buildAuthoritativeUserProfileAndPortfolio({
       serverUser: serverAccount.user,
       serverLedger: serverAccount.ledger,
       ...fallbacks,
     });
-    applyPortfolioSnapshot(portfolioSetters, portfolio, profile.uid, isDarkModeRef.current);
+    const hasNewerLocalMutation =
+      (startSeq !== undefined && mutationSeqRef && mutationSeqRef.current !== startSeq) ||
+      Boolean(inFlightMutationsRef && inFlightMutationsRef.current > 0);
+    if (!hasNewerLocalMutation) {
+      applyPortfolioSnapshot(portfolioSetters, portfolio, profile.uid, isDarkModeRef.current);
+    }
     setUser(profile);
     setUsageQuota(usageQuota);
     authoritativeSyncedUidRef.current = profile.uid ?? serverAccount.user.uid;
@@ -75,6 +84,7 @@ export function useAccountSync({
       return;
     }
     let cancelled = false;
+    const startSeq = mutationSeqRef?.current ?? 0;
     fetchAuthoritativeAccountProfile()
       .then((serverAccount) => {
         if (cancelled || !serverAccount) return;
@@ -83,7 +93,7 @@ export function useAccountSync({
           fallbackEmail: user.email,
           fallbackProvider: user.authProvider,
           fallbackAvatar: user.avatar,
-        });
+        }, startSeq);
       })
       .catch(() => {});
 
@@ -117,6 +127,7 @@ export function useAccountSync({
           token = (await getActiveBearerToken()) || idToken;
         }
 
+        const startSeq = mutationSeqRef?.current ?? 0;
         const serverAccount = await fetchAuthoritativeAccountProfile(token);
         if (serverAccount) {
           applyServerAccount(serverAccount, {
@@ -124,7 +135,7 @@ export function useAccountSync({
             fallbackEmail: fbUser.email || '',
             fallbackProvider: provider,
             fallbackAvatar: fbUser.photoURL || undefined,
-          });
+          }, startSeq);
           return;
         }
 
@@ -142,7 +153,12 @@ export function useAccountSync({
             fallbackAvatar: fbUser.photoURL || undefined,
           });
 
-        applyPortfolioSnapshot(portfolioSetters, resolvedPortfolio, fbUser.uid, isDarkModeRef.current);
+        const hasNewerLocalMutation =
+          (mutationSeqRef && mutationSeqRef.current !== startSeq) ||
+          Boolean(inFlightMutationsRef && inFlightMutationsRef.current > 0);
+        if (!hasNewerLocalMutation) {
+          applyPortfolioSnapshot(portfolioSetters, resolvedPortfolio, fbUser.uid, isDarkModeRef.current);
+        }
         setUser(restoredProfile);
         try { localStorage.setItem('mypaper_user_v2', JSON.stringify(restoredProfile)); } catch {}
         if (data.usage) {

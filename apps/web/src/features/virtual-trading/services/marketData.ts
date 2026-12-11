@@ -61,8 +61,9 @@ export async function fetchRealChart(
   return result.available ? result.points : null;
 }
 
-export async function fetchIndices() {
-  const response = await fetch('/api/market/indices');
+export async function fetchIndices(options?: { forceRefresh?: boolean }) {
+  const query = options?.forceRefresh ? '?refresh=1' : '';
+  const response = await fetch(`/api/market/indices${query}`, { cache: 'no-store' });
   if (!response.ok) return null;
   return response.json() as Promise<{
     success: boolean;
@@ -72,8 +73,23 @@ export async function fetchIndices() {
   }>;
 }
 
-export async function fetchStocks() {
-  const response = await fetch('/api/stocks');
+export async function fetchStocks(options?: {
+  symbols?: string[];
+  forceRefresh?: boolean;
+  signal?: AbortSignal;
+}) {
+  const params = new URLSearchParams();
+  if (options?.symbols && options.symbols.length > 0) {
+    params.set('symbols', options.symbols.join(','));
+  }
+  if (options?.forceRefresh) {
+    params.set('refresh', '1');
+  }
+  const qs = params.toString();
+  const response = await fetch(`/api/stocks${qs ? `?${qs}` : ''}`, {
+    cache: 'no-store',
+    signal: options?.signal,
+  });
   if (!response.ok) return null;
   return response.json() as Promise<{
     success: boolean;
@@ -83,8 +99,12 @@ export async function fetchStocks() {
   }>;
 }
 
-export async function fetchPortfolioQuote(symbol: string, signal: AbortSignal) {
-  const response = await fetch(`/api/stocks/${encodeURIComponent(symbol)}`, { signal });
+export async function fetchPortfolioQuote(symbol: string, signal?: AbortSignal, forceRefresh = false) {
+  const query = forceRefresh ? '?refresh=1' : '';
+  const response = await fetch(`/api/stocks/${encodeURIComponent(symbol)}${query}`, {
+    signal,
+    cache: 'no-store',
+  });
   if (!response.ok) return null;
   return response.json() as Promise<{
     success: boolean;

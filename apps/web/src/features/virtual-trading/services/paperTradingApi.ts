@@ -149,48 +149,52 @@ export function postAuthoritativeWalletReset(params: {
   );
 }
 
+export interface OrderMutationResult {
+  ok: boolean;
+  status: number;
+  message?: string;
+  order?: Order;
+  state?: ServerTradingLedgerState;
+  timestamp?: number;
+}
+
+type OrderCommitOptions = {
+  commitEngine?: (patch: Partial<OrderBookState>) => void;
+  shouldApplyState?: () => boolean;
+};
+
 async function postOrderMutation(
   endpoint: string,
   body: Record<string, unknown>,
-  commitEngine: (patch: Partial<OrderBookState>) => void
-): Promise<void> {
+  { commitEngine, shouldApplyState }: OrderCommitOptions
+): Promise<OrderMutationResult> {
   try {
     const res = await fetchWithAuthRetry(endpoint, { method: 'POST', body: JSON.stringify(body) });
-    if (!res || !res.ok) return;
-    const serverRes = (await res.json()) as { state?: ServerTradingLedgerState };
-    if (serverRes?.state) {
+    if (!res) return { ok: false, status: 401 };
+    const data = (await res.json().catch(() => ({}))) as Omit<OrderMutationResult, 'ok' | 'status'> & { success?: boolean };
+    if (data?.state && commitEngine && (!shouldApplyState || shouldApplyState())) {
       commitEngine({
-        balance: serverRes.state.balance,
-        holdings: serverRes.state.holdings,
-        positions: serverRes.state.positions,
-        orders: serverRes.state.orders,
-        executedOrderKeys: serverRes.state.executedOrderKeys || [],
+        balance: data.state.balance,
+        holdings: data.state.holdings,
+        positions: data.state.positions,
+        orders: data.state.orders,
+        executedOrderKeys: data.state.executedOrderKeys || [],
       });
     }
+    return { ok: Boolean(res.ok && data.success !== false), status: res.status, message: data.message, order: data.order, state: data.state, timestamp: data.timestamp };
   } catch {
-    // Ignore background order sync network error
+    return { ok: false, status: 0 };
   }
 }
 
-export function postAuthoritativeServerOrder(params: {
-  order: PlaceOrderInput;
-  idempotencyKey: string;
-  commitEngine: (patch: Partial<OrderBookState>) => void;
-}): Promise<void> {
-  return postOrderMutation(
-    '/api/paper-trading/orders',
-    { order: params.order, idempotencyKey: params.idempotencyKey },
-    params.commitEngine
-  );
+export function postAuthoritativeServerOrder(
+  params: OrderCommitOptions & { order: PlaceOrderInput; idempotencyKey: string }
+): Promise<OrderMutationResult> {
+  return postOrderMutation('/api/paper-trading/orders', { order: params.order, idempotencyKey: params.idempotencyKey }, params);
 }
 
-export function postAuthoritativeServerCancelOrder(params: {
-  orderId: string;
-  commitEngine: (patch: Partial<OrderBookState>) => void;
-}): Promise<void> {
-  return postOrderMutation(
-    `/api/paper-trading/orders/${encodeURIComponent(params.orderId)}/cancel`,
-    {},
-    params.commitEngine
-  );
+export function postAuthoritativeServerCancelOrder(
+  params: OrderCommitOptions & { orderId: string }
+): Promise<OrderMutationResult> {
+  return postOrderMutation(`/api/paper-trading/orders/${encodeURIComponent(params.orderId)}/cancel`, {}, params);
 }
