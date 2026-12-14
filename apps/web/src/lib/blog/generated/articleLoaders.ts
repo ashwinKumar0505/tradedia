@@ -2,6 +2,10 @@
 import type { BlogPostFull } from '../types';
 
 const ARTICLE_LOADERS: Record<string, () => Promise<BlogPostFull>> = {
+  "best-paper-trading-platforms-in-india": () => import('./articles/best-paper-trading-platforms-in-india').then((m) => m.default),
+  "best-free-stock-screeners-in-india": () => import('./articles/best-free-stock-screeners-in-india').then((m) => m.default),
+  "chart-patterns-cheat-sheet-guide": () => import('./articles/chart-patterns-cheat-sheet-guide').then((m) => m.default),
+  "complete-guide-to-paper-trading-in-india": () => import('./articles/complete-guide-to-paper-trading-in-india').then((m) => m.default),
   "practise-stock-trading-without-real-money": () => import('./articles/practise-stock-trading-without-real-money').then((m) => m.default),
   "paper-trading-vs-real-trading": () => import('./articles/paper-trading-vs-real-trading').then((m) => m.default),
   "ai-stock-screener-for-swing-trading": () => import('./articles/ai-stock-screener-for-swing-trading').then((m) => m.default),

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-labelledby="loop-title loop-desc">
+  <title id="loop-title">Structured Four-Stage Paper Trading Learning Loop</title>
+  <desc id="loop-desc">Four connected educational stages showing how Indian beginners learn paper trading: Stage 1 Account Setup and NSE Basics, Stage 2 Study Chart Patterns and Screen Stocks, Stage 3 Execute Virtual Orders with Sizing and Charges, and Stage 4 Review Metrics and Journal.</desc>
+  <defs>
+    <linearGradient id="loopBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1410" />
+      <stop offset="100%" stop-color="#111F19" />
+    </linearGradient>
+    <marker id="loopArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#00D09C" />
+    </marker>
+  </defs>
+
+  <rect width="880" height="340" rx="20" fill="url(#loopBg)" stroke="#20332A" stroke-width="2" />
+  <text x="440" y="40" text-anchor="middle" fill="#E9F2EE" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="20" font-weight="800">The 4-Stage Paper Trading Learning Loop on Tradedia</text>
+  <text x="440" y="62" text-anchor="middle" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13">Turn virtual capital into a repeatable NSE equity study system instead of random clicks</text>
+
+  <!-- Stage 1 -->
+  <g transform="translate(26, 94)">
+    <rect width="186" height="178" rx="14" fill="#0F1C16" stroke="#00D09C" stroke-opacity="0.45" stroke-width="1.5" />
+    <rect x="14" y="14" width="66" height="22" rx="11" fill="#00D09C" fill-opacity="0.14" />
+    <text x="47" y="29" text-anchor="middle" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="800">STAGE 01</text>
+    <text x="14" y="58" fill="#E9F2EE" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="14" font-weight="800">Account &amp; Basics</text>
+    <text x="14" y="80" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5">• ₹1L Free Virtual Cash</text>
+    <text x="14" y="100" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5">• NSE Timings &amp; Watchlist</text>
+    <text x="14" y="120" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5">• Delivery (CNC) &amp; Costs</text>
+    <text x="14" y="156" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">Free Starter Setup</text>
+  </g>
+
+  <line x1="214" y1="183" x2="236" y2="183" stroke="#00D09C" stroke-width="2" marker-end="url(#loopArrow)" />
+
+  <!-- Stage 2 -->
+  <g transform="translate(240, 94)">
+    <rect width="186" height="178" rx="14" fill="#0F1C16" stroke="#20332A" stroke-width="1.5" />
+    <rect x="14" y="14" width="66" height="22" rx="11" fill="#00D09C" fill-opacity="0.14" />
+    <text x="47" y="29" text-anchor="middle" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="800">STAGE 02</text>
+    <text x="14" y="58" fill="#E9F2EE" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="14" font-weight="800">Patterns &amp; Scans</text>
+    <text x="14" y="80" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5">• Candlesticks &amp; S/R</text>
+    <text x="14" y="100" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5">• Daily EOD Swing Scans</text>
+    <text x="14" y="120" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5">• Check 2-Yr Backtests</text>
+    <text x="14" y="156" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">Learn + AI Screener</text>
+  </g>
+
+  <line x1="428" y1="183" x2="450" y2="183" stroke="#00D09C" stroke-width="2" marker-end="url(#loopArrow)" />
+
+  <!-- Stage 3 -->
+  <g transform="translate(454, 94)">
+    <rect width="186" height="178" rx="14" fill="#0F1C16" stroke="#20332A" stroke-width="1.5" />
+    <rect x="14" y="14" width="66" height="22" rx="11" fill="#00D09C" fill-opacity="0.14" />
+    <text x="47" y="29" text-anchor="middle" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="800">STAGE 03</text>
+    <text x="14" y="58" fill="#E9F2EE" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="14" font-weight="800">Virtual Execution</text>
+    <text x="14" y="80" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5">• CNC Market, Limit, SL</text>
+    <text x="14" y="100" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5">• 1%–2% Risk Sizing</text>
+    <text x="14" y="120" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5">• STT, GST &amp; DP Costs</text>
+    <text x="14" y="156" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">Paper Trading Desk</text>
+  </g>
+
+  <line x1="642" y1="183" x2="664" y2="183" stroke="#00D09C" stroke-width="2" marker-end="url(#loopArrow)" />
+
+  <!-- Stage 4 -->
+  <g transform="translate(668, 94)">
+    <rect width="186" height="178" rx="14" fill="#0F1C16" stroke="#20332A" stroke-width="1.5" />
+    <rect x="14" y="14" width="66" height="22" rx="11" fill="#00D09C" fill-opacity="0.14" />
+    <text x="47" y="29" text-anchor="middle" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="800">STAGE 04</text>
+    <text x="14" y="58" fill="#E9F2EE" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="14" font-weight="800">Audit &amp; Refine</text>
+    <text x="14" y="80" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5">• Net P&amp;L vs Gross P&amp;L</text>
+    <text x="14" y="100" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5">• Risk-Reward &amp; DD</text>
+    <text x="14" y="120" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5">• Rule Adherence Score</text>
+    <text x="14" y="156" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">Journal + Calculator</text>
+  </g>
+
+  <!-- Feedback loop arc -->
+  <path d="M 761 274 L 761 296 L 119 296 L 119 278" fill="none" stroke="#00D09C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#loopArrow)" />
+  <rect x="332" y="285" width="216" height="22" rx="11" fill="#0B1410" stroke="#20332A" />
+  <text x="440" y="300" text-anchor="middle" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="600">Review every 20 trades &amp; iterate</text>
+
+  <text x="440" y="328" text-anchor="middle" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11">Tradedia Educational Workflow · 100% virtual capital for Indian equity learning</text>
+</svg>

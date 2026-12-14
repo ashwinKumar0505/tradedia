@@ -167,6 +167,34 @@ return (
               Blog
             </AppLink>
             <AppLink
+              href="/blog/best-paper-trading-platforms-in-india"
+              onClick={() => trackFooterGuide('/blog/best-paper-trading-platforms-in-india')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Best Paper Trading Platforms
+            </AppLink>
+            <AppLink
+              href="/blog/complete-guide-to-paper-trading-in-india"
+              onClick={() => trackFooterGuide('/blog/complete-guide-to-paper-trading-in-india')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Learn Paper Trading Guide
+            </AppLink>
+            <AppLink
+              href="/blog/best-free-stock-screeners-in-india"
+              onClick={() => trackFooterGuide('/blog/best-free-stock-screeners-in-india')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Best Free Stock Screeners
+            </AppLink>
+            <AppLink
+              href="/blog/chart-patterns-cheat-sheet-guide"
+              onClick={() => trackFooterGuide('/blog/chart-patterns-cheat-sheet-guide')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Chart Patterns Cheat Sheet
+            </AppLink>
+            <AppLink
               href="/blog/practise-stock-trading-without-real-money"
               onClick={() => trackFooterGuide('/blog/practise-stock-trading-without-real-money')}
               className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"

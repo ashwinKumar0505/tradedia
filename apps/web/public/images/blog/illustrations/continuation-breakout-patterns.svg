@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" width="880" height="500" role="img" aria-labelledby="cont-title cont-desc">
+  <title id="cont-title">Continuation and Breakout Chart Patterns Cheat Sheet</title>
+  <desc id="cont-desc">Four-panel diagram illustrating Bullish Flag, Bullish Pennant, Ascending Triangle, and Symmetrical Triangle continuation and breakout chart patterns with boundary trendlines and breakout arrows.</desc>
+  <defs>
+    <linearGradient id="contBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1410" />
+      <stop offset="100%" stop-color="#111F19" />
+    </linearGradient>
+    <marker id="cArrowGreen" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#00D09C" />
+    </marker>
+    <marker id="cArrowRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F87171" />
+    </marker>
+  </defs>
+
+  <rect width="880" height="500" rx="20" fill="url(#contBg)" stroke="#20332A" stroke-width="2" />
+  <text x="440" y="38" text-anchor="middle" fill="#E9F2EE" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="20" font-weight="800">Continuation &amp; Breakout Patterns Cheat Sheet</text>
+  <text x="440" y="60" text-anchor="middle" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13">Consolidation zones that compress price before trend continuation or bilateral expansion</text>
+
+  <!-- Panel 1: Bullish Flag -->
+  <g transform="translate(28, 82)">
+    <rect width="400" height="184" rx="14" fill="#0F1C16" stroke="#20332A" stroke-width="1.5" />
+    <text x="18" y="28" fill="#E9F2EE" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="14" font-weight="800">Bullish Flag</text>
+    <rect x="274" y="12" width="110" height="22" rx="11" fill="#00D09C" fill-opacity="0.14" stroke="#00D09C" stroke-opacity="0.4" />
+    <text x="329" y="27" text-anchor="middle" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="700">CONTINUATION</text>
+    <!-- Flag channel -->
+    <line x1="126" y1="68" x2="276" y2="96" stroke="#00D09C" stroke-width="1.5" stroke-dasharray="5 4" />
+    <line x1="126" y1="108" x2="276" y2="136" stroke="#9AB0A5" stroke-width="1.4" stroke-dasharray="5 4" />
+    <polyline points="54,158 134,74 170,114 206,84 242,126 268,96" fill="none" stroke="#E9F2EE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="268" y1="96" x2="340" y2="48" stroke="#00D09C" stroke-width="2.8" marker-end="url(#cArrowGreen)" />
+    <text x="72" y="120" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Flagpole</text>
+    <text x="18" y="175" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Volume shrinks inside channel, expands on breakout</text>
+  </g>
+
+  <!-- Panel 2: Bullish Pennant -->
+  <g transform="translate(452, 82)">
+    <rect width="400" height="184" rx="14" fill="#0F1C16" stroke="#20332A" stroke-width="1.5" />
+    <text x="18" y="28" fill="#E9F2EE" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="14" font-weight="800">Bullish Pennant</text>
+    <rect x="274" y="12" width="110" height="22" rx="11" fill="#00D09C" fill-opacity="0.14" stroke="#00D09C" stroke-opacity="0.4" />
+    <text x="329" y="27" text-anchor="middle" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="700">CONTINUATION</text>
+    <!-- Converging pennant lines -->
+    <line x1="130" y1="66" x2="288" y2="98" stroke="#00D09C" stroke-width="1.5" stroke-dasharray="5 4" />
+    <line x1="130" y1="130" x2="288" y2="98" stroke="#9AB0A5" stroke-width="1.4" stroke-dasharray="5 4" />
+    <polyline points="50,160 134,70 174,118 214,84 246,108 268,94" fill="none" stroke="#E9F2EE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="268" y1="94" x2="344" y2="48" stroke="#00D09C" stroke-width="2.8" marker-end="url(#cArrowGreen)" />
+    <text x="72" y="122" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Impulse Leg</text>
+    <text x="18" y="175" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Tight converging coil after rapid rally</text>
+  </g>
+
+  <!-- Panel 3: Ascending Triangle -->
+  <g transform="translate(28, 282)">
+    <rect width="400" height="184" rx="14" fill="#0F1C16" stroke="#20332A" stroke-width="1.5" />
+    <text x="18" y="28" fill="#E9F2EE" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="14" font-weight="800">Ascending Triangle</text>
+    <rect x="262" y="12" width="122" height="22" rx="11" fill="#00D09C" fill-opacity="0.14" stroke="#00D09C" stroke-opacity="0.4" />
+    <text x="323" y="27" text-anchor="middle" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="700">BULLISH BREAKOUT</text>
+    <line x1="48" y1="78" x2="340" y2="78" stroke="#00D09C" stroke-width="1.6" stroke-dasharray="5 4" />
+    <line x1="76" y1="154" x2="310" y2="78" stroke="#9AB0A5" stroke-width="1.5" stroke-dasharray="5 4" />
+    <polyline points="42,148 92,78 134,134 180,78 218,108 262,78" fill="none" stroke="#E9F2EE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="262" y1="78" x2="338" y2="44" stroke="#00D09C" stroke-width="2.8" marker-end="url(#cArrowGreen)" />
+    <text x="340" y="70" text-anchor="end" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Flat Resistance</text>
+    <text x="208" y="142" fill="#9AB0A5" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Higher Lows</text>
+    <text x="18" y="175" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Buyers press higher against repeated supply ceiling</text>
+  </g>
+
+  <!-- Panel 4: Symmetrical Triangle (Bilateral) -->
+  <g transform="translate(452, 282)">
+    <rect width="400" height="184" rx="14" fill="#0F1C16" stroke="#20332A" stroke-width="1.5" />
+    <text x="18" y="28" fill="#E9F2EE" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="14" font-weight="800">Symmetrical Triangle</text>
+    <rect x="260" y="12" width="124" height="22" rx="11" fill="#38BDF8" fill-opacity="0.14" stroke="#38BDF8" stroke-opacity="0.45" />
+    <text x="322" y="27" text-anchor="middle" fill="#38BDF8" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="700">BILATERAL BREAKOUT</text>
+    <line x1="56" y1="54" x2="316" y2="104" stroke="#9AB0A5" stroke-width="1.5" stroke-dasharray="5 4" />
+    <line x1="56" y1="154" x2="316" y2="104" stroke="#9AB0A5" stroke-width="1.5" stroke-dasharray="5 4" />
+    <polyline points="42,118 82,60 132,138 184,80 226,120 264,96" fill="none" stroke="#E9F2EE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="264" y1="96" x2="342" y2="54" stroke="#00D09C" stroke-width="2.6" marker-end="url(#cArrowGreen)" />
+    <line x1="264" y1="108" x2="342" y2="152" stroke="#F87171" stroke-width="2.6" marker-end="url(#cArrowRed)" />
+    <text x="352" y="58" fill="#00D09C" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10" font-weight="700">Up</text>
+    <text x="352" y="156" fill="#F87171" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10" font-weight="700">Down</text>
+    <text x="18" y="175" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Wait for confirmed close outside either boundary</text>
+  </g>
+
+  <text x="440" y="486" text-anchor="middle" fill="#7F9C8E" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11">Tradedia Educational Illustration · Idealized continuation &amp; breakout structures (always confirm with close &amp; volume)</text>
+</svg>

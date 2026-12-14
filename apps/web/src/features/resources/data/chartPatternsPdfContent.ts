@@ -172,6 +172,12 @@ export const CHART_PATTERNS_PDF_CONTENT = {
       ctaLabel: 'Explore Guess the Chart',
     },
     {
+      href: '/blog/chart-patterns-cheat-sheet-guide',
+      title: 'Chart Patterns Cheat Sheet Guide',
+      description: 'Read our complete Dec 2026 web cheat sheet covering reversal, continuation, and breakout confirmation rules.',
+      ctaLabel: 'Read the cheat sheet guide',
+    },
+    {
       href: '/blog/how-to-read-candlestick-charts',
       title: 'How to Read Candlestick Charts',
       description: 'A beginner article covering OHLC anatomy, Doji, Hammer, Engulfing and Star patterns.',

@@ -55,6 +55,10 @@ import { createProductionPageMiddleware } from '../server/seo/seoRoutes';
 import { DurableStore } from '../server/storage/durableStore';
 
 const EXPECTED_SLUGS = [
+  'best-paper-trading-platforms-in-india',
+  'best-free-stock-screeners-in-india',
+  'chart-patterns-cheat-sheet-guide',
+  'complete-guide-to-paper-trading-in-india',
   'practise-stock-trading-without-real-money',
   'paper-trading-vs-real-trading',
   'ai-stock-screener-for-swing-trading',
@@ -179,16 +183,16 @@ Intro paragraph with [safe link](/paper-trading-india) and [bad](javascript:aler
   assert.throws(() => compileBlogMarkdownFile(sample.replace('Tradedia', 'TradeDia'), 'bad-brand.md'));
 });
 
-test('all five published blog articles have valid metadata, unique SEO tags, verified assets, and complete content', () => {
+test('all nine published blog articles have valid metadata, unique SEO tags, verified assets, and complete content', () => {
   const posts = getPublishedBlogPosts();
-  assert.equal(posts.length, 5);
+  assert.equal(posts.length, EXPECTED_SLUGS.length);
   assert.deepEqual(
     new Set(posts.map((p) => p.slug)),
     new Set(EXPECTED_SLUGS)
   );
 
   const featured = getFeaturedBlogPost();
-  assert.equal(featured?.slug, 'practise-stock-trading-without-real-money');
+  assert.equal(featured?.slug, 'best-paper-trading-platforms-in-india');
   assert.equal(getRecentBlogPosts(3).length, 3);
 
   const seoTitles = new Set<string>();
@@ -218,11 +222,11 @@ test('all five published blog articles have valid metadata, unique SEO tags, ver
     assert.ok(getRelatedBlogPosts(slug, 3).length === 3);
   }
 
-  assert.equal(seoTitles.size, 5);
-  assert.equal(seoDescriptions.size, 5);
-  assert.equal(getAllServerBlogArticles().length, 5);
+  assert.equal(seoTitles.size, EXPECTED_SLUGS.length);
+  assert.equal(seoDescriptions.size, EXPECTED_SLUGS.length);
+  assert.equal(getAllServerBlogArticles().length, EXPECTED_SLUGS.length);
 
-  // Verify Article 5 embeds original SVG illustrations that exist on disk
+  // Verify embedded SVG illustrations exist on disk for candlestick, chart patterns cheat sheet, and paper trading guides
   const candleArticle = getServerBlogArticle('how-to-read-candlestick-charts');
   assert.ok(candleArticle);
   for (const svgName of [
@@ -237,9 +241,28 @@ test('all five published blog articles have valid metadata, unique SEO tags, ver
       `Missing SVG on disk: ${svgName}`
     );
   }
+
+  const cheatSheetArticle = getServerBlogArticle('chart-patterns-cheat-sheet-guide');
+  assert.ok(cheatSheetArticle);
+  for (const svgName of ['reversal-chart-patterns.svg', 'continuation-breakout-patterns.svg']) {
+    assert.ok(cheatSheetArticle.html.includes(svgName), `Expected ${svgName} in cheat sheet guide`);
+    assert.ok(
+      fs.existsSync(path.resolve(process.cwd(), 'public/images/blog/illustrations', svgName)),
+      `Missing SVG on disk: ${svgName}`
+    );
+  }
+
+  const paperGuideArticle = getServerBlogArticle('complete-guide-to-paper-trading-in-india');
+  assert.ok(paperGuideArticle);
+  assert.ok(paperGuideArticle.html.includes('paper-trading-learning-loop.svg'));
+  assert.ok(
+    fs.existsSync(
+      path.resolve(process.cwd(), 'public/images/blog/illustrations/paper-trading-learning-loop.svg')
+    )
+  );
 });
 
-test('Express serves full SEO HTML for /blog and all five articles, omits meta keywords, and returns 404 for invalid slugs', async () => {
+test('Express serves full SEO HTML for /blog and all nine articles, omits meta keywords, and returns 404 for invalid slugs', async () => {
   const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8');
   const app = createExpressApp(new DurableStore({ inMemoryOnly: true }));
   app.use(

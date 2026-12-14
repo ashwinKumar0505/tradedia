@@ -150,6 +150,12 @@ export const SCREENER_LANDING_CONTENT: FeatureLandingContent = {
     subtitle: 'Learn how to interpret swing and 15-minute intraday screening signals responsibly.',
     links: [
       {
+        href: '/blog/best-free-stock-screeners-in-india',
+        title: 'Best Free Stock Screeners in India for 2026: Complete Comparison',
+        description: 'Compare top free Indian NSE technical, fundamental, and AI-assisted stock screeners side by side.',
+        ctaLabel: 'Compare Stock Screeners',
+      },
+      {
         href: '/blog/ai-stock-screener-for-swing-trading',
         title: 'How to Use an AI Stock Screener for Swing Trading in India',
         description: 'Step-by-step guide to filtering daily EOD NSE setups with moving averages, RSI, volume, and backtests.',

@@ -31,12 +31,12 @@ const article: BlogPostFull = {
     "Learn stock trading without investing money",
     "Free paper trading platform"
   ],
-  "featured": true,
+  "featured": false,
   "published": true,
   "relatedArticles": [
-    "paper-trading-vs-real-trading",
-    "how-to-read-candlestick-charts",
-    "ai-stock-screener-for-swing-trading"
+    "best-paper-trading-platforms-in-india",
+    "complete-guide-to-paper-trading-in-india",
+    "paper-trading-vs-real-trading"
   ],
   "keyTakeaways": [
     "Paper trading lets beginners practise buying and selling stocks using virtual money with zero financial loss.",

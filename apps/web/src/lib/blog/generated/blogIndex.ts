@@ -3,6 +3,179 @@ import type { BlogCategory, BlogPostSummary } from '../types';
 
 export const BLOG_POSTS: readonly BlogPostSummary[] = [
   {
+    "title": "Best Paper Trading Platforms & Websites in India (Dec 2026)",
+    "slug": "best-paper-trading-platforms-in-india",
+    "description": "An updated December 2026 comparison of the best paper trading platforms and websites in India — evaluating free virtual capital, NSE equity vs F&O support, Indian brokerage and tax modeling, and integrated learning tools.",
+    "excerpt": "Compare the top paper trading platforms and websites in India in December 2026 across free virtual capital, NSE cash equities vs options, statutory charges, and Tradedia.",
+    "category": "Paper Trading",
+    "tags": [
+      "best paper trading platform in india",
+      "best paper trading websites in india",
+      "paper trading india",
+      "virtual trading platforms",
+      "free paper trading india"
+    ],
+    "author": "Tradedia Editorial Team",
+    "publishedAt": "2026-12-14",
+    "updatedAt": "2026-12-14",
+    "coverImage": "/images/blog/best-paper-trading-platforms-in-india.webp",
+    "coverImageAlt": "Tradedia December 2026 comparison cover for Best Paper Trading Platforms and Websites in India showing virtual portfolio metrics and candlestick charts",
+    "coverImageWidth": 1200,
+    "coverImageHeight": 630,
+    "ogImage": "/images/blog/best-paper-trading-platforms-in-india-og.jpg",
+    "seoTitle": "Best Paper Trading Platforms & Websites India 2026 | Tradedia",
+    "seoDescription": "Compare the best paper trading platforms and websites in India (Dec 2026): free virtual capital, NSE equity vs F&O, realistic charges, and Tradedia.",
+    "primaryKeyword": "best paper trading platform in india",
+    "secondaryKeywords": [
+      "best paper trading websites in india",
+      "free paper trading platform india",
+      "paper trading india",
+      "virtual trading websites in india",
+      "best paper trading app india",
+      "nse paper trading simulator"
+    ],
+    "featured": true,
+    "published": true,
+    "relatedArticles": [
+      "complete-guide-to-paper-trading-in-india",
+      "practise-stock-trading-without-real-money",
+      "paper-trading-vs-real-trading"
+    ],
+    "wordCount": 2446,
+    "readingTime": 12,
+    "readingTimeLabel": "12 min read"
+  },
+  {
+    "title": "Best Free Stock Screeners in India for 2026: Complete Comparison",
+    "slug": "best-free-stock-screeners-in-india",
+    "description": "An updated December 2026 comparison of the best free stock screeners in India — comparing Tradedia, Screener.in, Chartink, TradingView, Tickertape, Trendlyne, and StockEdge for NSE swing, intraday, and fundamental research.",
+    "excerpt": "Compare the 7 best free stock screeners in India (December 2026) across NSE technical scans, AI-assisted swing and intraday setups, fundamental ratios, and backtesting.",
+    "category": "AI Stock Screener",
+    "tags": [
+      "best free stock screeners",
+      "best stock screeners in india",
+      "nse stock screener",
+      "ai stock screener india",
+      "technical stock screener"
+    ],
+    "author": "Tradedia Editorial Team",
+    "publishedAt": "2026-12-13",
+    "updatedAt": "2026-12-13",
+    "coverImage": "/images/blog/best-free-stock-screeners-in-india.webp",
+    "coverImageAlt": "Tradedia December 2026 comparison cover for Best Free Stock Screeners in India showing NIFTY 500 swing EOD, 15-minute intraday, and AI technical scoring interface",
+    "coverImageWidth": 1200,
+    "coverImageHeight": 630,
+    "ogImage": "/images/blog/best-free-stock-screeners-in-india-og.jpg",
+    "seoTitle": "Best Free Stock Screeners in India (Dec 2026) | Tradedia",
+    "seoDescription": "Compare the best free stock screeners in India (Dec 2026) for NSE swing, intraday, technical, and fundamental research — including Tradedia Screener.",
+    "primaryKeyword": "best free stock screeners",
+    "secondaryKeywords": [
+      "best stock screeners in india",
+      "free stock screener india",
+      "nse technical stock screener",
+      "swing trading stock screener india",
+      "intraday stock screener india",
+      "ai stock screener india"
+    ],
+    "featured": false,
+    "published": true,
+    "relatedArticles": [
+      "ai-stock-screener-for-swing-trading",
+      "intraday-stock-screener-guide",
+      "best-paper-trading-platforms-in-india"
+    ],
+    "wordCount": 2142,
+    "readingTime": 10,
+    "readingTimeLabel": "10 min read"
+  },
+  {
+    "title": "Chart Patterns Cheat Sheet: Reversal, Continuation & Breakout Guide",
+    "slug": "chart-patterns-cheat-sheet-guide",
+    "description": "A complete December 2026 trading chart patterns cheat sheet covering reversal, continuation, and bilateral breakout setups — with entry triggers, stop-loss invalidation, measured targets, volume rules, and a free printable PDF.",
+    "excerpt": "Quick-reference chart patterns cheat sheet (Dec 2026): master Double Tops, Double Bottoms, Head & Shoulders, Flags, Pennants, Rectangles, Triangles, and breakout confirmation.",
+    "category": "Chart Patterns",
+    "tags": [
+      "chart patterns cheat sheet",
+      "trading chart patterns",
+      "learn chart patterns",
+      "reversal patterns",
+      "continuation patterns",
+      "breakout patterns"
+    ],
+    "author": "Tradedia Editorial Team",
+    "publishedAt": "2026-12-12",
+    "updatedAt": "2026-12-12",
+    "coverImage": "/images/blog/chart-patterns-cheat-sheet-guide.webp",
+    "coverImageAlt": "Tradedia Chart Patterns Cheat Sheet cover showcasing Double Bottom, Head and Shoulders, Bullish Flag, and Ascending Triangle candlestick formations",
+    "coverImageWidth": 1200,
+    "coverImageHeight": 630,
+    "ogImage": "/images/blog/chart-patterns-cheat-sheet-guide-og.jpg",
+    "seoTitle": "Chart Patterns Cheat Sheet & Complete Guide 2026 | Tradedia",
+    "seoDescription": "Master bullish, bearish, reversal, continuation, and breakout chart patterns with this Dec 2026 cheat sheet covering entries, stop-loss, targets, and PDF.",
+    "primaryKeyword": "chart patterns cheat sheet",
+    "secondaryKeywords": [
+      "trading chart patterns",
+      "learn chart patterns",
+      "stock chart patterns for beginners",
+      "reversal and continuation chart patterns",
+      "bullish and bearish chart patterns",
+      "chart patterns pdf"
+    ],
+    "featured": false,
+    "published": true,
+    "relatedArticles": [
+      "how-to-read-candlestick-charts",
+      "complete-guide-to-paper-trading-in-india",
+      "best-free-stock-screeners-in-india"
+    ],
+    "wordCount": 1755,
+    "readingTime": 8,
+    "readingTimeLabel": "8 min read"
+  },
+  {
+    "title": "Learn Paper Trading in India: Complete Beginner to Strategy Guide",
+    "slug": "complete-guide-to-paper-trading-in-india",
+    "description": "A structured December 2026 curriculum to learn paper trading in India — covering how virtual NSE trading works, CNC vs MIS orders, testable equity strategies, key performance metrics, and risk-free practice on Tradedia.",
+    "excerpt": "Learn paper trading in India from scratch (Dec 2026): follow a 4-stage curriculum covering NSE orders, statutory charges, beginner strategies, performance metrics, and Tradedia.",
+    "category": "Paper Trading",
+    "tags": [
+      "learn paper trading",
+      "paper trading india",
+      "what is paper trading",
+      "paper trading strategies",
+      "virtual stock trading"
+    ],
+    "author": "Tradedia Editorial Team",
+    "publishedAt": "2026-12-11",
+    "updatedAt": "2026-12-11",
+    "coverImage": "/images/blog/complete-guide-to-paper-trading-in-india.webp",
+    "coverImageAlt": "Tradedia Learn Paper Trading in India roadmap cover showing four progressive stages from Order Basics and Chart Patterns to Virtual Execution and Trade Review",
+    "coverImageWidth": 1200,
+    "coverImageHeight": 630,
+    "ogImage": "/images/blog/complete-guide-to-paper-trading-in-india-og.jpg",
+    "seoTitle": "Learn Paper Trading in India: Complete 2026 Guide | Tradedia",
+    "seoDescription": "Learn paper trading in India step by step (Dec 2026): how virtual NSE trading works, order types, strategy testing, metrics, and risk-free Tradedia practice.",
+    "primaryKeyword": "learn paper trading",
+    "secondaryKeywords": [
+      "what is paper trading",
+      "paper trading india guide",
+      "how paper trading works in india",
+      "paper trading strategies for beginners",
+      "virtual stock trading curriculum",
+      "paper trading metrics"
+    ],
+    "featured": false,
+    "published": true,
+    "relatedArticles": [
+      "best-paper-trading-platforms-in-india",
+      "practise-stock-trading-without-real-money",
+      "paper-trading-vs-real-trading"
+    ],
+    "wordCount": 1703,
+    "readingTime": 8,
+    "readingTimeLabel": "8 min read"
+  },
+  {
     "title": "How to Practise Stock Trading Without Real Money in India",
     "slug": "practise-stock-trading-without-real-money",
     "description": "A practical beginner's guide to virtual stock trading in India — how simulated orders work, how to build a 7-day learning routine, and what paper trading can and cannot teach you.",
@@ -32,12 +205,12 @@ export const BLOG_POSTS: readonly BlogPostSummary[] = [
       "Learn stock trading without investing money",
       "Free paper trading platform"
     ],
-    "featured": true,
+    "featured": false,
     "published": true,
     "relatedArticles": [
-      "paper-trading-vs-real-trading",
-      "how-to-read-candlestick-charts",
-      "ai-stock-screener-for-swing-trading"
+      "best-paper-trading-platforms-in-india",
+      "complete-guide-to-paper-trading-in-india",
+      "paper-trading-vs-real-trading"
     ],
     "wordCount": 1721,
     "readingTime": 8,
@@ -116,9 +289,9 @@ export const BLOG_POSTS: readonly BlogPostSummary[] = [
     "featured": false,
     "published": true,
     "relatedArticles": [
+      "best-free-stock-screeners-in-india",
       "intraday-stock-screener-guide",
-      "how-to-read-candlestick-charts",
-      "practise-stock-trading-without-real-money"
+      "chart-patterns-cheat-sheet-guide"
     ],
     "wordCount": 1280,
     "readingTime": 6,
@@ -197,9 +370,9 @@ export const BLOG_POSTS: readonly BlogPostSummary[] = [
     "featured": false,
     "published": true,
     "relatedArticles": [
-      "practise-stock-trading-without-real-money",
-      "paper-trading-vs-real-trading",
-      "ai-stock-screener-for-swing-trading"
+      "chart-patterns-cheat-sheet-guide",
+      "complete-guide-to-paper-trading-in-india",
+      "best-free-stock-screeners-in-india"
     ],
     "wordCount": 1227,
     "readingTime": 6,
@@ -207,7 +380,7 @@ export const BLOG_POSTS: readonly BlogPostSummary[] = [
   }
 ];
 
-export const BLOG_LATEST_MODIFIED_ISO = "2026-11-29";
+export const BLOG_LATEST_MODIFIED_ISO = "2026-12-14";
 
 const SUMMARY_BY_SLUG = new Map<string, BlogPostSummary>(
   BLOG_POSTS.map((post) => [post.slug, post])

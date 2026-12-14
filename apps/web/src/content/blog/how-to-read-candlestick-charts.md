@@ -29,9 +29,9 @@ secondaryKeywords:
 featured: false
 published: true
 relatedArticles:
-  - "practise-stock-trading-without-real-money"
-  - "paper-trading-vs-real-trading"
-  - "ai-stock-screener-for-swing-trading"
+  - "chart-patterns-cheat-sheet-guide"
+  - "complete-guide-to-paper-trading-in-india"
+  - "best-free-stock-screeners-in-india"
 keyTakeaways:
   - "Every candlestick condenses four prices for a timeframe — Open, High, Low, and Close (OHLC) — into a visual real body and upper/lower wicks."
   - "Single-candle shapes (Doji, Hammer, Shooting Star) and multi-candle formations (Engulfing, Morning Star, Evening Star) illustrate shifts in buying and selling pressure."

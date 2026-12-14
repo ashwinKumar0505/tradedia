@@ -39,8 +39,8 @@ test('pattern catalog generates 21 unique slugs and exposes exactly 8 public fre
 test('dynamic sitemap includes only valid public canonical URLs and accurate lastmod values', () => {
   const entries = getSitemapEntries();
   const locs = entries.map((e) => e.loc);
-  assert.equal(entries.length, 40);
-  assert.equal(new Set(locs).size, 40);
+  assert.equal(entries.length, 44);
+  assert.equal(new Set(locs).size, 44);
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/paper-trading-india`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/stock-screener`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/swing-trading-stock-screener`));
@@ -60,11 +60,15 @@ test('dynamic sitemap includes only valid public canonical URLs and accurate las
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/help/nse-market-timings-and-amo`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/help/paper-trading-on-mobile`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog/best-paper-trading-platforms-in-india`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog/best-free-stock-screeners-in-india`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog/chart-patterns-cheat-sheet-guide`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog/complete-guide-to-paper-trading-in-india`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog/practise-stock-trading-without-real-money`));
   assert.equal(
     locs.filter((loc) => loc.startsWith(`${CANONICAL_ORIGIN}/blog/`)).length,
-    5,
-    'Must preserve exactly five published blog articles in sitemap'
+    9,
+    'Must include all nine published blog articles in sitemap'
   );
 
   for (const loc of locs) {
@@ -106,7 +110,7 @@ test('dynamic sitemap includes only valid public canonical URLs and accurate las
   const xml = renderSitemapXml(entries);
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.ok(xml.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
-  assert.equal((xml.match(/<url>/g) || []).length, 40);
+  assert.equal((xml.match(/<url>/g) || []).length, 44);
   assert.ok(!xml.includes('TradeDia'));
 });
 

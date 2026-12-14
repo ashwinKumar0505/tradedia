@@ -181,6 +181,18 @@ export const PAPER_TRADING_CONTENT: FeatureLandingContent = {
         ctaLabel: 'Read CNC vs MIS',
       },
       {
+        href: '/blog/best-paper-trading-platforms-in-india',
+        title: 'Best Paper Trading Platforms & Websites in India (Dec 2026)',
+        description: 'Compare free virtual capital, NSE equity vs F&O tools, Indian statutory charges, and browser simulators.',
+        ctaLabel: 'Compare Platforms',
+      },
+      {
+        href: '/blog/complete-guide-to-paper-trading-in-india',
+        title: 'Learn Paper Trading in India: Complete Beginner to Strategy Guide',
+        description: 'Follow a 4-stage curriculum covering order mechanics, testable equity strategies, and key performance metrics.',
+        ctaLabel: 'Start Learning Guide',
+      },
+      {
         href: '/blog/practise-stock-trading-without-real-money',
         title: 'How to Practise Stock Trading Without Real Money in India',
         description: 'Follow a structured 7-day virtual trading practice plan, journal checklist, and NSE order walkthrough.',

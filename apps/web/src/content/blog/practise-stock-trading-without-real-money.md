@@ -26,12 +26,12 @@ secondaryKeywords:
   - "Practise stock trading online"
   - "Learn stock trading without investing money"
   - "Free paper trading platform"
-featured: true
+featured: false
 published: true
 relatedArticles:
+  - "best-paper-trading-platforms-in-india"
+  - "complete-guide-to-paper-trading-in-india"
   - "paper-trading-vs-real-trading"
-  - "how-to-read-candlestick-charts"
-  - "ai-stock-screener-for-swing-trading"
 keyTakeaways:
   - "Paper trading lets beginners practise buying and selling stocks using virtual money with zero financial loss."
   - "You do not need a Demat account, PAN KYC, or brokerage funding to start virtual trading on an educational simulator."

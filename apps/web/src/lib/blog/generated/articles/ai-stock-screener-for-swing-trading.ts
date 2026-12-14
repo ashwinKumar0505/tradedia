@@ -34,9 +34,9 @@ const article: BlogPostFull = {
   "featured": false,
   "published": true,
   "relatedArticles": [
+    "best-free-stock-screeners-in-india",
     "intraday-stock-screener-guide",
-    "how-to-read-candlestick-charts",
-    "practise-stock-trading-without-real-money"
+    "chart-patterns-cheat-sheet-guide"
   ],
   "keyTakeaways": [
     "A swing trading stock screener narrows hundreds of NSE stocks down to a manageable shortlist based on objective trend, momentum, volume, and pattern rules.",

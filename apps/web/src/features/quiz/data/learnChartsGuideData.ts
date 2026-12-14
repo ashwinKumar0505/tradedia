@@ -28,6 +28,7 @@ export const LEARN_GUIDE_GROUPS: readonly LearnGuideGroup[] = [
       'Candlestick trading chart patterns summarize open, high, low, and close (OHLC) pressure within one to three bars — including Doji, Hammer, Shooting Star, Engulfing, and Morning/Evening Star formations.',
     links: [
       { label: 'Candlestick Charts Beginner Guide', href: '/blog/how-to-read-candlestick-charts' },
+      { label: 'Chart Patterns Cheat Sheet', href: '/blog/chart-patterns-cheat-sheet-guide' },
       { label: 'Free Chart Patterns PDF', href: '/chart-patterns-pdf' },
     ],
   },
@@ -105,6 +106,12 @@ export const LEARN_GUIDE_GROUPS: readonly LearnGuideGroup[] = [
 
 export const LEARN_NEXT_RESOURCES: readonly LearnResourceLink[] = [
   {
+    href: '/blog/chart-patterns-cheat-sheet-guide',
+    title: 'Chart Patterns Cheat Sheet (Dec 2026)',
+    description: 'Master reversal, continuation, and breakout chart patterns with an all-in-one reference table, breakout checklist, and visuals.',
+    ctaLabel: 'Read Cheat Sheet Guide',
+  },
+  {
     href: '/chart-patterns-pdf',
     title: 'Free Chart Patterns PDF & Cheat Sheet',
     description: 'Download our free 10-page printable cheat sheet covering 16 candlestick patterns, 13 chart patterns, and support & resistance.',
@@ -115,6 +122,12 @@ export const LEARN_NEXT_RESOURCES: readonly LearnResourceLink[] = [
     title: 'Candlestick Charts Beginner Guide',
     description: 'Read our step-by-step Indian market article on OHLC anatomy, single/multi-candle setups, and volume confirmation.',
     ctaLabel: 'Read Candlestick Guide',
+  },
+  {
+    href: '/blog/complete-guide-to-paper-trading-in-india',
+    title: 'Learn Paper Trading in India Guide',
+    description: 'Follow our 4-stage beginner-to-strategy paper trading curriculum covering CNC/MIS orders, risk sizing, and trade review.',
+    ctaLabel: 'Learn Paper Trading',
   },
   {
     href: '/guess-the-chart',
