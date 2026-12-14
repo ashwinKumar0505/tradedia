@@ -1,9 +1,10 @@
 import { getHelpArticleBySlug } from '../../features/help/data';
 import { resolvePatternBySlug } from '../../features/quiz/utils/patternCatalog';
+import { getStudyBookSummary, getStudyChapterMeta } from '../../features/study/data/studyCatalog';
 import { getBlogSlugFromPath } from '../blog/blogRoutes';
 import { getBlogPostSummaryBySlug } from '../blog/generated/blogIndex';
 import { canonicalPath, getLearnPatternSlugFromPath } from '../navigation';
-import { getHelpSlugFromPath } from '../routePaths';
+import { getHelpSlugFromPath, getStudyRouteParams } from '../routePaths';
 import type { AnalyticsPrimitive, SanitizedPageData } from './types';
 
 const GA4_MEASUREMENT_ID_RE = /^G-[A-Z0-9]{6,20}$/i;
@@ -28,6 +29,7 @@ const ALLOWED_STATIC_ROUTES = new Set<string>([
   '/screener/intraday',
   '/screener/analysis',
   '/learn',
+  '/study',
   '/chart-patterns-pdf',
   '/quiz',
   '/quiz/play',
@@ -65,6 +67,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/screener/intraday': 'Intraday Stock Screener | Tradedia',
   '/screener/analysis': 'Stock Analysis | Tradedia',
   '/learn': 'Learn Chart Patterns | Tradedia',
+  '/study': 'Stock Market Study Library | Tradedia',
   '/chart-patterns-pdf': 'Free Trading Chart Patterns PDF | Tradedia',
   '/quiz': 'Guess the Chart Quiz | Tradedia',
   '/quiz/play': 'Guess the Chart Arena | Tradedia',
@@ -152,6 +155,16 @@ export function sanitizePagePath(rawPathname: string): string {
     const matched = getHelpArticleBySlug(getHelpSlugFromPath(canonical));
     return matched ? `/help/${matched.slug}` : '/not-found';
   }
+  if (canonical.startsWith('/study/')) {
+    const params = getStudyRouteParams(canonical);
+    if (!params) return '/not-found';
+    if (params.chapterSlug) {
+      const matched = getStudyChapterMeta(params.bookSlug, params.chapterSlug);
+      return matched ? `/study/${matched.book.slug}/${matched.chapter.slug}` : '/not-found';
+    }
+    const book = getStudyBookSummary(params.bookSlug);
+    return book ? `/study/${book.slug}` : '/not-found';
+  }
   return ALLOWED_STATIC_ROUTES.has(canonical) ? canonical : '/not-found';
 }
 
@@ -167,6 +180,16 @@ export function getSanitizedPageTitle(sanitizedPath: string): string {
   if (sanitizedPath.startsWith('/help/')) {
     const matched = getHelpArticleBySlug(getHelpSlugFromPath(sanitizedPath));
     if (matched) return `${matched.shortLabel} | Tradedia Help`;
+  }
+  if (sanitizedPath.startsWith('/study/')) {
+    const params = getStudyRouteParams(sanitizedPath);
+    if (params?.chapterSlug) {
+      const matched = getStudyChapterMeta(params.bookSlug, params.chapterSlug);
+      if (matched) return `${matched.chapter.shortTitle} | Tradedia Study`;
+    } else if (params) {
+      const book = getStudyBookSummary(params.bookSlug);
+      if (book) return `${book.title} | Tradedia Study`;
+    }
   }
   return ROUTE_TITLES[sanitizedPath] || ROUTE_TITLES['/not-found'];
 }

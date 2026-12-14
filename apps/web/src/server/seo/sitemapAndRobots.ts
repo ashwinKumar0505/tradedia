@@ -1,6 +1,10 @@
 import { HELP_ARTICLES, HELP_CENTER_UPDATED_ISO } from '../../features/help/data';
 import { getPublicPatternEntries } from '../../features/quiz/utils/patternCatalog';
 import {
+  STUDY_BOOKS_CATALOG,
+  STUDY_LIBRARY_UPDATED_ISO,
+} from '../../features/study/data/studyCatalog';
+import {
   BLOG_LATEST_MODIFIED_ISO,
   getPublishedBlogPosts,
 } from '../../lib/blog/generated/blogIndex';
@@ -66,6 +70,20 @@ export function getSitemapEntries(options?: {
       loc: buildCanonicalUrl('/chart-patterns-pdf'),
       lastmod: CHART_PATTERNS_PDF_UPDATED_ISO,
     },
+    {
+      loc: buildCanonicalUrl('/study'),
+      lastmod: STUDY_LIBRARY_UPDATED_ISO,
+    },
+    ...STUDY_BOOKS_CATALOG.flatMap((book) => [
+      {
+        loc: buildCanonicalUrl(`/study/${book.slug}`),
+        lastmod: book.updatedAt,
+      },
+      ...book.chapters.map((chapter) => ({
+        loc: buildCanonicalUrl(`/study/${book.slug}/${chapter.slug}`),
+        lastmod: book.updatedAt,
+      })),
+    ]),
     {
       loc: buildCanonicalUrl('/blog'),
       ...(BLOG_LATEST_MODIFIED_ISO ? { lastmod: BLOG_LATEST_MODIFIED_ISO } : {}),
@@ -149,6 +167,7 @@ export function renderRobotsTxt(options?: { host?: string }): string {
     'Allow: /stock-technical-analysis',
     'Allow: /guess-the-chart',
     'Allow: /learn',
+    'Allow: /study',
     'Allow: /chart-patterns-pdf',
     'Allow: /help',
     'Allow: /tools/',

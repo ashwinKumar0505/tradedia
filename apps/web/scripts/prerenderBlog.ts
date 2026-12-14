@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HELP_ARTICLES } from '../src/features/help/data';
 import { getPublicPatternEntries } from '../src/features/quiz/utils/patternCatalog';
+import { getAllStudyRoutes } from '../src/features/study/data/studyCatalog';
 import { getPublishedBlogPosts } from '../src/lib/blog/generated/blogIndex';
 import { resolveRouteSeo } from '../src/lib/seo/routeMetadata';
 import { renderSeoHtml } from '../src/server/seo/htmlRenderer';
@@ -34,6 +35,7 @@ export function prerenderPublicSeoRoutes(distDir = DIST_DIR): { routesRendered: 
   const routes = [
     ...CORE_PUBLIC_ROUTES,
     ...publicPatterns.map((p) => `/learn/${p.slug}`),
+    ...getAllStudyRoutes(),
     '/help',
     ...HELP_ARTICLES.map((article) => `/help/${article.slug}`),
     '/tools/stock-profit-calculator',
@@ -41,8 +43,8 @@ export function prerenderPublicSeoRoutes(distDir = DIST_DIR): { routesRendered: 
     ...posts.map((p) => `/blog/${p.slug}`),
   ];
 
-  // Clean previous blog, learn, help, and tools prerender directories so removed/unpublished routes never linger
-  for (const dirName of ['blog', 'learn', 'help', 'tools']) {
+  // Clean previous blog, learn, help, tools, and study prerender directories so removed/unpublished routes never linger
+  for (const dirName of ['blog', 'learn', 'help', 'tools', 'study']) {
     const outRoot = path.join(distDir, dirName);
     if (fs.existsSync(outRoot)) {
       fs.rmSync(outRoot, { recursive: true, force: true });

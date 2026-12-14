@@ -153,6 +153,41 @@ return (
               Resources &amp; Learn:
             </span>
             <AppLink
+              href="/study"
+              onClick={() => trackFooterGuide('/study')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Study Library
+            </AppLink>
+            <AppLink
+              href="/study/stock-market-fundamentals"
+              onClick={() => trackFooterGuide('/study/stock-market-fundamentals')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Stock Market Fundamentals
+            </AppLink>
+            <AppLink
+              href="/study/technical-analysis"
+              onClick={() => trackFooterGuide('/study/technical-analysis')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Technical Analysis Book
+            </AppLink>
+            <AppLink
+              href="/study/fundamental-analysis"
+              onClick={() => trackFooterGuide('/study/fundamental-analysis')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Fundamental Analysis Book
+            </AppLink>
+            <AppLink
+              href="/study/risk-management-and-psychology"
+              onClick={() => trackFooterGuide('/study/risk-management-and-psychology')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Risk &amp; Psychology Book
+            </AppLink>
+            <AppLink
               href="/chart-patterns-pdf"
               onClick={() => trackFooterGuide('/chart-patterns-pdf')}
               className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"

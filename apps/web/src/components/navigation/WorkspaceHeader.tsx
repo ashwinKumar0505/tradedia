@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { BookOpen, ChartCandlestick, ChevronRight, Crown, Newspaper, Radar } from 'lucide-react';
+import {
+  BookOpen,
+  ChartCandlestick,
+  ChevronRight,
+  Crown,
+  GraduationCap,
+  Newspaper,
+  Radar,
+} from 'lucide-react';
 import { useTrading } from '../../context/TradingContext';
 import { AppLink, usePathname } from '../../lib/navigation';
 import { HeaderFrame } from './HeaderFrame';
@@ -18,6 +26,7 @@ export function WorkspaceHeader() {
     pathname === '/learn' ||
     pathname.startsWith('/learn/') ||
     pathname === '/chart-patterns-pdf';
+  const isStudy = pathname === '/study' || pathname.startsWith('/study/');
   const isQuiz = pathname === '/quiz' || pathname === '/quiz/play' || pathname === '/guess-the-chart';
   const isBlog = pathname === '/blog' || pathname.startsWith('/blog/');
   const isPricing = pathname === '/pricing';
@@ -38,9 +47,15 @@ export function WorkspaceHeader() {
     },
     {
       href: '/learn',
-      label: 'Learn',
+      label: 'Learn Charts',
       icon: BookOpen,
       active: isLearn || isQuiz,
+    },
+    {
+      href: '/study',
+      label: 'Study',
+      icon: GraduationCap,
+      active: isStudy,
     },
     {
       href: '/blog',

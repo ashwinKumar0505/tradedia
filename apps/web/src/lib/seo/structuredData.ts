@@ -1,5 +1,6 @@
 import type { HelpArticle } from '../../features/help/types';
 import type { PatternCatalogEntry } from '../../features/quiz/utils/patternCatalog';
+import type { StudyBookSummary, StudyChapterMeta } from '../../features/study/types';
 import type { BlogPostSummary } from '../blog/types';
 import { SUBSCRIPTION_PLANS } from '../subscription';
 import {
@@ -324,6 +325,81 @@ export function buildToolWebApplicationSchema(options: {
       priceCurrency: 'INR',
       url,
     },
+  };
+}
+
+export function buildStudyHubSchema(books: ReadonlyArray<StudyBookSummary>): JsonLdObject {
+  const url = buildCanonicalUrl('/study');
+  return {
+    '@type': 'CollectionPage',
+    '@id': `${url}#library`,
+    name: `${BRAND_NAME} Stock Market Study Library`,
+    url,
+    description:
+      'Free Indian stock market study materials and interactive digital workbooks covering Stock Market Fundamentals, Technical Analysis, Fundamental Analysis, and Risk Management.',
+    inLanguage: 'en-IN',
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': ORG_ID },
+    hasPart: books.map((book) => ({
+      '@type': 'Course',
+      name: book.title,
+      description: book.subtitle,
+      url: buildCanonicalUrl(`/study/${book.slug}`),
+      provider: { '@id': ORG_ID },
+    })),
+  };
+}
+
+export function buildStudyBookSchema(book: StudyBookSummary): JsonLdObject {
+  const url = buildCanonicalUrl(`/study/${book.slug}`);
+  return {
+    '@type': ['Course', 'Book'],
+    '@id': `${url}#book`,
+    name: `${book.seriesCode}: ${book.title}`,
+    description: book.seoDescription,
+    url,
+    inLanguage: 'en-IN',
+    educationalLevel: book.level,
+    numberOfPages: book.totalPages,
+    bookFormat: 'https://schema.org/EBook',
+    isAccessibleForFree: true,
+    dateModified: book.updatedAt,
+    provider: { '@id': ORG_ID },
+    publisher: { '@id': ORG_ID },
+    hasPart: book.chapters.map((chapter) => ({
+      '@type': 'LearningResource',
+      name: `Chapter ${chapter.number}: ${chapter.title}`,
+      url: buildCanonicalUrl(`/study/${book.slug}/${chapter.slug}`),
+    })),
+  };
+}
+
+export function buildStudyChapterSchema(
+  book: StudyBookSummary,
+  chapter: StudyChapterMeta
+): JsonLdObject {
+  const url = buildCanonicalUrl(`/study/${book.slug}/${chapter.slug}`);
+  const bookUrl = buildCanonicalUrl(`/study/${book.slug}`);
+  return {
+    '@type': 'LearningResource',
+    '@id': `${url}#chapter`,
+    name: `Chapter ${chapter.number}: ${chapter.title}`,
+    description: chapter.seoDescription,
+    url,
+    inLanguage: 'en-IN',
+    educationalLevel: book.level,
+    learningResourceType: 'Textbook Chapter',
+    isAccessibleForFree: true,
+    dateModified: book.updatedAt,
+    timeRequired: `PT${chapter.readingMinutes}M`,
+    isPartOf: {
+      '@type': 'Book',
+      '@id': `${bookUrl}#book`,
+      name: `${book.seriesCode}: ${book.title}`,
+      url: bookUrl,
+    },
+    provider: { '@id': ORG_ID },
+    publisher: { '@id': ORG_ID },
   };
 }
 

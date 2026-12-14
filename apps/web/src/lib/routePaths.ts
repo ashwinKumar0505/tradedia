@@ -27,6 +27,9 @@ export function canonicalPath(path: string): string {
   if (normalized.startsWith('/help/')) {
     return `/help/${normalized.slice('/help/'.length).toLowerCase()}`;
   }
+  if (normalized.startsWith('/study/')) {
+    return `/study/${normalized.slice('/study/'.length).toLowerCase()}`;
+  }
   return aliases[normalized] || normalized;
 }
 
@@ -69,6 +72,30 @@ export function getHelpSlugFromPath(pathname: string): string | null {
   } catch {
     return rest.trim().toLowerCase() || null;
   }
+}
+
+export function getStudyRouteParams(pathname: string): {
+  bookSlug: string;
+  chapterSlug: string | null;
+} | null {
+  if (!pathname.startsWith('/study/')) return null;
+  const segments = pathname
+    .slice('/study/'.length)
+    .split('/')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (segments.length === 0 || segments.length > 2) return null;
+  const decode = (val: string) => {
+    try {
+      return decodeURIComponent(val).trim().toLowerCase();
+    } catch {
+      return val.trim().toLowerCase();
+    }
+  };
+  const bookSlug = decode(segments[0]);
+  const chapterSlug = segments[1] ? decode(segments[1]) : null;
+  if (!bookSlug) return null;
+  return { bookSlug, chapterSlug };
 }
 
 export function isAdminPath(pathname: string): boolean {

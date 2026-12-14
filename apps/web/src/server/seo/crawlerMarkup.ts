@@ -16,6 +16,11 @@ import { renderBlogArticleBody, renderBlogListBody } from './blogCrawlerMarkup';
 import { renderFeatureLandingBody } from './featureCrawlerMarkup';
 import { renderHelpArticleBody, renderHelpHubBody } from './helpCrawlerMarkup';
 import { renderChartPatternsPdfBody } from './resourceCrawlerMarkup';
+import {
+  renderStudyBookBody,
+  renderStudyChapterBody,
+  renderStudyHubBody,
+} from './studyCrawlerMarkup';
 import { renderStockProfitCalculatorBody } from './toolCrawlerMarkup';
 
 export function escapeHtml(value: string): string {
@@ -35,6 +40,7 @@ function renderShellNav(): string {
     '<a href="/paper-trading-india">Paper Trading</a> · ',
     '<a href="/stock-screener">Stock Screener</a> · ',
     '<a href="/learn">Learn Chart Patterns</a> · ',
+    '<a href="/study">Study Library</a> · ',
     '<a href="/chart-patterns-pdf">Chart Patterns PDF</a> · ',
     '<a href="/guess-the-chart">Guess the Chart</a> · ',
     '<a href="/help">Help Center</a> · ',
@@ -198,7 +204,12 @@ export function buildCrawlerRootMarkup(seo: RouteSeoMetadata): string {
   } else if (seo.kind === 'learn-hub') body = renderLearnHubBody();
   else if (seo.kind === 'learn-pattern') body = renderPatternBody(seo);
   else if (seo.kind === 'educational-resource') body = renderChartPatternsPdfBody(escapeHtml);
-  else if (seo.kind === 'blog-index') body = renderBlogListBody(escapeHtml);
+  else if (seo.kind === 'study-hub') body = renderStudyHubBody(escapeHtml);
+  else if (seo.kind === 'study-book' && seo.studyBook) {
+    body = renderStudyBookBody(seo.studyBook.slug, escapeHtml);
+  } else if (seo.kind === 'study-chapter' && seo.studyBook && seo.studyChapter) {
+    body = renderStudyChapterBody(seo.studyBook.slug, seo.studyChapter.slug, escapeHtml);
+  } else if (seo.kind === 'blog-index') body = renderBlogListBody(escapeHtml);
   else if (seo.kind === 'blog-article' && seo.blogPost) {
     body = renderBlogArticleBody(seo.blogPost.slug, escapeHtml);
   } else if (seo.kind === 'help-hub') body = renderHelpHubBody(escapeHtml);

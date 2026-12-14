@@ -354,3 +354,215 @@
 .dark .blog-prose .blog-figure figcaption {
   color: #8ea69a;
 }
+
+/* Interactive /study realistic 3D double-sided hinged page-turn physics & print styles */
+.study-book-perspective {
+  perspective: 2400px;
+  perspective-origin: 50% 48%;
+}
+
+.study-leaf-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.study-leaf-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.study-leaf-back-next {
+  transform: rotateY(180deg);
+}
+
+.study-leaf-back-prev {
+  transform: rotateY(-180deg);
+}
+
+@keyframes studyLeafTurnNext {
+  0% {
+    transform: rotateY(0deg);
+  }
+  42% {
+    transform: rotateY(-84deg);
+  }
+  100% {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes studyLeafTurnPrev {
+  0% {
+    transform: rotateY(0deg);
+  }
+  42% {
+    transform: rotateY(84deg);
+  }
+  100% {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes studyLeafShadowSweep {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.42;
+  }
+  78% {
+    opacity: 0.24;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes studySingleTurnNext {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+  65% {
+    transform: rotateY(-102deg);
+    opacity: 0.92;
+  }
+  100% {
+    transform: rotateY(-128deg);
+    opacity: 0;
+  }
+}
+
+@keyframes studySingleTurnPrev {
+  0% {
+    transform: rotateY(-115deg);
+    opacity: 0.2;
+  }
+  35% {
+    transform: rotateY(-68deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+}
+
+.study-leaf-turn-next {
+  transform-origin: left center;
+  animation: studyLeafTurnNext 620ms cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
+}
+
+.study-leaf-turn-prev {
+  transform-origin: right center;
+  animation: studyLeafTurnPrev 620ms cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
+}
+
+.study-single-turn-next {
+  transform-origin: left center;
+  animation: studySingleTurnNext 520ms cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
+}
+
+.study-single-turn-prev {
+  transform-origin: left center;
+  animation: studySingleTurnPrev 520ms cubic-bezier(0.24, 0.08, 0.22, 1) forwards;
+}
+
+.study-leaf-shadow {
+  animation: studyLeafShadowSweep 620ms ease-in-out forwards;
+}
+
+/* Smooth GPU horizontal glide when opening Front Cover or closing Back Cover */
+.study-cover-glide {
+  transition: transform 580ms cubic-bezier(0.32, 0.08, 0.22, 1);
+  will-change: transform;
+}
+
+/* Crisp folded paper corner peel on hover (matches top/bottom corner curl of real flipbooks) */
+.study-peel-tr {
+  background: linear-gradient(
+    225deg,
+    rgba(15, 23, 20, 0.14) 0%,
+    rgba(15, 23, 20, 0.08) 48%,
+    rgba(255, 255, 255, 0.96) 50%,
+    rgba(229, 235, 232, 0.94) 72%,
+    rgba(180, 192, 186, 0.72) 100%
+  );
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  box-shadow: -3px 3px 8px rgba(10, 24, 18, 0.18);
+  transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+
+.study-peel-br {
+  background: linear-gradient(
+    315deg,
+    rgba(15, 23, 20, 0.14) 0%,
+    rgba(15, 23, 20, 0.08) 48%,
+    rgba(255, 255, 255, 0.96) 50%,
+    rgba(229, 235, 232, 0.94) 72%,
+    rgba(180, 192, 186, 0.72) 100%
+  );
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  box-shadow: -3px -3px 8px rgba(10, 24, 18, 0.18);
+  transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+
+.study-peel-tl {
+  background: linear-gradient(
+    135deg,
+    rgba(15, 23, 20, 0.14) 0%,
+    rgba(15, 23, 20, 0.08) 48%,
+    rgba(255, 255, 255, 0.96) 50%,
+    rgba(229, 235, 232, 0.94) 72%,
+    rgba(180, 192, 186, 0.72) 100%
+  );
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  box-shadow: 3px 3px 8px rgba(10, 24, 18, 0.18);
+  transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+
+.study-peel-bl {
+  background: linear-gradient(
+    45deg,
+    rgba(15, 23, 20, 0.14) 0%,
+    rgba(15, 23, 20, 0.08) 48%,
+    rgba(255, 255, 255, 0.96) 50%,
+    rgba(229, 235, 232, 0.94) 72%,
+    rgba(180, 192, 186, 0.72) 100%
+  );
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  box-shadow: 3px -3px 8px rgba(10, 24, 18, 0.18);
+  transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-cover-glide,
+  .study-leaf-turn-next,
+  .study-leaf-turn-prev,
+  .study-single-turn-next,
+  .study-single-turn-prev,
+  .study-leaf-shadow {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+@media print {
+  .study-no-print,
+  header.platform-header,
+  footer {
+    display: none !important;
+  }
+  .study-book-spread {
+    box-shadow: none !important;
+  }
+}

@@ -113,6 +113,14 @@ export const PUBLIC_PAGE_COPY = {
       'stock profit calculator India, stock loss calculator India, intraday P&L calculator, stock percentage return, breakeven calculator India, Tradedia',
     ogImageAlt: `${BRAND_NAME} Free INR Stock Profit and Loss Calculator`,
   },
+  studyHub: {
+    title: `Free Stock Market Study Material & Interactive Books India | ${BRAND_NAME}`,
+    description:
+      'Learn the Indian stock market with four free interactive workbooks covering Fundamentals, Technical Analysis, Fundamental Valuation, and Risk Management.',
+    keywords:
+      'learn stock market India, stock market study material free, stock market course India, share market books online, technical analysis workbook, fundamental analysis guide, Tradedia',
+    ogImageAlt: `${BRAND_NAME} Free Indian Stock Market Study Library & Workbooks`,
+  },
 } as const;
 
 export const LEGAL_META: Record<

@@ -9,13 +9,25 @@ import {
   CHART_PATTERNS_PDF_OG_IMAGE,
   CHART_PATTERNS_PDF_ROUTE,
 } from '../../features/resources/data/chartPatternsPdfContent';
+import {
+  getStudyBookSummary,
+  getStudyChapterMeta,
+  STUDY_BOOKS_CATALOG,
+} from '../../features/study/data/studyCatalog';
+import { STUDY_HUB_FAQS } from '../../features/study/data/studyFaqs';
+import type { StudyBookSummary, StudyChapterMeta } from '../../features/study/types';
 import { getBlogSlugFromPath } from '../blog/blogRoutes';
 import {
   getBlogPostSummaryBySlug,
   getPublishedBlogPosts,
 } from '../blog/generated/blogIndex';
 import type { BlogPostSummary } from '../blog/types';
-import { canonicalPath, getHelpSlugFromPath, getLearnPatternSlugFromPath } from '../routePaths';
+import {
+  canonicalPath,
+  getHelpSlugFromPath,
+  getLearnPatternSlugFromPath,
+  getStudyRouteParams,
+} from '../routePaths';
 import {
   BRAND_NAME,
   CANONICAL_ORIGIN,
@@ -43,6 +55,9 @@ import {
   buildJsonLdGraph,
   buildOrganizationSchema,
   buildPatternLearningResourceSchema,
+  buildStudyBookSchema,
+  buildStudyChapterSchema,
+  buildStudyHubSchema,
   buildToolWebApplicationSchema,
   buildWebApplicationSchema,
   buildWebSiteSchema,
@@ -53,6 +68,7 @@ export type { LegalRouteKey };
 
 export type RouteSeoKind =
   | 'home' | 'feature-landing' | 'learn-hub' | 'learn-pattern' | 'educational-resource'
+  | 'study-hub' | 'study-book' | 'study-chapter'
   | 'help-hub' | 'help-article' | 'tool'
   | 'blog-index' | 'blog-article'
   | 'pricing' | 'legal' | 'auth-gated' | 'not-found';
@@ -81,6 +97,8 @@ export interface RouteSeoMetadata {
   legalKind?: LegalRouteKey;
   featureRoute?: FeatureLandingRoute;
   helpArticle?: HelpArticle;
+  studyBook?: StudyBookSummary;
+  studyChapter?: StudyChapterMeta;
 }
 
 function truncateSentence(text: string, maxLen = 158): string {
@@ -285,6 +303,83 @@ export function resolveRouteSeo(rawPathname: string): RouteSeoMetadata {
   if (path.startsWith('/blog/')) {
     const matched = getBlogPostSummaryBySlug(getBlogSlugFromPath(path));
     if (matched) return buildBlogArticleSeo(matched);
+  }
+
+  if (path === '/study') {
+    return makeSeo({
+      kind: 'study-hub',
+      canonicalPath: '/study',
+      ...PUBLIC_PAGE_COPY.studyHub,
+      structuredData: buildJsonLdGraph([
+        buildOrganizationSchema(),
+        buildWebSiteSchema(),
+        buildBreadcrumbSchema([homeCrumb, { name: 'Study Library', path: '/study' }]),
+        buildStudyHubSchema(STUDY_BOOKS_CATALOG),
+        buildFaqPageSchema(STUDY_HUB_FAQS),
+      ]),
+    });
+  }
+
+  if (path.startsWith('/study/')) {
+    const studyParams = getStudyRouteParams(path);
+    if (studyParams) {
+      if (studyParams.chapterSlug) {
+        const matched = getStudyChapterMeta(studyParams.bookSlug, studyParams.chapterSlug);
+        if (matched) {
+          const { book, chapter } = matched;
+          const chapterPath = `/study/${book.slug}/${chapter.slug}`;
+          return makeSeo({
+            kind: 'study-chapter',
+            canonicalPath: chapterPath,
+            title: chapter.seoTitle,
+            description: chapter.seoDescription,
+            keywords: chapter.keywords,
+            ogType: 'article',
+            ogImageAlt: `${book.title} – Chapter ${chapter.number}: ${chapter.title} | ${BRAND_NAME}`,
+            articleModifiedAt: book.updatedAt,
+            articleSection: book.title,
+            structuredData: buildJsonLdGraph([
+              buildOrganizationSchema(),
+              buildBreadcrumbSchema([
+                homeCrumb,
+                { name: 'Study Library', path: '/study' },
+                { name: book.title, path: `/study/${book.slug}` },
+                { name: `Chapter ${chapter.number}: ${chapter.shortTitle}`, path: chapterPath },
+              ]),
+              buildStudyChapterSchema(book, chapter),
+            ]),
+            studyBook: book,
+            studyChapter: chapter,
+          });
+        }
+      } else {
+        const book = getStudyBookSummary(studyParams.bookSlug);
+        if (book) {
+          const bookPath = `/study/${book.slug}`;
+          return makeSeo({
+            kind: 'study-book',
+            canonicalPath: bookPath,
+            title: book.seoTitle,
+            description: book.seoDescription,
+            keywords: book.keywords,
+            ogType: 'article',
+            ogImageAlt: `${book.seriesCode}: ${book.title} Interactive Workbook | ${BRAND_NAME}`,
+            articleModifiedAt: book.updatedAt,
+            articleSection: 'Stock Market Study Library',
+            structuredData: buildJsonLdGraph([
+              buildOrganizationSchema(),
+              buildBreadcrumbSchema([
+                homeCrumb,
+                { name: 'Study Library', path: '/study' },
+                { name: book.title, path: bookPath },
+              ]),
+              buildStudyBookSchema(book),
+            ]),
+            studyBook: book,
+          });
+        }
+      }
+    }
   }
 
   if (path === '/help') {

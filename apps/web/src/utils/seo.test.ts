@@ -39,8 +39,13 @@ test('pattern catalog generates 21 unique slugs and exposes exactly 8 public fre
 test('dynamic sitemap includes only valid public canonical URLs and accurate lastmod values', () => {
   const entries = getSitemapEntries();
   const locs = entries.map((e) => e.loc);
-  assert.equal(entries.length, 44);
-  assert.equal(new Set(locs).size, 44);
+  assert.equal(entries.length, 73);
+  assert.equal(new Set(locs).size, 73);
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/stock-market-fundamentals`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/technical-analysis`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/fundamental-analysis`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/risk-management-and-psychology`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/paper-trading-india`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/stock-screener`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/swing-trading-stock-screener`));
@@ -110,7 +115,7 @@ test('dynamic sitemap includes only valid public canonical URLs and accurate las
   const xml = renderSitemapXml(entries);
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.ok(xml.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
-  assert.equal((xml.match(/<url>/g) || []).length, 44);
+  assert.equal((xml.match(/<url>/g) || []).length, 73);
   assert.ok(!xml.includes('TradeDia'));
 });
 

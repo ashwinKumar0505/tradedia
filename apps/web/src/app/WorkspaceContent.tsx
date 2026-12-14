@@ -8,7 +8,11 @@ import { useTrading } from '../context/TradingContext';
 import { resolvePatternBySlug } from '../features/quiz/utils/patternCatalog';
 import TradingWorkspace from '../features/virtual-trading/components/TradingWorkspace';
 import { getBlogSlugFromPath } from '../lib/blog/blogRoutes';
-import { getHelpSlugFromPath, getLearnPatternSlugFromPath } from '../lib/routePaths';
+import {
+  getHelpSlugFromPath,
+  getLearnPatternSlugFromPath,
+  getStudyRouteParams,
+} from '../lib/routePaths';
 import { scrollToHashTarget, usePathname } from '../lib/navigation';
 import { BlogNotFoundPage } from '../pages/blog/BlogNotFoundPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
@@ -41,6 +45,8 @@ const HelpArticlePage = lazy(
 const StockProfitCalculatorPage = lazy(
   () => import('../features/tools/pages/StockProfitCalculatorPage')
 );
+const StudyHubPage = lazy(() => import('../features/study/pages/StudyHubPage'));
+const StudyBookReaderPage = lazy(() => import('../features/study/pages/StudyBookReaderPage'));
 
 export const WorkspaceContent: React.FC = () => {
   const { user } = useTrading();
@@ -126,6 +132,39 @@ export const WorkspaceContent: React.FC = () => {
         }
       >
         <BlogArticlePage slug={blogSlug} />
+      </Suspense>
+    );
+  }
+
+  if (pathname === '/study') {
+    return (
+      <Suspense
+        fallback={
+          <LoadingState className="p-12 text-center text-slate-500 dark:text-[#9ab0a5]">
+            Loading Study Library…
+          </LoadingState>
+        }
+      >
+        <StudyHubPage />
+      </Suspense>
+    );
+  }
+
+  if (pathname.startsWith('/study/')) {
+    const studyParams = getStudyRouteParams(pathname);
+    if (!studyParams) return <NotFoundPage />;
+    return (
+      <Suspense
+        fallback={
+          <LoadingState className="p-12 text-center text-slate-500 dark:text-[#9ab0a5]">
+            Opening Study Workbook…
+          </LoadingState>
+        }
+      >
+        <StudyBookReaderPage
+          bookSlug={studyParams.bookSlug}
+          chapterSlug={studyParams.chapterSlug}
+        />
       </Suspense>
     );
   }
