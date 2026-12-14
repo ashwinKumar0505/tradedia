@@ -10,7 +10,7 @@ import { StudyReaderToolbar } from '../components/StudyReaderToolbar';
 import { StudyScrollReader } from '../components/StudyScrollReader';
 import { loadStudyBookDocument } from '../data/loadStudyBook';
 import { getStudyBookSummary, STUDY_BOOKS_CATALOG } from '../data/studyCatalog';
-import { useStudyReaderState } from '../hooks/useStudyReaderState';
+import { getBookSpreadSlots, useStudyReaderState } from '../hooks/useStudyReaderState';
 import type { StudyBookDocument, StudyBookSummary } from '../types';
 
 interface StudyBookReaderPageProps {
@@ -33,92 +33,123 @@ const LoadedBookReader: React.FC<{
     reader.savedResumePage !== null &&
     reader.savedResumePage > 2;
 
-  const activeChapter = book.chapters.find(
-    (c) => reader.currentPage >= c.startPage && reader.currentPage <= c.endPage
+  const displaySlots = getBookSpreadSlots(
+    reader.displayAnchor,
+    reader.isDesktopSpread,
+    book.totalPages
   );
+  const activeChapter =
+    book.chapters.find((c) => displaySlots.rightPage !== null && c.startPage === displaySlots.rightPage) ??
+    book.chapters.find(
+      (c) =>
+        (displaySlots.leftPage !== null &&
+          displaySlots.leftPage >= c.startPage &&
+          displaySlots.leftPage <= c.endPage) ||
+        (displaySlots.rightPage !== null &&
+          displaySlots.rightPage >= c.startPage &&
+          displaySlots.rightPage <= c.endPage)
+    );
   const otherBooks = STUDY_BOOKS_CATALOG.filter((b) => b.slug !== book.slug);
 
   return (
-    <div
-      ref={reader.stageRef}
-      className="flex min-h-[calc(100dvh-var(--workspace-header-height,65px))] w-full flex-col bg-[#F3F6F4] text-[#15241D] dark:bg-[#0B1310] dark:text-[#E9F2EE]"
-    >
-      <StudyReaderToolbar
-        book={book}
-        viewMode={reader.viewMode}
-        onViewModeChange={reader.setViewMode}
-        paperTheme={reader.paperTheme}
-        onPaperThemeChange={reader.setPaperTheme}
-        zoomPercent={reader.zoomPercent}
-        onZoomOut={reader.zoomOut}
-        onZoomIn={reader.zoomIn}
-        onOpenDrawer={() => reader.setDrawerOpen(true)}
-        onPrint={() => window.print()}
-        soundEnabled={reader.soundEnabled}
-        onToggleSound={reader.toggleSound}
-        isFullscreen={reader.isFullscreen}
-        onToggleFullscreen={reader.toggleFullscreen}
-      />
-
-      {showResumeBanner && reader.savedResumePage && (
-        <div className="study-no-print border-b border-emerald-900/10 bg-[#E8F6F1] px-4 py-2 text-xs dark:border-[#20332A] dark:bg-[#10241D]">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold text-[#15241D] dark:text-[#E9F2EE]">
-              Continue where you left off on Page {reader.savedResumePage}?
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  reader.goToPage(reader.savedResumePage!);
-                  setDismissedResume(true);
-                }}
-                className="cursor-pointer rounded-md bg-[#008F6B] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#007457]"
-              >
-                Resume Page {reader.savedResumePage}
-              </button>
-              <button
-                type="button"
-                onClick={() => setDismissedResume(true)}
-                className="cursor-pointer px-2 py-1 text-[11px] font-semibold text-[#5B7066] hover:text-[#15241D] dark:text-[#9AB0A5]"
-              >
-                Dismiss
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {reader.viewMode === 'book' ? (
-        <StudyFlipbookStage
+    <div className="flex min-h-[calc(100dvh-var(--workspace-header-height,65px))] w-full flex-col bg-[#F3F6F4] text-[#15241D] dark:bg-[#0B1310] dark:text-[#E9F2EE]">
+      {/* Dedicated Fullscreen Stage — contains ONLY the interactive workbook & reader controls */}
+      <div
+        ref={reader.stageRef}
+        className={`flex w-full flex-col bg-[#F3F6F4] text-[#15241D] dark:bg-[#0B1310] dark:text-[#E9F2EE] ${
+          reader.isFullscreen
+            ? reader.viewMode === 'book'
+              ? 'h-dvh overflow-hidden'
+              : 'h-dvh overflow-y-auto'
+            : 'min-h-[calc(100dvh-var(--workspace-header-height,65px))]'
+        }`}
+      >
+        <StudyReaderToolbar
           book={book}
-          documentData={documentData}
-          currentAnchor={reader.currentAnchor}
-          displayAnchor={reader.displayAnchor}
-          flipState={reader.flipState}
-          isDesktopSpread={reader.isDesktopSpread}
+          viewMode={reader.viewMode}
+          onViewModeChange={reader.setViewMode}
           paperTheme={reader.paperTheme}
-          soundEnabled={reader.soundEnabled}
+          onPaperThemeChange={reader.setPaperTheme}
           zoomPercent={reader.zoomPercent}
-          canGoPrev={reader.canGoPrev}
-          canGoNext={reader.canGoNext}
+          onZoomOut={reader.zoomOut}
+          onZoomIn={reader.zoomIn}
+          onOpenDrawer={() => reader.setDrawerOpen(true)}
+          onPrint={() => window.print()}
+          soundEnabled={reader.soundEnabled}
+          onToggleSound={reader.toggleSound}
           isFullscreen={reader.isFullscreen}
-          onPrev={reader.stepPrev}
-          onNext={reader.stepNext}
-          onJumpToPage={reader.goToPage}
-          onCommitDragTurn={reader.commitDragTurn}
           onToggleFullscreen={reader.toggleFullscreen}
         />
-      ) : (
-        <StudyScrollReader
+
+        {showResumeBanner && !reader.isFullscreen && reader.savedResumePage && (
+          <div className="study-no-print border-b border-emerald-900/10 bg-[#E8F6F1] px-4 py-2 text-xs dark:border-[#20332A] dark:bg-[#10241D]">
+            <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold text-[#15241D] dark:text-[#E9F2EE]">
+                Continue where you left off on Page {reader.savedResumePage}?
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    reader.goToPage(reader.savedResumePage!);
+                    setDismissedResume(true);
+                  }}
+                  className="cursor-pointer rounded-md bg-[#008F6B] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#007457]"
+                >
+                  Resume Page {reader.savedResumePage}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDismissedResume(true)}
+                  className="cursor-pointer px-2 py-1 text-[11px] font-semibold text-[#5B7066] hover:text-[#15241D] dark:text-[#9AB0A5]"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {reader.viewMode === 'book' ? (
+          <StudyFlipbookStage
+            book={book}
+            documentData={documentData}
+            currentAnchor={reader.currentAnchor}
+            displayAnchor={reader.displayAnchor}
+            flipState={reader.flipState}
+            isDesktopSpread={reader.isDesktopSpread}
+            paperTheme={reader.paperTheme}
+            soundEnabled={reader.soundEnabled}
+            zoomPercent={reader.zoomPercent}
+            canGoPrev={reader.canGoPrev}
+            canGoNext={reader.canGoNext}
+            isFullscreen={reader.isFullscreen}
+            onPrev={reader.stepPrev}
+            onNext={reader.stepNext}
+            onJumpToPage={reader.goToPage}
+            onCommitDragTurn={reader.commitDragTurn}
+            onToggleFullscreen={reader.toggleFullscreen}
+          />
+        ) : (
+          <StudyScrollReader
+            book={book}
+            documentData={documentData}
+            paperTheme={reader.paperTheme}
+            onJumpToPage={reader.goToPage}
+          />
+        )}
+
+        <StudyBookDrawer
+          open={reader.drawerOpen}
+          onClose={() => reader.setDrawerOpen(false)}
           book={book}
           documentData={documentData}
-          paperTheme={reader.paperTheme}
-          onJumpToPage={reader.goToPage}
+          currentPage={reader.currentPage}
+          onSelectPage={reader.goToPage}
         />
-      )}
+      </div>
 
-      {/* Crawl-friendly Chapter Index & Cross-Workbook Strip below the interactive reader */}
+      {/* Crawl-friendly Chapter Index & Cross-Workbook Strip (excluded from fullscreen stage) */}
       <section className="study-no-print border-t border-emerald-900/10 bg-white px-4 py-8 dark:border-[#20332A] dark:bg-[#0E1713]">
         <div className="mx-auto max-w-[1280px] space-y-6">
           <BreadcrumbsNav
@@ -180,15 +211,6 @@ const LoadedBookReader: React.FC<{
           </div>
         </div>
       </section>
-
-      <StudyBookDrawer
-        open={reader.drawerOpen}
-        onClose={() => reader.setDrawerOpen(false)}
-        book={book}
-        documentData={documentData}
-        currentPage={reader.currentPage}
-        onSelectPage={reader.goToPage}
-      />
     </div>
   );
 };
