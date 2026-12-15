@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { BarChart3, BookOpen, ListChecks, Radar, Wallet } from 'lucide-react';
+import { isSebiRegisteredMode } from '../../lib/sebiCompliance';
 import { SUBSCRIPTION_PLANS, type SubscriptionTier } from '../../lib/subscription';
 import { formatLakhsWords } from '../../utils/pricing';
 
@@ -79,7 +80,9 @@ export const COMPARISON_CATEGORIES: ComparisonCategory[] = [
     rows: [
       {
         feature: 'Swing screener (backtested strategies)',
-        tooltip: 'Daily scan for multi-day breakout, trend and momentum setups with entry, target and stop-loss levels.',
+        tooltip: isSebiRegisteredMode()
+          ? 'Daily scan for multi-day breakout, trend and momentum setups with entry, target and stop-loss levels.'
+          : 'Daily scan for multi-day breakout, trend and momentum setups with AI Confidence Score and Confirmed/Watchlist status.',
         values: { free: `Top ${F.swingMaxSignals} · Nifty 500`, beginner: `Top ${B.swingMaxSignals} · Nifty 500`, advanced: 'All Nifty 500 setups' },
       },
       {

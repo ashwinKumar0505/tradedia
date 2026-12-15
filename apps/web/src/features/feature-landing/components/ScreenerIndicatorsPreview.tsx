@@ -2,6 +2,7 @@ import React from 'react';
 import { Activity, ArrowRight, BarChart2, Gauge, Layers } from 'lucide-react';
 import { trackFeatureCtaClick } from '../../../lib/analytics';
 import { AppLink } from '../../../lib/navigation';
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import { sectionHeading, surface, textMuted, textStrong } from '../../pricing/pricingStyles';
 
 const INDICATOR_GROUPS = [
@@ -45,7 +46,29 @@ const VERDICT_PILLS = [
   },
 ];
 
-export const ScreenerIndicatorsPreview: React.FC = () => (
+const TECHNICAL_OUTLOOK_PILLS = [
+  {
+    label: 'Bullish Trend Alignment',
+    tone: 'border-[#00B386]/35 bg-[#00B386]/10 text-[#008F6B] dark:border-[#00D09C]/35 dark:bg-[#00D09C]/15 dark:text-[#00D09C]',
+    note: 'Multiple quantitative checks and moving-average filters align positively.',
+  },
+  {
+    label: 'Neutral / Sideways',
+    tone: 'border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-300',
+    note: 'Mixed technical readings or range-bound price action without clear trend expansion.',
+  },
+  {
+    label: 'Bearish Momentum',
+    tone: 'border-[#F0614A]/35 bg-[#F0614A]/10 text-[#C93B24] dark:text-[#FF8A75]',
+    note: 'Weak momentum or price trading below key moving-average benchmarks.',
+  },
+];
+
+export const ScreenerIndicatorsPreview: React.FC = () => {
+  const sebiRegistered = isSebiRegisteredMode();
+  const pills = sebiRegistered ? VERDICT_PILLS : TECHNICAL_OUTLOOK_PILLS;
+
+  return (
   <section aria-labelledby="screener-indicators-heading" className="py-14 sm:py-18 px-4 sm:px-6 lg:px-8">
     <div className="max-w-[1880px] mx-auto space-y-8 text-left">
       <div className="max-w-3xl space-y-2">
@@ -53,8 +76,9 @@ export const ScreenerIndicatorsPreview: React.FC = () => (
           Technical Indicators &amp; Chart Pattern Analysis
         </h2>
         <p className={`text-sm sm:text-base leading-relaxed ${textMuted}`}>
-          Every scan translates quantitative indicator math into plain-English labels, confidence
-          scores (0–100), and transparent risk-reward reference levels — never black-box stock tips.
+          {sebiRegistered
+            ? 'Every scan translates quantitative indicator math into plain-English labels, AI Confidence Scores (0–100), and transparent risk-reward reference levels — never black-box stock tips.'
+            : 'Every scan translates quantitative indicator math into plain-English labels, AI Confidence Scores (0–100), and transparent indicator weights — never black-box stock tips.'}
         </p>
       </div>
 
@@ -98,7 +122,7 @@ export const ScreenerIndicatorsPreview: React.FC = () => (
           </AppLink>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {VERDICT_PILLS.map((item) => (
+          {pills.map((item) => (
             <div
               key={item.label}
               className="rounded-2xl border border-[#E2EAE6] dark:border-[#20332A] bg-[#F6F9F7] dark:bg-[#16241E] p-4 space-y-2"
@@ -113,4 +137,5 @@ export const ScreenerIndicatorsPreview: React.FC = () => (
       </div>
     </div>
   </section>
-);
+  );
+};

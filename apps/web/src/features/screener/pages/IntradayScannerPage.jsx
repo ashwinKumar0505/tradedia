@@ -1,6 +1,7 @@
 import { Lock, PauseCircle, PlayCircle, RefreshCw } from 'lucide-react';
 import { EducationalDisclaimer } from '../../../components/common/EducationalDisclaimer';
 import { Button } from '../../../components/ui/button';
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import MarketStatusBadge from '../components/MarketStatusBadge';
 import { IntradayScannerGates } from '../components/IntradayScannerGates';
 import ScreenerHeader from '../components/ScreenerHeader';
@@ -12,6 +13,7 @@ import { shortDate } from '../utils/format';
 import { useIntradayScanner } from '../hooks/useIntradayScanner';
 
 export default function IntradayScannerPage({ marketStatus }) {
+  const sebiRegistered = isSebiRegisteredMode();
   const model = useIntradayScanner(marketStatus);
   const {
     planConfig, scan, loading, error, statusFilter, setStatusFilter,
@@ -26,7 +28,7 @@ export default function IntradayScannerPage({ marketStatus }) {
       header={
         <ScreenerHeader
           eyebrow={`15-Minute Setups · ${planConfig.name}`}
-          title="Intraday Signals"
+          title={sebiRegistered ? 'Intraday Signals' : 'Intraday Technical Screener'}
           description="Explore rule-based 15-minute technical setups identified through VWAP, volume trends, intraday momentum and historical backtesting."
           methodologyNote="Scans the 100 most liquid Nifty stocks on 15-minute candles using VWAP breakouts, relative volume surges, and intraday momentum."
           actions={
@@ -131,8 +133,10 @@ export default function IntradayScannerPage({ marketStatus }) {
             <div className="alert alert-info">
               <PauseCircle size={16} />
               <span>
-                <strong>Market Closed:</strong> Real-time updates are paused. Showing historical signals from the last
-                trading session (<strong>{shortDate(data.session_date)}</strong>) — these are not live signals.
+                <strong>Market Closed:</strong> Real-time updates are paused. Showing{' '}
+                {sebiRegistered ? 'historical signals' : 'technical setups'} from the last trading
+                session (<strong>{shortDate(data.session_date)}</strong>) — these are not live{' '}
+                {sebiRegistered ? 'signals' : 'setups'}.
               </span>
             </div>
           )}

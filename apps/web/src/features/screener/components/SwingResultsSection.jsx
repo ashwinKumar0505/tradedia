@@ -1,6 +1,7 @@
 import React from 'react';
 import { SearchX, Sparkles } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import DataLoader from './DataLoader';
 import RecommendationTable from './RecommendationTable';
 import SignalFilters from './SignalFilters';
@@ -30,6 +31,8 @@ export function SwingResultsSection({
   selectedSignal,
   setSelectedSignal,
 }) {
+  const sebiRegistered = isSebiRegisteredMode();
+
   return (
     <section className="card sc-results-card">
       <header className="card-head">
@@ -37,7 +40,9 @@ export function SwingResultsSection({
           <h3 className="card-title">Swing Technical Setups</h3>
           <p className="card-sub">
             {data
-              ? 'Click any stock to inspect its trade plan, reasoning, and backtested pattern details.'
+              ? sebiRegistered
+                ? 'Click any stock to inspect its trade plan, reasoning, and backtested pattern details.'
+                : 'Click any stock to inspect its technical reasoning, indicators, and backtested pattern details.'
               : 'Run the screener to view backtested swing setups.'}
           </p>
         </div>
@@ -57,7 +62,7 @@ export function SwingResultsSection({
           statusFilter={statusFilter}
           onStatusFilterChange={setStatusFilter}
           statusLabel="Setup status"
-          statusHint="Confirmed: all technical conditions met. Watchlist: promising pattern awaiting confirmation."
+          statusHint="Confirmed: all technical conditions met. Watchlist: developing pattern awaiting technical confirmation."
           statusOptions={[
             { value: 'ALL', label: `All (${counts.ALL})` },
             { value: 'CONFIRMED_SIGNAL', label: `Confirmed (${counts.CONFIRMED_SIGNAL})` },
@@ -78,8 +83,8 @@ export function SwingResultsSection({
             loadingMode === 'refresh' ? 'Downloading latest daily prices' : 'Loading saved daily prices',
             'Checking price trends and moving averages',
             'Matching historical backtested chart patterns',
-            'Scoring each setup’s technical confluence',
-            'Calculating pivot, resistance and risk levels',
+            'Scoring each setup’s AI Confidence Score',
+            sebiRegistered ? 'Calculating pivot, resistance and risk levels' : 'Preparing technical setup overview',
           ]}
         />
       ) : !data ? (

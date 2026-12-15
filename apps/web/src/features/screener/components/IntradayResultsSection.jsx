@@ -1,6 +1,7 @@
 import React from 'react';
 import { SearchX, Zap } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import DataLoader from './DataLoader';
 import RecommendationTable from './RecommendationTable';
 import SignalFilters from './SignalFilters';
@@ -24,34 +25,48 @@ export function IntradayResultsSection({
   selectedSignal,
   setSelectedSignal,
 }) {
+  const sebiRegistered = isSebiRegisteredMode();
+
   return (
     <section className="card sc-results-card">
       <header className="card-head">
         <div>
           <h3 className="card-title">Intraday Technical Setups</h3>
           <p className="card-sub">
-            {isMarketOpen
-              ? 'Live 15-minute setups. Click any stock to view its trade plan and reasoning.'
-              : 'Last session 15-minute setups. Click any stock to inspect its levels and outcome.'}
+            {sebiRegistered
+              ? isMarketOpen
+                ? 'Live 15-minute setups. Click any stock to view its trade plan and reasoning.'
+                : 'Last session 15-minute setups. Click any stock to inspect its levels and outcome.'
+              : isMarketOpen
+                ? 'Live 15-minute technical setups. Click any stock to view its technical reasoning.'
+                : 'Last session 15-minute technical setups. Click any stock to inspect its technical reasoning.'}
           </p>
         </div>
-        {data && <span className="count-pill">{rows.length} signals</span>}
+        {data && (
+          <span className="count-pill">
+            {rows.length} {sebiRegistered ? 'signals' : 'setups'}
+          </span>
+        )}
       </header>
 
       {data && (
         <SignalFilters
           minConfidence={minConfidence}
           onMinConfidenceChange={setMinConfidence}
-          statusFilter={statusFilter}
+          statusFilter={sebiRegistered ? statusFilter : 'ALL'}
           onStatusFilterChange={setStatusFilter}
           statusLabel="Signal status"
           statusHint="Open: trade still active. Closed: target, stop-loss, or 3:20 PM exit completed."
-          statusOptions={[
-            { value: 'ALL', label: `All (${counts.ALL})` },
-            { value: 'OPEN', label: `Open (${counts.OPEN})` },
-            { value: 'CLOSED', label: `Closed (${counts.CLOSED})` },
-            { value: 'TARGET', label: `Target Hit (${counts.TARGET})` },
-          ]}
+          statusOptions={
+            sebiRegistered
+              ? [
+                  { value: 'ALL', label: `All (${counts.ALL})` },
+                  { value: 'OPEN', label: `Open (${counts.OPEN})` },
+                  { value: 'CLOSED', label: `Closed (${counts.CLOSED})` },
+                  { value: 'TARGET', label: `Target Hit (${counts.TARGET})` },
+                ]
+              : []
+          }
           sectors={sectors}
           sectorFilter={sectorFilter}
           onSectorFilterChange={setSectorFilter}
@@ -61,13 +76,13 @@ export function IntradayResultsSection({
 
       {loading ? (
         <DataLoader
-          title={isMarketOpen ? 'Refreshing intraday signals…' : 'Reloading last trading session…'}
+          title={isMarketOpen ? 'Refreshing intraday setups…' : 'Reloading last trading session…'}
           subtitle="Checking 15-minute price movements across the 100 most liquid Nifty stocks."
           stages={[
             'Loading 15-minute prices',
             'Calculating the day’s average traded price',
             'Spotting breakouts with high volume',
-            'Tracking open trades and exits',
+            sebiRegistered ? 'Tracking open trades and exits' : 'Organizing matching 15-minute technical setups',
           ]}
         />
       ) : !data ? (
@@ -82,7 +97,7 @@ export function IntradayResultsSection({
           </Button>
         </div>
       ) : visibleRows.length === 0 ? (
-        statusFilter === 'OPEN' && counts.ALL > 0 ? (
+        sebiRegistered && statusFilter === 'OPEN' && counts.ALL > 0 ? (
           <div className="empty">
             <div className="empty-icon muted">
               <Zap size={24} />
@@ -108,7 +123,7 @@ export function IntradayResultsSection({
             <div className="empty-icon muted">
               <Zap size={24} />
             </div>
-            <h4>No active setups right now</h4>
+            <h4>No matching setups right now</h4>
             <p>
               {isMarketOpen
                 ? 'No 15-minute setups have triggered yet in today’s session.'
@@ -120,8 +135,8 @@ export function IntradayResultsSection({
             <div className="empty-icon muted">
               <SearchX size={24} />
             </div>
-            <h4>No trades match these filters</h4>
-            <p>Try lowering the minimum confidence or resetting your active filters.</p>
+            <h4>No setups match these filters</h4>
+            <p>Try lowering the minimum AI Confidence Score or resetting your active filters.</p>
             <Button variant="unstyled" size="unstyled" type="button" className="btn btn-outline btn-sm" onClick={resetFilters}>
               Reset filters
             </Button>
@@ -130,9 +145,13 @@ export function IntradayResultsSection({
       ) : (
         <>
           <p className="sc-table-caption">
-            {isMarketOpen
-              ? 'Tracks all 15-min setups triggered since 9:15 AM today. Use Open for active setups or Closed for earlier session outcomes.'
-              : 'Tracks all 15-min setups from the last trading session. Use Open for unclosed setups or Closed for earlier session outcomes.'}
+            {sebiRegistered
+              ? isMarketOpen
+                ? 'Tracks all 15-min setups triggered since 9:15 AM today. Use Open for active setups or Closed for earlier session outcomes.'
+                : 'Tracks all 15-min setups from the last trading session. Use Open for unclosed setups or Closed for earlier session outcomes.'
+              : isMarketOpen
+                ? 'Shows all 15-minute technical setups detected since 9:15 AM today.'
+                : 'Shows all 15-minute technical setups recorded in the last trading session.'}
           </p>
           <RecommendationTable
             signals={visibleRows}
@@ -140,7 +159,7 @@ export function IntradayResultsSection({
             selectedSymbol={selectedSignal?.symbol}
             onSelectSignal={setSelectedSignal}
             isRefreshing={loading}
-            muteCompleted={statusFilter === 'ALL' || statusFilter === 'CLOSED'}
+            muteCompleted={sebiRegistered && (statusFilter === 'ALL' || statusFilter === 'CLOSED')}
           />
         </>
       )}

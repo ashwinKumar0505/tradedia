@@ -1,6 +1,7 @@
 import React from 'react';
 import { Info } from 'lucide-react';
 import { AppLink } from '../../lib/navigation';
+import { isSebiRegisteredMode } from '../../lib/sebiCompliance';
 
 export type EducationalDisclaimerVariant =
   | 'general'
@@ -81,6 +82,15 @@ const PRESETS: Record<EducationalDisclaimerVariant, DisclaimerPreset> = {
   },
 };
 
+const TECHNICAL_ONLY_OVERRIDES: Partial<Record<EducationalDisclaimerVariant, string>> = {
+  'stock-analysis':
+    'AI Confidence Scores, technical indicator readings, support/resistance zones, and 2-year historical backtests are automated studies for educational research only—not investment advice or buy/sell recommendations. Tradedia is not registered with SEBI as a research analyst, investment adviser, or stock broker; past performance does not guarantee future results.',
+  'swing-screener':
+    'Swing setups, AI Confidence Scores, and chart pattern studies are rule-based technical indicators derived from historical EOD data—not investment advice, entry/exit targets, or guaranteed outcomes. Tradedia is not registered with SEBI as a research analyst, investment adviser, or stock broker.',
+  'intraday-screener':
+    '15-minute intraday technical setups and AI Confidence Scores are automated studies for educational learning only, not SEBI-registered intraday calls, entry/exit targets, or tips. Tradedia is not registered with SEBI as a research analyst, investment adviser, or stock broker.',
+};
+
 export const EducationalDisclaimer: React.FC<EducationalDisclaimerProps> = ({
   variant = 'general',
   title,
@@ -92,7 +102,8 @@ export const EducationalDisclaimer: React.FC<EducationalDisclaimerProps> = ({
 }) => {
   const preset = PRESETS[variant];
   const resolvedTitle = title ?? preset.title;
-  const resolvedMessage = message ?? preset.message;
+  const complianceMessage = !isSebiRegisteredMode() ? TECHNICAL_ONLY_OVERRIDES[variant] : undefined;
+  const resolvedMessage = message ?? complianceMessage ?? preset.message;
   const secondaryMessage = message ? undefined : preset.secondaryMessage;
 
   const containerClasses =

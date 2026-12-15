@@ -1,8 +1,15 @@
 import React from 'react';
 import { TrendingUp, ShieldAlert } from 'lucide-react';
+import { filterComplianceNotes, isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import { simplifyTerm, patternIsForming } from '../utils/terms';
 
 export function DrawerWhySection({ signal, strat }) {
+  const sebiRegistered = isSebiRegisteredMode();
+  const reasoningItems = Array.isArray(signal.reasoning) ? filterComplianceNotes(signal.reasoning) : [];
+  const riskNotes = filterComplianceNotes(signal.risk_notes);
+  const showHoldingDays = sebiRegistered && signal.estimated_holding_days != null;
+  const showPrecision = signal.historical_strategy_precision_pct != null;
+
   return (
     <>
       <section className="sc-drawer-section">
@@ -15,9 +22,9 @@ export function DrawerWhySection({ signal, strat }) {
           {strat.help && strat.help !== strat.label && <p>{strat.help}</p>}
         </div>
 
-        {Array.isArray(signal.reasoning) && signal.reasoning.length > 0 && (
+        {reasoningItems.length > 0 && (
           <ul className="tick-list sc-drawer-list">
-            {signal.reasoning.map((r, i) => (
+            {reasoningItems.map((r, i) => (
               <li key={i}>{r}</li>
             ))}
           </ul>
@@ -40,15 +47,15 @@ export function DrawerWhySection({ signal, strat }) {
           </div>
         )}
 
-        {(signal.estimated_holding_days != null || signal.historical_strategy_precision_pct != null) && (
+        {(showHoldingDays || showPrecision) && (
           <div className="plan-mini mt-3">
-            {signal.estimated_holding_days != null && (
+            {showHoldingDays && (
               <div>
                 <span>Expected hold</span>
                 <strong>~{signal.estimated_holding_days} trading days</strong>
               </div>
             )}
-            {signal.historical_strategy_precision_pct != null && (
+            {showPrecision && (
               <div>
                 <span>Past strategy precision</span>
                 <strong>{signal.historical_strategy_precision_pct}%</strong>
@@ -58,13 +65,13 @@ export function DrawerWhySection({ signal, strat }) {
         )}
       </section>
 
-      {Array.isArray(signal.risk_notes) && signal.risk_notes.length > 0 && (
+      {riskNotes.length > 0 && (
         <section className="sc-drawer-section">
           <h4 className="sc-drawer-sec-title">
             <ShieldAlert size={15} /> Risk Notes
           </h4>
           <ul className="warn-list">
-            {signal.risk_notes.map((rn, i) => (
+            {riskNotes.map((rn, i) => (
               <li key={i}>{rn}</li>
             ))}
           </ul>

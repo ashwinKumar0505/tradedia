@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AlertCircle, CheckCircle2, Clock, Info } from 'lucide-react';
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import { sectionHeading, textMuted } from '../../pricing/pricingStyles';
 
 export type ScreenerPillarKind = 'swing' | 'intraday' | 'analysis';
@@ -10,6 +11,7 @@ interface ScreenerPillarWalkthroughProps {
 
 export const ScreenerPillarWalkthrough: React.FC<ScreenerPillarWalkthroughProps> = ({ kind }) => {
   const [intradayView, setIntradayView] = useState<'open' | 'closed'>('open');
+  const sebiRegistered = isSebiRegisteredMode();
 
   if (kind === 'swing') {
     return (
@@ -40,7 +42,17 @@ export const ScreenerPillarWalkthrough: React.FC<ScreenerPillarWalkthroughProps>
                 <li><strong>Daily Close:</strong> ₹444.00 — closed decisively above 6-week resistance (₹426).</li>
                 <li><strong>Trend Alignment:</strong> Price &gt; EMA 20 (₹414) &gt; EMA 50 (₹396) with rising slope.</li>
                 <li><strong>Relative Volume:</strong> 1.9× 20-day average volume on breakout day.</li>
-                <li><strong>Reference Risk Plan:</strong> Entry zone ₹440–₹446 · Invalidation/SL ₹426 · Reference R:R 1:2.5.</li>
+                <li>
+                  {sebiRegistered ? (
+                    <>
+                      <strong>Reference Risk Plan:</strong> Entry zone ₹440–₹446 · Invalidation/SL ₹426 · Reference R:R 1:2.5.
+                    </>
+                  ) : (
+                    <>
+                      <strong>AI Confidence Score:</strong> 88/100 — multiple trend, breakout, and volume checks aligned on the daily close.
+                    </>
+                  )}
+                </li>
               </ul>
             </div>
 
@@ -123,25 +135,39 @@ export const ScreenerPillarWalkthrough: React.FC<ScreenerPillarWalkthroughProps>
             {intradayView === 'open' ? (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
                 <div className="rounded-2xl bg-[#11241C] border border-[#1D3A2D] p-4 space-y-1.5">
-                  <div className="flex items-center justify-between"><strong className="text-white">NOVATECH</strong><span className="text-[#00D09C] font-bold">Active · ORB</span></div>
+                  <div className="flex items-center justify-between"><strong className="text-white">NOVATECH</strong><span className="text-[#00D09C] font-bold">{sebiRegistered ? 'Active · ORB' : 'ORB · Score 86'}</span></div>
                   <p className="text-[#B6C9C0]">Broke 15-min opening range above ₹1,185 with 2.4× volume and price holding above Session VWAP (₹1,176).</p>
                 </div>
                 <div className="rounded-2xl bg-[#11241C] border border-[#1D3A2D] p-4 space-y-1.5">
-                  <div className="flex items-center justify-between"><strong className="text-white">KINETIC</strong><span className="text-sky-300 font-bold">Testing VWAP</span></div>
-                  <p className="text-[#B6C9C0]">Pulling back to EMA-9 and Session VWAP; waiting for candle close confirmation before evaluating entry.</p>
+                  <div className="flex items-center justify-between"><strong className="text-white">KINETIC</strong><span className="text-sky-300 font-bold">VWAP Pullback</span></div>
+                  <p className="text-[#B6C9C0]">Pulling back near EMA-9 and Session VWAP with constructive intraday volume alignment.</p>
                 </div>
                 <div className="rounded-2xl bg-[#11241C] border border-[#1D3A2D] p-4 space-y-1.5">
-                  <div className="flex items-center justify-between"><strong className="text-white">METROX</strong><span className="text-rose-300 font-bold">Stopped / Invalid</span></div>
-                  <p className="text-[#B6C9C0]">Lost VWAP support on rising red volume — demonstrates how intraday setups fail and require hard stops.</p>
+                  <div className="flex items-center justify-between"><strong className="text-white">METROX</strong><span className="text-amber-300 font-bold">{sebiRegistered ? 'Stopped / Invalid' : 'VWAP Breakdown'}</span></div>
+                  <p className="text-[#B6C9C0]">
+                    {sebiRegistered
+                      ? 'Lost VWAP support on rising red volume — demonstrates how intraday setups fail and require hard stops.'
+                      : 'Lost Session VWAP support on rising red volume — illustrates why intraday technical structure can reverse rapidly.'}
+                  </p>
                 </div>
               </div>
             ) : (
               <div className="space-y-3 text-xs sm:text-sm text-[#D6E6DE]">
                 <p>
-                  After <strong>3:30 PM IST</strong> (and on weekends or NSE holidays), the Intraday Screener marks
-                  the session as <strong>Closed</strong> and preserves the final session outcome tags (Target Reached,
-                  Stopped, or Closed at 3:20 PM IST) so learners can review how setups behaved without confusing historical
-                  bars for live intraday ticks.
+                  {sebiRegistered ? (
+                    <>
+                      After <strong>3:30 PM IST</strong> (and on weekends or NSE holidays), the Intraday Screener marks
+                      the session as <strong>Closed</strong> and preserves the final session outcome tags (Target Reached,
+                      Stopped, or Closed at 3:20 PM IST) so learners can review how setups behaved without confusing historical
+                      bars for live intraday ticks.
+                    </>
+                  ) : (
+                    <>
+                      After <strong>3:30 PM IST</strong> (and on weekends or NSE holidays), the Intraday Screener marks
+                      the session as <strong>Closed</strong> and displays the latest completed session’s 15-minute technical
+                      setups so learners can review VWAP and breakout behavior without confusing historical bars for live ticks.
+                    </>
+                  )}
                 </p>
                 <p className="text-[#9AB0A5]">
                   Want to research overnight setups when markets are closed? Switch to the Daily EOD Swing Screener.

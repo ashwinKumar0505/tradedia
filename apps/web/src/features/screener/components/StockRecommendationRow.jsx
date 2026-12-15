@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronRight, CheckCircle2, Eye, XCircle, Timer, Zap, Clock } from 'lucide-react';
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import { Badge, ConfidenceMeter } from './ui';
 import { IntradayEntrySubtext, SignalEntryCell, SwingLivePriceMeta } from './SignalEntryCell';
 import { fmtPrice, fmtPct, shortDate, shortTime } from '../utils/format';
@@ -20,6 +21,13 @@ const INTRADAY_ICON = {
   neutral: Clock,
 };
 
+function resolveNeutralLtp(signal, isSwing) {
+  if (isSwing && signal.live_price != null && Number.isFinite(Number(signal.live_price)) && Number(signal.live_price) > 0) {
+    return Number(signal.live_price);
+  }
+  return signal.current_price ?? (isSwing ? signal.suggested_buy_price : signal.entry_price);
+}
+
 export function StockRecommendationRow({
   signal,
   rank,
@@ -29,6 +37,7 @@ export function StockRecommendationRow({
   muteCompleted = false,
 }) {
   const isSwing = mode === 'swing';
+  const sebiRegistered = isSebiRegisteredMode();
   const statusObj = isSwing
     ? SWING_STATUS[signal.signal_type] || SWING_STATUS.PROJECTED_SETUP
     : resolveIntradayStatus(signal);
@@ -40,11 +49,16 @@ export function StockRecommendationRow({
   const isClosed = !isSwing && !isIntradaySignalOpen(signal);
   const rr = Number(signal.risk_reward_ratio || 0);
   const liveRr = !isSwing ? getIntradayLiveRiskReward(signal) : null;
+  const ltp = resolveNeutralLtp(signal, isSwing);
+  const swingLivePct =
+    isSwing && signal.live_price != null && signal.live_price_change_from_signal_pct != null
+      ? Number(signal.live_price_change_from_signal_pct)
+      : null;
 
   return (
     <tr
       className={`row-click sc-row ${selected ? 'is-selected' : ''} ${
-        isClosed && muteCompleted ? 'is-completed-row' : ''
+        sebiRegistered && isClosed && muteCompleted ? 'is-completed-row' : ''
       }`}
       onClick={() => onSelect(signal)}
       tabIndex={0}
@@ -68,66 +82,107 @@ export function StockRecommendationRow({
       <td>
         <ConfidenceMeter score={signal.confidence_score} compact />
       </td>
-      <td>
-        <div className="result-cell">
-          <Badge
-            tone={statusObj.tone}
-            title={statusObj.help}
-            icon={isSwing ? (signal.signal_type === 'CONFIRMED_SIGNAL' ? CheckCircle2 : Eye) : INTRADAY_ICON[statusObj.tone] || Clock}
-          >
-            {statusObj.label}
-          </Badge>
-          {!isSwing && signal.pnl_pct != null && (
-            <span className={`pnl ${signal.pnl_pct >= 0 ? 'text-up' : 'text-down'}`}>
-              {signal.pnl_pct >= 0 ? 'Profit ' : 'Loss '}{fmtPct(signal.pnl_pct, 2)}
-            </span>
-          )}
-        </div>
-      </td>
-      <SignalEntryCell signal={signal} isSwing={isSwing} entry={entry} />
-      <td className="num">
-        <div className="cell-main text-up">{fmtPrice(target)}</div>
-        <div className="cell-sub">
-          {isSwing ? (
-            <><span className="text-up">{fmtPct(signal.expected_gain_pct)}</span> · by {shortDate(signal.estimated_sell_date)}</>
-          ) : isClosed && signal.actual_exit_price != null ? (
-            `Sold ${fmtPrice(signal.actual_exit_price)} at ${shortTime(signal.actual_exit_time_ist)}`
-          ) : (
-            `by ~${shortTime(signal.estimated_exit_time_ist)}`
-          )}
-        </div>
-      </td>
-      <td className="num">
-        <div className="cell-main text-down">{fmtPrice(sl)}</div>
-        <div className="cell-sub">
-          {isSwing ? fmtPct(-signal.stop_loss_risk_pct) : entry ? fmtPct(((sl - entry) / entry) * 100, 2) : '—'}
-        </div>
-      </td>
-      <td className="col-strategy">
-        <div className="strat-name" title={strat.help}>{strat.label}</div>
-        {isSwing && signal.detected_patterns?.length > 0 && (
-          <div className="chips">
-            {signal.detected_patterns.slice(0, 2).map((p) => {
-              const t = simplifyTerm(p);
-              return (
-                <span key={p} className={`chip ${patternIsForming(p) ? 'chip-warn' : ''}`} title={t.help}>
-                  {t.label}
-                </span>
-              );
-            })}
-            {signal.detected_patterns.length > 2 && (
-              <span className="chip chip-more">+{signal.detected_patterns.length - 2}</span>
+      {(isSwing || sebiRegistered) && (
+        <td>
+          <div className="result-cell">
+            <Badge
+              tone={statusObj.tone}
+              title={statusObj.help}
+              icon={isSwing ? (signal.signal_type === 'CONFIRMED_SIGNAL' ? CheckCircle2 : Eye) : INTRADAY_ICON[statusObj.tone] || Clock}
+            >
+              {statusObj.label}
+            </Badge>
+            {sebiRegistered && !isSwing && signal.pnl_pct != null && (
+              <span className={`pnl ${signal.pnl_pct >= 0 ? 'text-up' : 'text-down'}`}>
+                {signal.pnl_pct >= 0 ? 'Profit ' : 'Loss '}{fmtPct(signal.pnl_pct, 2)}
+              </span>
             )}
           </div>
-        )}
-        {!isSwing && signal.reasoning && (
-          <div className="strat-reason" title={signal.reasoning}>{signal.reasoning}</div>
-        )}
-      </td>
-      <td className="num">
-        <span className={`rr ${rr >= 2 ? 'rr-good' : rr >= 1.5 ? 'rr-ok' : ''}`}>{rr.toFixed(1)}x</span>
-        {liveRr != null && <div className="cell-sub sc-live-rr">Now {liveRr.toFixed(1)}x</div>}
-      </td>
+        </td>
+      )}
+      {sebiRegistered ? (
+        <>
+          <SignalEntryCell signal={signal} isSwing={isSwing} entry={entry} />
+          <td className="num">
+            <div className="cell-main text-up">{fmtPrice(target)}</div>
+            <div className="cell-sub">
+              {isSwing ? (
+                <><span className="text-up">{fmtPct(signal.expected_gain_pct)}</span> · by {shortDate(signal.estimated_sell_date)}</>
+              ) : isClosed && signal.actual_exit_price != null ? (
+                `Sold ${fmtPrice(signal.actual_exit_price)} at ${shortTime(signal.actual_exit_time_ist)}`
+              ) : (
+                `by ~${shortTime(signal.estimated_exit_time_ist)}`
+              )}
+            </div>
+          </td>
+          <td className="num">
+            <div className="cell-main text-down">{fmtPrice(sl)}</div>
+            <div className="cell-sub">
+              {isSwing ? fmtPct(-signal.stop_loss_risk_pct) : entry ? fmtPct(((sl - entry) / entry) * 100, 2) : '—'}
+            </div>
+          </td>
+          <td className="col-strategy">
+            <div className="strat-name" title={strat.help}>{strat.label}</div>
+            {isSwing && signal.detected_patterns?.length > 0 && (
+              <div className="chips">
+                {signal.detected_patterns.slice(0, 2).map((p) => {
+                  const t = simplifyTerm(p);
+                  return (
+                    <span key={p} className={`chip ${patternIsForming(p) ? 'chip-warn' : ''}`} title={t.help}>
+                      {t.label}
+                    </span>
+                  );
+                })}
+                {signal.detected_patterns.length > 2 && (
+                  <span className="chip chip-more">+{signal.detected_patterns.length - 2}</span>
+                )}
+              </div>
+            )}
+            {!isSwing && signal.reasoning && (
+              <div className="strat-reason" title={signal.reasoning}>{signal.reasoning}</div>
+            )}
+          </td>
+          <td className="num">
+            <span className={`rr ${rr >= 2 ? 'rr-good' : rr >= 1.5 ? 'rr-ok' : ''}`}>{rr.toFixed(1)}x</span>
+            {liveRr != null && <div className="cell-sub sc-live-rr">Now {liveRr.toFixed(1)}x</div>}
+          </td>
+        </>
+      ) : (
+        <>
+          <td className="num">
+            <div className="cell-main">{fmtPrice(ltp)}</div>
+            {isSwing && swingLivePct != null && Number.isFinite(swingLivePct) && (
+              <div className={`cell-sub ${swingLivePct > 0 ? 'text-up' : swingLivePct < 0 ? 'text-down' : ''}`}>
+                {fmtPct(swingLivePct, 1)} vs close
+              </div>
+            )}
+            {!isSwing && signal.vwap != null && (
+              <div className="cell-sub">VWAP {fmtPrice(signal.vwap)}</div>
+            )}
+          </td>
+          <td className="col-strategy">
+            <div className="strat-name" title={strat.help}>{strat.label}</div>
+            {isSwing && signal.detected_patterns?.length > 0 && (
+              <div className="chips">
+                {signal.detected_patterns.slice(0, 2).map((p) => {
+                  const t = simplifyTerm(p);
+                  return (
+                    <span key={p} className={`chip ${patternIsForming(p) ? 'chip-warn' : ''}`} title={t.help}>
+                      {t.label}
+                    </span>
+                  );
+                })}
+                {signal.detected_patterns.length > 2 && (
+                  <span className="chip chip-more">+{signal.detected_patterns.length - 2}</span>
+                )}
+              </div>
+            )}
+            {!isSwing && signal.reasoning && (
+              <div className="strat-reason" title={signal.reasoning}>{signal.reasoning}</div>
+            )}
+          </td>
+        </>
+      )}
       <td className="col-action">
         <span className="row-toggle" aria-hidden="true"><ChevronRight size={17} /></span>
       </td>
@@ -142,6 +197,7 @@ export function StockRecommendationMobileCard({
   muteCompleted = false,
 }) {
   const isSwing = mode === 'swing';
+  const sebiRegistered = isSebiRegisteredMode();
   const statusObj = isSwing
     ? SWING_STATUS[signal.signal_type] || SWING_STATUS.PROJECTED_SETUP
     : resolveIntradayStatus(signal);
@@ -152,11 +208,12 @@ export function StockRecommendationMobileCard({
   const rr = Number(signal.risk_reward_ratio || 0);
   const liveMeta = isSwing ? getSwingLiveEntryDisplay(signal) : null;
   const liveRr = !isSwing ? getIntradayLiveRiskReward(signal) : null;
+  const ltp = resolveNeutralLtp(signal, isSwing);
 
   return (
     <button
       type="button"
-      className={`sc-mob-card ${isClosed && muteCompleted ? 'is-completed-card' : ''}`}
+      className={`sc-mob-card ${sebiRegistered && isClosed && muteCompleted ? 'is-completed-card' : ''}`}
       onClick={() => onSelect(signal)}
     >
       <div className="sc-mob-top">
@@ -167,29 +224,44 @@ export function StockRecommendationMobileCard({
             <div className="stock-name">{signal.name}</div>
           </div>
         </div>
-        <Badge tone={statusObj.tone}>{statusObj.label}</Badge>
+        {(isSwing || sebiRegistered) && <Badge tone={statusObj.tone}>{statusObj.label}</Badge>}
       </div>
 
-      <div className="sc-mob-metrics">
-        <div>
-          <span>Entry</span>
-          <strong>{fmtPrice(entry)}</strong>
-          {(!isSwing || formatSwingEntrySubLabel(signal)) && (
-            <small className="sc-mob-sub">
-              {isSwing ? formatSwingEntrySubLabel(signal) : <IntradayEntrySubtext signal={signal} />}
-            </small>
-          )}
-        </div>
-        <div><span>Target</span><strong className="text-up">{fmtPrice(target)}</strong></div>
-        <div><span>Stop-Loss</span><strong className="text-down">{fmtPrice(signal.stop_loss)}</strong></div>
-        <div>
-          <span>R : R</span>
-          <strong>{rr.toFixed(1)}x</strong>
-          {liveRr != null && <small className="sc-mob-sub">Now {liveRr.toFixed(1)}x</small>}
-        </div>
-      </div>
+      {sebiRegistered ? (
+        <>
+          <div className="sc-mob-metrics">
+            <div>
+              <span>Entry</span>
+              <strong>{fmtPrice(entry)}</strong>
+              {(!isSwing || formatSwingEntrySubLabel(signal)) && (
+                <small className="sc-mob-sub">
+                  {isSwing ? formatSwingEntrySubLabel(signal) : <IntradayEntrySubtext signal={signal} />}
+                </small>
+              )}
+            </div>
+            <div><span>Target</span><strong className="text-up">{fmtPrice(target)}</strong></div>
+            <div><span>Stop-Loss</span><strong className="text-down">{fmtPrice(signal.stop_loss)}</strong></div>
+            <div>
+              <span>R : R</span>
+              <strong>{rr.toFixed(1)}x</strong>
+              {liveRr != null && <small className="sc-mob-sub">Now {liveRr.toFixed(1)}x</small>}
+            </div>
+          </div>
 
-      {isSwing && liveMeta && <SwingLivePriceMeta liveMeta={liveMeta} compact />}
+          {isSwing && liveMeta && <SwingLivePriceMeta liveMeta={liveMeta} compact />}
+        </>
+      ) : (
+        <div className="sc-mob-metrics is-compact">
+          <div>
+            <span>Current Price</span>
+            <strong>{fmtPrice(ltp)}</strong>
+          </div>
+          <div>
+            <span>{!isSwing && signal.vwap != null ? 'Session VWAP' : 'Sector'}</span>
+            <strong>{!isSwing && signal.vwap != null ? fmtPrice(signal.vwap) : signal.sector || 'NSE Equity'}</strong>
+          </div>
+        </div>
+      )}
 
       <div className="sc-mob-foot">
         <ConfidenceMeter score={signal.confidence_score} compact />

@@ -1,4 +1,7 @@
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import type { FeatureLandingContent } from '../types';
+
+const SEBI_REGISTERED = isSebiRegisteredMode();
 
 export const SWING_SCREENER_CONTENT: FeatureLandingContent = {
   route: '/swing-trading-stock-screener',
@@ -6,8 +9,9 @@ export const SWING_SCREENER_CONTENT: FeatureLandingContent = {
   eyebrow: 'Daily EOD NSE Swing Screener',
   heroTitleStart: 'Swing Trading Stock Screener',
   heroTitleAccent: 'for NSE Equities',
-  heroDescription:
-    'Filter daily end-of-day (EOD) NSE charts for multi-day breakout, trend-following, and volume-backed swing setups. Compare Confirmed closes against Watchlist setups with transparent Technical Setup Scores (0–100) and reference risk-reward levels.',
+  heroDescription: SEBI_REGISTERED
+    ? 'Filter daily end-of-day (EOD) NSE charts for multi-day breakout, trend-following, and volume-backed swing setups. Compare Confirmed closes against Watchlist setups with transparent AI Confidence Scores (0–100) and reference risk-reward levels.'
+    : 'Filter daily end-of-day (EOD) NSE charts for multi-day breakout, trend-following, and volume-backed swing setups. Compare Confirmed closes against Watchlist setups with transparent AI Confidence Scores (0–100) and pattern diagnostics.',
   heroBullets: [
     'Daily EOD candle scans across NIFTY 500 stocks — built for multi-day Delivery (CNC) study',
     'Separates Confirmed breakout closes from developing Watchlist setups',
@@ -34,11 +38,12 @@ export const SWING_SCREENER_CONTENT: FeatureLandingContent = {
     'Instead of giving you an empty custom filter builder to guess formulas from scratch, Tradedia runs finite, deterministic EOD swing checks across NIFTY 500 equities and explains why each setup scored as Confirmed or Watchlist.',
   ],
   featuresTitle: 'What the Tradedia Swing Screener Evaluates on Daily Candles',
-  featuresSubtitle:
-    'Every screened setup shows its exact price-action inputs, invalidation level, and tier visibility.',
+  featuresSubtitle: SEBI_REGISTERED
+    ? 'Every screened setup shows its exact price-action inputs, invalidation level, and tier visibility.'
+    : 'Every screened setup shows its price-action inputs, pattern alignment, and AI Confidence Score.',
   features: [
     {
-      title: 'Technical Setup Score (0–100)',
+      title: 'AI Confidence Score (0–100)',
       badge: 'Weighted Inputs',
       description:
         'Combines trend alignment (EMA 20/50/200), breakout structure, RSI momentum, and relative volume expansion into an interpretable 0–100 educational score — never a guaranteed win probability.',
@@ -49,12 +54,19 @@ export const SWING_SCREENER_CONTENT: FeatureLandingContent = {
       description:
         'Distinguishes setups that already closed decisively above resistance with volume confirmation from developing Watchlist charts still testing a level.',
     },
-    {
-      title: 'Reference Entry, Stop-Loss & Target Plan',
-      badge: 'Risk Context',
-      description:
-        'Displays an illustrative entry zone, structural stop-loss invalidation, and target range so learners can calculate risk-reward ratios before practicing in Delivery (CNC) paper trading.',
-    },
+    SEBI_REGISTERED
+      ? {
+          title: 'Reference Entry, Stop-Loss & Target Plan',
+          badge: 'Risk Context',
+          description:
+            'Displays an illustrative entry zone, structural stop-loss invalidation, and target range so learners can calculate risk-reward ratios before practicing in Delivery (CNC) paper trading.',
+        }
+      : {
+          title: 'Pattern & Indicator Breakdown',
+          badge: 'Technical Context',
+          description:
+            'Highlights matched strategies, classical chart patterns, and objective market price context so learners can study setups independently before practicing in Delivery (CNC) paper trading.',
+        },
   ],
   stepsTitle: 'How to Evaluate a Swing Setup Before Practising',
   stepsSubtitle: 'A disciplined three-step checklist to inspect any EOD swing candidate responsibly.',
@@ -120,8 +132,9 @@ export const SWING_SCREENER_CONTENT: FeatureLandingContent = {
       {
         title: 'Educational Research Only',
         badge: 'Not SEBI Advice',
-        description:
-          'All scores, entry zones, and reference targets are automated rule outputs for study and paper trading — never SEBI-registered recommendations.',
+        description: SEBI_REGISTERED
+          ? 'All scores, entry zones, and reference targets are automated rule outputs for study and paper trading — never SEBI-registered recommendations.'
+          : 'All AI Confidence Scores, chart patterns, and strategy tags are automated technical outputs for study and paper trading — never SEBI-registered recommendations or entry/exit calls.',
       },
     ],
   },
@@ -182,7 +195,8 @@ export const SWING_SCREENER_CONTENT: FeatureLandingContent = {
     title: 'Preview Daily NSE Swing Setups for Free',
     description:
       'Open the signed-in Swing Screener to inspect Top 3 daily setups free, or practice Delivery (CNC) execution in our browser demo first.',
-    disclaimer:
-      'Not SEBI Registered · Educational Purpose Only: Tradedia swing screener scores and reference levels are rule-based educational illustrations, not investment advice.',
+    disclaimer: SEBI_REGISTERED
+      ? 'Not SEBI Registered · Educational Purpose Only: Tradedia swing screener scores and reference levels are rule-based educational illustrations, not investment advice.'
+      : 'Not SEBI Registered · Educational Purpose Only: Tradedia swing screener setups and AI Confidence Scores are rule-based educational illustrations, not investment advice or entry/exit targets.',
   },
 };

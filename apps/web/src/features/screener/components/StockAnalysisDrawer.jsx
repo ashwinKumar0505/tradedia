@@ -9,6 +9,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { buildTradeStockPath, navigate } from '../../../lib/navigation';
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import { canUseOneClickPaperTrade } from '../../../lib/subscription';
 import { useTrading } from '../../../context/TradingContext';
 import { Badge, ConfidenceMeter } from './ui';
@@ -40,6 +41,7 @@ export default function StockAnalysisDrawer({
   if (!signal) return null;
 
   const isSwing = mode === 'swing';
+  const sebiRegistered = isSebiRegisteredMode();
   const swingStatus = SWING_STATUS[signal.signal_type] || SWING_STATUS.PROJECTED_SETUP;
   const intraStatus = resolveIntradayStatus(signal);
   const statusObj = isSwing ? swingStatus : intraStatus;
@@ -47,7 +49,11 @@ export default function StockAnalysisDrawer({
   const entryPrice = isSwing ? signal.suggested_buy_price : signal.entry_price;
   const targetPrice = isSwing ? signal.target_sell_price : signal.target_exit_price;
   const stopLoss = signal.stop_loss;
-  const currentPrice = signal.current_price ?? entryPrice;
+  const currentPrice = sebiRegistered
+    ? (signal.current_price ?? entryPrice)
+    : isSwing && signal.live_price != null && Number.isFinite(Number(signal.live_price)) && Number(signal.live_price) > 0
+      ? Number(signal.live_price)
+      : (signal.current_price ?? entryPrice);
   const rr = signal.risk_reward_ratio;
   const strat = simplifyTerm(isSwing ? signal.primary_strategy : signal.strategy_name);
 
@@ -102,12 +108,14 @@ export default function StockAnalysisDrawer({
             <div>
               <div className="sc-drawer-sym-row">
                 <h3>{signal.symbol}</h3>
-                <Badge
-                  tone={statusObj.tone}
-                  icon={isSwing ? (signal.signal_type === 'CONFIRMED_SIGNAL' ? CheckCircle2 : Eye) : Clock}
-                >
-                  {statusObj.label}
-                </Badge>
+                {(isSwing || sebiRegistered) && (
+                  <Badge
+                    tone={statusObj.tone}
+                    icon={isSwing ? (signal.signal_type === 'CONFIRMED_SIGNAL' ? CheckCircle2 : Eye) : Clock}
+                  >
+                    {statusObj.label}
+                  </Badge>
+                )}
               </div>
               <p className="sc-drawer-name">{signal.name}</p>
               {signal.sector && <span className="sc-drawer-sector">{signal.sector}</span>}
@@ -131,28 +139,32 @@ export default function StockAnalysisDrawer({
           <section className="sc-drawer-section">
             <div className="sc-drawer-overview">
               <div>
-                <span className="sc-drawer-k">{isSwing ? 'Current Price' : 'Reference Entry'}</span>
+                <span className="sc-drawer-k">
+                  {sebiRegistered ? (isSwing ? 'Current Price' : 'Reference Entry') : 'Current Price'}
+                </span>
                 <strong className="sc-drawer-price">{fmtPrice(currentPrice)}</strong>
                 {asOfLabel && <span className="sc-drawer-ts">{asOfLabel}</span>}
               </div>
               <div className="sc-drawer-conf">
-                <span className="sc-drawer-k">Confidence Score</span>
+                <span className="sc-drawer-k">AI Confidence Score</span>
                 <ConfidenceMeter score={signal.confidence_score} compact />
               </div>
             </div>
           </section>
 
-          {/* Trade Plan */}
-          <DrawerTradePlan
-            isSwing={isSwing}
-            signal={signal}
-            entryPrice={entryPrice}
-            targetPrice={targetPrice}
-            stopLoss={stopLoss}
-            targetPct={targetPct}
-            slPct={slPct}
-            rr={rr}
-          />
+          {/* Trade Plan (SEBI Registered Mode Only) */}
+          {sebiRegistered && (
+            <DrawerTradePlan
+              isSwing={isSwing}
+              signal={signal}
+              entryPrice={entryPrice}
+              targetPrice={targetPrice}
+              stopLoss={stopLoss}
+              targetPct={targetPct}
+              slPct={slPct}
+              rr={rr}
+            />
+          )}
 
           {/* Why This Stock & Risks */}
           <DrawerWhySection signal={signal} strat={strat} />

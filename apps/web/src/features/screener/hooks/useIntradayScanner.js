@@ -2,6 +2,7 @@ import { Activity, Clock, Layers, Target } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTrading } from '../../../context/TradingContext';
 import { trackScreenerUsage } from '../../../lib/analytics';
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import { SUBSCRIPTION_PLANS } from '../../../lib/subscription';
 import { api } from '../api/client';
 import { shortDate, timeAgo } from '../utils/format';
@@ -40,8 +41,9 @@ export function useIntradayScanner(marketStatus) {
   const [scan, setScan] = useState(() => loadTierIntradayCache(subscriptionTier));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const sebiRegistered = isSebiRegisteredMode();
   const [statusFilter, setStatusFilterState] = useState(() =>
-    isIntradayLiveSession(marketStatus, scan?.data) ? 'OPEN' : 'ALL'
+    sebiRegistered && isIntradayLiveSession(marketStatus, scan?.data) ? 'OPEN' : 'ALL'
   );
   const [minConfidence, setMinConfidence] = useState(50);
   const [sectorFilter, setSectorFilter] = useState('ALL');
@@ -73,17 +75,22 @@ export function useIntradayScanner(marketStatus) {
   };
 
   useEffect(() => {
+    if (!sebiRegistered) {
+      setStatusFilterState('ALL');
+      return;
+    }
     if (hasManualStatusSelectionRef.current) return;
     setStatusFilterState(isMarketOpen ? 'OPEN' : 'ALL');
-  }, [isMarketOpen]);
+  }, [isMarketOpen, sebiRegistered]);
 
   const fetchSignals = async (forceRefresh = false, source = 'manual') => {
     if (isLocked) {
       openUpgradeModal({
         requiredTier: 'beginner',
         featureName: '15-Minute Intraday Stock Screener',
-        featureDescription:
-          'Access rule-based 15-minute intraday setups with reference entry price, target, stop-loss, and session status tracking.',
+        featureDescription: sebiRegistered
+          ? 'Access rule-based 15-minute intraday setups with reference entry price, target, stop-loss, and session status tracking.'
+          : 'Access rule-based 15-minute intraday technical setups with AI Confidence Score, Session VWAP context, and strategy reasoning.',
       });
       return;
     }
@@ -117,10 +124,10 @@ export function useIntradayScanner(marketStatus) {
           (typeof res?.active_signals_count === 'number' ? res.active_signals_count : 0) +
           (typeof res?.completed_trades_count === 'number' ? res.completed_trades_count : 0);
         addToast(
-          isMarketOpen ? 'Intraday Signals Refreshed' : 'Last Session Reloaded',
+          isMarketOpen ? 'Intraday Setups Refreshed' : 'Last Session Reloaded',
           isMarketOpen
             ? `Loaded ${totalFound} 15-minute intraday setups${sessionLabel}.`
-            : `Reloaded ${totalFound} completed session setups${sessionLabel}.`,
+            : `Reloaded ${totalFound} session setups${sessionLabel}.`,
           'success'
         );
       }
@@ -182,9 +189,15 @@ export function useIntradayScanner(marketStatus) {
     () => computeIntradayCounts(data?.signals, minConfidence, sectorFilter),
     [data, minConfidence, sectorFilter]
   );
+  const effectiveStatusFilter = sebiRegistered ? statusFilter : 'ALL';
   const rows = useMemo(
-    () => filterIntradaySignals(data?.signals, { minConfidence, statusFilter, sectorFilter }),
-    [data, minConfidence, statusFilter, sectorFilter]
+    () =>
+      filterIntradaySignals(data?.signals, {
+        minConfidence,
+        statusFilter: effectiveStatusFilter,
+        sectorFilter,
+      }),
+    [data, minConfidence, effectiveStatusFilter, sectorFilter]
   );
 
   const resetFilters = () => {
@@ -206,45 +219,76 @@ export function useIntradayScanner(marketStatus) {
   const lockedCount = Math.max(serverLockedCount, clientLockedCount);
   const { beginner: B, advanced: A } = SUBSCRIPTION_PLANS;
 
+  const totalMatchedCount =
+    (typeof data?.active_signals_count === 'number' ? data.active_signals_count : 0) +
+    (typeof data?.completed_trades_count === 'number' ? data.completed_trades_count : 0);
+
   const stats = data
-    ? [
-        {
-          icon: Layers,
-          label: 'Stocks scanned',
-          value: data.total_scanned,
-          sub: `${data.total_scanned} liquid NSE symbols evaluated`,
-          hint: 'Reflects the actual number of symbols evaluated on 15-minute bars during this scan run.',
-        },
-        {
-          icon: Activity,
-          label: 'Open setups',
-          value: data.active_signals_count,
-          sub: isMarketOpen ? 'Active in current session' : 'Open at last session close',
-          tone: 'primary',
-        },
-        {
-          icon: Target,
-          label: 'Modelled outcomes',
-          value: data.completed_trades_count,
-          sub: closed.length ? `${wins} of ${closed.length} hit modelled target` : 'None yet',
-          hint: 'Outcomes walk subsequent 15m bars (stop-first on ambiguous bars) and do not represent live user executions.',
-        },
-        {
-          icon: Clock,
-          label: 'Session date',
-          value: shortDate(data.session_date),
-          sub: scan?.savedAt
-            ? `${scan.isStale ? 'Stale · ' : ''}Updated ${timeAgo(scan.savedAt)}`
-            : isMarketOpen
-              ? 'Active session'
-              : 'Previous session',
-        },
-      ]
+    ? sebiRegistered
+      ? [
+          {
+            icon: Layers,
+            label: 'Stocks scanned',
+            value: data.total_scanned,
+            sub: `${data.total_scanned} liquid NSE symbols evaluated`,
+            hint: 'Reflects the actual number of symbols evaluated on 15-minute bars during this scan run.',
+          },
+          {
+            icon: Activity,
+            label: 'Open setups',
+            value: data.active_signals_count,
+            sub: isMarketOpen ? 'Active in current session' : 'Open at last session close',
+            tone: 'primary',
+          },
+          {
+            icon: Target,
+            label: 'Modelled outcomes',
+            value: data.completed_trades_count,
+            sub: closed.length ? `${wins} of ${closed.length} hit modelled target` : 'None yet',
+            hint: 'Outcomes walk subsequent 15m bars (stop-first on ambiguous bars) and do not represent live user executions.',
+          },
+          {
+            icon: Clock,
+            label: 'Session date',
+            value: shortDate(data.session_date),
+            sub: scan?.savedAt
+              ? `${scan.isStale ? 'Stale · ' : ''}Updated ${timeAgo(scan.savedAt)}`
+              : isMarketOpen
+                ? 'Active session'
+                : 'Previous session',
+          },
+        ]
+      : [
+          {
+            icon: Layers,
+            label: 'Stocks scanned',
+            value: data.total_scanned,
+            sub: `${data.total_scanned} liquid NSE symbols evaluated`,
+            hint: 'Reflects the actual number of symbols evaluated on 15-minute bars during this scan run.',
+          },
+          {
+            icon: Activity,
+            label: 'Matching setups',
+            value: totalMatchedCount || (data.signals?.length || 0),
+            sub: isMarketOpen ? 'Matched 15-min technical rules' : 'Matched in last session',
+            tone: 'primary',
+          },
+          {
+            icon: Clock,
+            label: 'Session date',
+            value: shortDate(data.session_date),
+            sub: scan?.savedAt
+              ? `${scan.isStale ? 'Stale · ' : ''}Updated ${timeAgo(scan.savedAt)}`
+              : isMarketOpen
+                ? 'Active session'
+                : 'Previous session',
+          },
+        ]
     : [];
 
   return {
     planConfig, scan, staleWarning, loading, error,
-    statusFilter, setStatusFilter, minConfidence, setMinConfidence,
+    statusFilter: effectiveStatusFilter, setStatusFilter, minConfidence, setMinConfidence,
     sectorFilter, setSectorFilter, selectedSignal, setSelectedSignal,
     isLocked, data, effectiveMarketStatus, isMarketOpen, fetchSignals,
     sectors, counts, rows, resetFilters, mm, ss,

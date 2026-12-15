@@ -1,3 +1,4 @@
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import PremiumFeatureGate from './PremiumFeatureGate';
 
 export function IntradayScannerGates({
@@ -9,19 +10,27 @@ export function IntradayScannerGates({
   B,
   A,
 }) {
+  const sebiRegistered = isSebiRegisteredMode();
+
   if (isLocked) {
     return (
       <PremiumFeatureGate
         requiredTier="beginner"
-        title="Unlock Intraday Signals"
-        description="Access intraday trading setups with entry price, target, stop-loss, and signal tracking."
+        title={sebiRegistered ? 'Unlock Intraday Signals' : 'Unlock Intraday Technical Screener'}
+        description={
+          sebiRegistered
+            ? 'Access intraday trading setups with entry price, target, stop-loss, and signal tracking.'
+            : 'Access 15-minute intraday technical setups with AI Confidence Score, Session VWAP context, and strategy reasoning.'
+        }
         comparisonPlans={[
           {
             tier: 'beginner',
             items: [
-              `Top ${B.intradayMaxSignals} intraday picks per session`,
+              `Top ${B.intradayMaxSignals} intraday ${sebiRegistered ? 'picks' : 'setups'} per session`,
               '5x intraday (MIS) paper trading',
-              'Entry, target, stop-loss & status tracking',
+              sebiRegistered
+                ? 'Entry, target, stop-loss & status tracking'
+                : 'AI Confidence Score, Session VWAP & strategy reasoning',
             ],
           },
           {
@@ -29,7 +38,7 @@ export function IntradayScannerGates({
             items: [
               `Up to ${A.intradayMaxSignals} liquid Nifty intraday setups`,
               '15-minute automatic live refresh',
-              'Advanced filters & one-click intraday trade',
+              'Advanced filters & one-click intraday paper trading',
             ],
           },
         ]}
@@ -42,11 +51,11 @@ export function IntradayScannerGates({
       <PremiumFeatureGate
         requiredTier="advanced"
         title={`Unlock ${lockedCount} More Intraday Setups`}
-        description={`Your ${planConfig.name} displays the top ${planConfig.intradayMaxSignals} intraday picks per session. Upgrade to Advanced for full scanner access and automatic live refresh.`}
+        description={`Your ${planConfig.name} displays the top ${planConfig.intradayMaxSignals} intraday ${sebiRegistered ? 'picks' : 'setups'} per session. Upgrade to Advanced for full scanner access and automatic live refresh.`}
         benefits={[
           `Up to ${A.intradayMaxSignals} liquid Nifty intraday setups per session`,
           '15-minute automatic live refresh during market hours',
-          'One-click Paper Trading directly from intraday signals',
+          'One-click Paper Trading directly from intraday setups',
         ]}
       />
     );

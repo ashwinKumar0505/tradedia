@@ -1,62 +1,58 @@
-import {
-AlertTriangle,
-ShieldX,
-TrendingUp
-} from 'lucide-react';
-
-const POPULAR = ['RELIANCE', 'TCS', 'HDFCBANK', 'INFY', 'ICICIBANK', 'SBIN', 'BHARTIARTL', 'ITC', 'LT', 'TATAMOTORS'];
-const analysisMemo = {};
-
-const toneFor = (sig) => (sig === 'BULLISH' ? 'positive' : sig === 'BEARISH' ? 'negative' : 'neutral');
-
-
+import { AlertTriangle, ShieldX, TrendingUp } from 'lucide-react';
+import { filterComplianceNotes, isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 
 export function AnalysisReasons({ a }) {
-  return (
-              <div className="three-grid">
-                <div className="reason-card tone-positive">
-                  <h4>
-                    <TrendingUp size={17} /> Good signs ({a.bullish_reasons.length})
-                  </h4>
-                  {a.bullish_reasons.length === 0 ? (
-                    <p className="muted">No strong positive signs right now.</p>
-                  ) : (
-                    <ul>
-                      {a.bullish_reasons.map((r, i) => (
-                        <li key={i}>{r}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-                <div className="reason-card tone-warning">
-                  <h4>
-                    <AlertTriangle size={17} /> Risks to watch ({a.risk_factors.length})
-                  </h4>
-                  {a.risk_factors.length === 0 ? (
-                    <p className="muted">No major risks flagged.</p>
-                  ) : (
-                    <ul>
-                      {a.risk_factors.map((r, i) => (
-                        <li key={i}>{r}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-                <div className="reason-card tone-negative">
-                  <h4>
-                    <ShieldX size={17} /> Reasons to avoid ({a.reasons_to_avoid.length})
-                  </h4>
-                  {a.reasons_to_avoid.length === 0 ? (
-                    <p className="muted">Nothing that rules this stock out.</p>
-                  ) : (
-                    <ul>
-                      {a.reasons_to_avoid.map((r, i) => (
-                        <li key={i}>{r}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </div>
+  const sebiRegistered = isSebiRegisteredMode();
+  const bullishReasons = filterComplianceNotes(a.bullish_reasons);
+  const riskFactors = filterComplianceNotes(a.risk_factors);
+  const cautionReasons = filterComplianceNotes(a.reasons_to_avoid);
 
+  return (
+    <div className="three-grid">
+      <div className="reason-card tone-positive">
+        <h4>
+          <TrendingUp size={17} /> Positive technical signs ({bullishReasons.length})
+        </h4>
+        {bullishReasons.length === 0 ? (
+          <p className="muted">No strong positive signs right now.</p>
+        ) : (
+          <ul>
+            {bullishReasons.map((r, i) => (
+              <li key={i}>{r}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="reason-card tone-warning">
+        <h4>
+          <AlertTriangle size={17} /> Risks to watch ({riskFactors.length})
+        </h4>
+        {riskFactors.length === 0 ? (
+          <p className="muted">No major risks flagged.</p>
+        ) : (
+          <ul>
+            {riskFactors.map((r, i) => (
+              <li key={i}>{r}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="reason-card tone-negative">
+        <h4>
+          <ShieldX size={17} /> {sebiRegistered ? 'Reasons to avoid' : 'Caution signals'} ({cautionReasons.length})
+        </h4>
+        {cautionReasons.length === 0 ? (
+          <p className="muted">
+            {sebiRegistered ? 'Nothing that rules this stock out.' : 'No major bearish technical flags.'}
+          </p>
+        ) : (
+          <ul>
+            {cautionReasons.map((r, i) => (
+              <li key={i}>{r}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   );
 }

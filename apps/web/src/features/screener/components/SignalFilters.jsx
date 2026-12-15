@@ -23,21 +23,21 @@ export default function SignalFilters({
       <div className="sc-filter-group">
         <div className="sc-filter-label-row">
           <label className="filter-label">
-            Confidence score{' '}
+            AI Confidence Score{' '}
             <Hint text="Measures how strongly backtested chart patterns and technical indicators align (0–100). It is an analytical score, not a guaranteed win probability." />
           </label>
           <button
             type="button"
             className={`sc-tune-btn ${showSlider ? 'active' : ''}`}
             onClick={() => setShowSlider((v) => !v)}
-            title="Fine-tune minimum confidence threshold"
+            title="Fine-tune minimum AI Confidence Score threshold"
           >
             <SlidersHorizontal size={12} />
             <span>{minConfidence}+</span>
           </button>
         </div>
 
-        <div className="sc-preset-pills" role="group" aria-label="Confidence presets">
+        <div className="sc-preset-pills" role="group" aria-label="AI Confidence Score presets">
           {CONFIDENCE_PRESETS.filter((p) => p.min >= minSlider).map((preset) => {
             const active = minConfidence === preset.min;
             return (

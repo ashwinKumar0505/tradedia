@@ -5,6 +5,7 @@ import { EducationalDisclaimer } from '../../../components/common/EducationalDis
 import { LandingFooter } from '../../../components/landing/LandingFooter';
 import { LandingScreenerStrategyCard } from '../../../components/landing/LandingScreenerStrategyCard';
 import { AppLink } from '../../../lib/navigation';
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import { sectionHeading, textMuted } from '../../pricing/pricingStyles';
 import { FeatureHero } from '../components/FeatureHero';
 import {
@@ -18,7 +19,10 @@ import {
 import { ScreenerIndicatorsPreview } from '../components/ScreenerIndicatorsPreview';
 import { SCREENER_LANDING_CONTENT } from '../data/screenerLandingContent';
 
-export const ScreenerLandingPage: React.FC = () => (
+export const ScreenerLandingPage: React.FC = () => {
+  const sebiRegistered = isSebiRegisteredMode();
+
+  return (
   <div className="min-h-[calc(100dvh-var(--workspace-header-height,65px))] w-full max-w-full overflow-x-clip bg-[#F3F6F4] dark:bg-[#0B1310] text-[#15241D] dark:text-[#E9F2EE] font-sans">
     <main>
       <div className="max-w-[1880px] mx-auto px-4 sm:px-6 lg:px-8 pt-5">
@@ -52,9 +56,11 @@ export const ScreenerLandingPage: React.FC = () => (
               title="1. Swing Trading Screener"
               description={SCREENER_LANDING_CONTENT.features[0].description}
               features={[
-                { title: 'Confidence Score (0–100)', desc: 'Ranks aligned trend, breakout, and volume checks.' },
+                { title: 'AI Confidence Score (0–100)', desc: 'Ranks aligned trend, breakout, and volume checks.' },
                 { title: 'Confirmed vs Watchlist', desc: 'Separates confirmed closes from developing setups.' },
-                { title: 'Reference Trade Plan', desc: 'Shows entry zone, target, stop-loss, and risk-reward.' },
+                sebiRegistered
+                  ? { title: 'Reference Trade Plan', desc: 'Shows entry zone, target, stop-loss, and risk-reward.' }
+                  : { title: 'Pattern & Strategy Context', desc: 'Highlights matched strategies and classical chart patterns.' },
               ]}
               footerNote="Free: Top 3 · Beginner: Nifty 200 · Advanced: Nifty 500"
               ctaText="Open Swing Screener"
@@ -67,8 +73,10 @@ export const ScreenerLandingPage: React.FC = () => (
               description={SCREENER_LANDING_CONTENT.features[1].description}
               features={[
                 { title: 'Session VWAP & Volume', desc: 'Focuses on top 100 liquid NSE stocks during market hours.' },
-                { title: 'Live Status Tracking', desc: 'Labels active signals, target reached, stopped, or closed.' },
-                { title: 'Auto-Refresh on Advanced', desc: '5-minute automatic refresh while NSE is open.' },
+                sebiRegistered
+                  ? { title: 'Live Status Tracking', desc: 'Labels active signals, target reached, stopped, or closed.' }
+                  : { title: 'AI Confidence & Reasoning', desc: 'Scores 15-minute setups with plain-English technical reasoning.' },
+                { title: 'Auto-Refresh on Advanced', desc: 'Periodic automatic refresh while NSE is open.' },
               ]}
               footerNote="Beginner: Top 5 · Advanced: Full list + auto-refresh"
               ctaText="Open Intraday Scanner"
@@ -164,6 +172,7 @@ export const ScreenerLandingPage: React.FC = () => (
     </main>
     <LandingFooter />
   </div>
-);
+  );
+};
 
 export default ScreenerLandingPage;

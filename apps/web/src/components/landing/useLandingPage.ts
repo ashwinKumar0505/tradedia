@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTrading } from '../../context/TradingContext';
 import { INITIAL_STOCKS } from '../../data/mockStocks';
 import { buildTradeStockPath, navigate } from '../../lib/navigation';
+import { isSebiRegisteredMode } from '../../lib/sebiCompliance';
 import { type PaidBillingCycle } from '../../utils/pricing';
 export function useLandingPage() {
 
@@ -43,6 +44,7 @@ export function useLandingPage() {
 
   const tickerList = stocks && stocks.length > 0 ? stocks : INITIAL_STOCKS;
 
+  const sebiRegistered = isSebiRegisteredMode();
   const faqs = [
     {
       q: 'What are the 3 tools included inside Tradedia?',
@@ -50,11 +52,15 @@ export function useLandingPage() {
     },
     {
       q: 'How does the Stock Screener evaluate stocks?',
-      a: 'Our screener combines technical chart analysis, historically backtested strategies, and rule-based quantitative insights across Nifty 500 stocks. It evaluates BUY, WAIT, and AVOID signals alongside confidence scores (0–100), reference entry zones, targets, stop-loss levels, and historical strategy statistics for both Swing and 15-minute Intraday trading.',
+      a: sebiRegistered
+        ? 'Our screener combines technical chart analysis, historically backtested strategies, and rule-based quantitative insights across Nifty 500 stocks. It evaluates BUY, WAIT, and AVOID signals alongside confidence scores (0–100), reference entry zones, targets, stop-loss levels, and historical strategy statistics for both Swing and 15-minute Intraday trading.'
+        : 'Our screener combines technical chart analysis, historically backtested strategies, and rule-based quantitative insights across Nifty 500 stocks. It highlights stocks confirming technical setups alongside AI Confidence Scores (0–100), chart patterns, Session VWAP context, and historical strategy statistics for both Swing and 15-minute Intraday study.',
     },
     {
       q: 'What do I see when I search a stock in Stock Analysis?',
-      a: 'Type any Nifty 500 stock (like Reliance, TCS, or HDFC Bank) to see a confidence-based verdict (BUY, WAIT, or AVOID), chart structure with support/resistance levels, company revenue & profit, 2-year historical strategy backtests (with full advanced indicator & risk diagnostics on Advanced), and a rule-based technical commentary layer.',
+      a: sebiRegistered
+        ? 'Type any Nifty 500 stock (like Reliance, TCS, or HDFC Bank) to see a confidence-based verdict (BUY, WAIT, or AVOID), chart structure with support/resistance levels, company revenue & profit, 2-year historical strategy backtests (with full advanced indicator & risk diagnostics on Advanced), and a rule-based technical commentary layer.'
+        : 'Type any Nifty 500 stock (like Reliance, TCS, or HDFC Bank) to see its technical trend outlook, AI Confidence Score (0–100), chart structure with support/resistance levels, company revenue & profit, 2-year historical strategy backtests (with full advanced indicator diagnostics on Advanced), and rule-based technical commentary.',
     },
     {
       q: 'How does Tradedia Paper Trading work?',

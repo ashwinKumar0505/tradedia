@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { trackProductNavigation } from '../../lib/analytics';
 import { AppLink } from '../../lib/navigation';
+import { isSebiRegisteredMode } from '../../lib/sebiCompliance';
 import { EducationalDisclaimer } from '../common/EducationalDisclaimer';
 import { FloatingIllustration } from '../FloatingIllustration';
 import type { LandingModel } from './useLandingPage';
@@ -17,6 +18,8 @@ import { LandingScreenerStrategyCard } from './LandingScreenerStrategyCard';
 type Props = Pick<LandingModel, 'stocks' | 'handleLaunchTradeStock'>;
 
 export function LandingScreener({}: Props) {
+  const sebiRegistered = isSebiRegisteredMode();
+
   return (
     <section id="screener-suite" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-[1880px] mx-auto space-y-14">
@@ -76,10 +79,12 @@ export function LandingScreener({}: Props) {
               <div className="rounded-2xl border border-[#CFDCD5] dark:border-[#20332A] bg-white dark:bg-[#111C17] p-4 space-y-1.5 shadow-2xs">
                 <div className="flex items-center gap-2 text-sm font-extrabold text-[#15241D] dark:text-white">
                   <Target className="w-4 h-4 text-[#00D09C] shrink-0" />
-                  <span>Confidence-Based Signals</span>
+                  <span>{sebiRegistered ? 'Confidence-Based Signals' : 'AI Confidence Score (0–100)'}</span>
                 </div>
                 <p className="text-xs text-[#5B7066] dark:text-[#9AB0A5] leading-relaxed">
-                  Evaluate BUY, WAIT, and AVOID signals alongside technical scores and historical statistics.
+                  {sebiRegistered
+                    ? 'Evaluate BUY, WAIT, and AVOID signals alongside technical scores and historical statistics.'
+                    : 'Evaluate rule-based trend alignment, AI Confidence Scores, and historical statistics.'}
                 </p>
               </div>
             </div>
@@ -98,7 +103,7 @@ export function LandingScreener({}: Props) {
                 className="px-5 py-3.5 rounded-xl border border-[#CFDCD5] dark:border-[#20332A] bg-white dark:bg-[#111C17] hover:border-[#00D09C] text-xs sm:text-sm font-bold flex items-center gap-2"
               >
                 <Zap className="w-4 h-4 text-[#00B386] dark:text-[#00D09C]" />
-                <span>Intraday 15m Picks</span>
+                <span>{sebiRegistered ? 'Intraday 15m Picks' : 'Intraday 15m Setups'}</span>
               </AppLink>
               <AppLink
                 href="/screener/analysis"
@@ -148,9 +153,11 @@ export function LandingScreener({}: Props) {
             title="1. Swing Trading Screener (Nifty 500)"
             description="Scans all 500 NSE stocks using backtested breakout, trend-following, and momentum strategies — ranking high-potential swing setups by technical confidence."
             features={[
-              { title: 'Confidence Score (0–100)', desc: 'See how strongly multiple indicators and backtested rules align.' },
-              { title: 'Confirmed vs Watchlist', desc: 'Know whether a breakout is active or awaiting confirmation.' },
-              { title: 'Reference Plan', desc: 'Entry zone, target price, stop-loss & reward:risk ratio.' },
+              { title: 'AI Confidence Score (0–100)', desc: 'See how strongly multiple indicators and backtested rules align.' },
+              { title: 'Confirmed vs Watchlist', desc: 'Know whether a breakout is confirmed or still developing.' },
+              sebiRegistered
+                ? { title: 'Reference Plan', desc: 'Entry zone, target price, stop-loss & reward:risk ratio.' }
+                : { title: 'Pattern & Indicator Context', desc: 'Inspect trend alignment, relative volume, and classical chart patterns.' },
             ]}
             footerNote="Scans 500 stocks in seconds"
             ctaText="Run Swing Scan"
@@ -159,16 +166,18 @@ export function LandingScreener({}: Props) {
 
           <LandingScreenerStrategyCard
             icon={<Zap className="w-6 h-6" />}
-            tag="Same-Day 15-Min Trades"
+            tag="Same-Day 15-Min Setups"
             title="2. Intraday Screener (Top 100 Liquid)"
             description="Monitors the 100 most liquid Nifty stocks on 15-minute candles during market hours (9:15 AM – 3:30 PM IST) for VWAP and volume-backed momentum bursts."
             features={[
-              { title: 'Auto-Refresh Every 5 Mins', desc: 'Live countdown timer while NSE is open.' },
-              { title: 'Live Signal Tracking', desc: 'Tracks whether each intraday setup is Open, Hit Target, or Stopped Out.' },
-              { title: 'Last Session Replay', desc: 'Review the full day’s intraday strategy performance after market close.' },
+              { title: 'Auto-Refresh During Market Hours', desc: 'Live countdown timer while NSE is open.' },
+              sebiRegistered
+                ? { title: 'Live Signal Tracking', desc: 'Tracks whether each intraday setup is Open, Hit Target, or Stopped Out.' }
+                : { title: 'Session VWAP & AI Confidence', desc: 'Ranks matching 15-minute VWAP and volume breakout setups across the session.' },
+              { title: 'Last Session Review', desc: 'Review the full day’s intraday technical setups after market close.' },
             ]}
-            footerNote="All trades close by 3:20 PM IST"
-            ctaText="View Intraday Picks"
+            footerNote="15-minute liquid NSE scan"
+            ctaText={sebiRegistered ? 'View Intraday Picks' : 'View Intraday Setups'}
             ctaHref="/screener/intraday"
           />
 
@@ -178,9 +187,11 @@ export function LandingScreener({}: Props) {
             title="3. Stock Analysis (Any Stock)"
             description="Search any Nifty 500 company for an instant health check combining rule-based technical commentary, chart structure, financials, and historical strategy backtests."
             features={[
-              { title: 'Confidence-Based Verdict', desc: 'Clear BUY, WAIT, or AVOID signal with reference levels.' },
+              sebiRegistered
+                ? { title: 'Confidence-Based Verdict', desc: 'Clear BUY, WAIT, or AVOID signal with reference levels.' }
+                : { title: 'AI Confidence & Trend Outlook', desc: 'Rule-based technical trend, indicator weights & support/resistance levels.' },
               { title: 'Revenue, Profit & Balance Sheet', desc: 'Yearly/Quarterly financials & valuation ratios.' },
-              { title: '2-Year Historical Strategy Backtests', desc: 'Evaluate how historical signals performed on that stock.' },
+              { title: '2-Year Historical Strategy Backtests', desc: 'Evaluate how historical strategies performed on that stock.' },
             ]}
             footerNote="Check any NSE 500 symbol"
             ctaText="Search a Stock"

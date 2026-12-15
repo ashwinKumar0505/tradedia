@@ -19,7 +19,7 @@ export function AnalysisIndicators({ a }) {
                     <Gauge size={18} /> Indicator Readings
                   </>
                 }
-                subtitle="Each indicator is one check. Weight shows how much it counts toward the confidence score."
+                subtitle="Each indicator is one check. Weight shows how much it counts toward the AI Confidence Score."
                 flush
               >
                 <div className="table-wrap">

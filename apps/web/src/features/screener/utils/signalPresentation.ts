@@ -3,6 +3,9 @@ import { INTRADAY_STATUS, SWING_LIVE_ENTRY_STATUS } from './terms';
 export const SWING_EOD_TOOLTIP =
   'Swing setups confirm on completed NSE daily candles (3:30 PM close) to avoid mid-day repainting. Setups confirmed on the last close are actionable in the next trading session.';
 
+export const SWING_EOD_TOOLTIP_TECHNICAL =
+  'Swing setups are evaluated on completed NSE daily candles (3:30 PM close) to avoid mid-day repainting.';
+
 export type BadgeTone = 'positive' | 'negative' | 'warning' | 'info' | 'neutral';
 
 export interface LiveEntryStatusMeta {

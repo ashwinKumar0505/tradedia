@@ -1,6 +1,7 @@
 import { BarChart3, CheckCircle2, LineChart } from 'lucide-react';
 import { EducationalDisclaimer } from '../../../components/common/EducationalDisclaimer';
 import { Button } from '../../../components/ui/button';
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import { AnalysisAdvanced } from '../components/AnalysisAdvanced';
 import { AnalysisOverview } from '../components/AnalysisOverview';
 import { AnalysisSearch } from '../components/AnalysisSearch';
@@ -17,6 +18,7 @@ import { SectionCard } from '../components/ui';
 import { useStockAnalysis } from '../hooks/useStockAnalysis';
 
 export default function StockAnalysisPage({ marketStatus }) {
+  const sebiRegistered = isSebiRegisteredMode();
   const model = useStockAnalysis();
   const {
     subscriptionTier,
@@ -115,7 +117,9 @@ export default function StockAnalysisPage({ marketStatus }) {
               'Loading price history',
               'Checking trends and averages',
               'Looking for chart patterns',
-              'Building the buy / sell plan',
+              sebiRegistered
+                ? 'Building the buy / sell plan'
+                : 'Computing AI Confidence Score & technical summary',
             ]}
           />
         </section>
@@ -159,8 +163,8 @@ export default function StockAnalysisPage({ marketStatus }) {
           >
             <PriceChart
               bars={a.recent_price_bars}
-              stopLoss={a.stop_loss}
-              target1={a.projected_target_1}
+              stopLoss={sebiRegistered ? a.stop_loss : undefined}
+              target1={sebiRegistered ? a.projected_target_1 : undefined}
               showMomentum={isAdvanced}
             />
           </SectionCard>
@@ -175,7 +179,7 @@ export default function StockAnalysisPage({ marketStatus }) {
               benefits={[
                 'Full revenue & profit financials + support/resistance zones',
                 `${B.analysisDailyLimit} rule-based stock analyses per day`,
-                `Up to ${B.swingMaxSignals} swing setups & top ${B.intradayMaxSignals} intraday signals`,
+                `Up to ${B.swingMaxSignals} swing setups & top ${B.intradayMaxSignals} intraday ${sebiRegistered ? 'signals' : 'setups'}`,
               ]}
             />
           )}

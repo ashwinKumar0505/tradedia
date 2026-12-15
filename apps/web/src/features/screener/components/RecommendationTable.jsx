@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import { Hint } from './ui';
 import { StockRecommendationRow, StockRecommendationMobileCard } from './StockRecommendationRow';
 
@@ -30,6 +31,8 @@ export default function RecommendationTable({
 }) {
   const isSwing = mode === 'swing';
   const sortable = Boolean(onSort);
+  const sebiRegistered = isSebiRegisteredMode();
+  const effectiveMuteCompleted = sebiRegistered ? muteCompleted : false;
 
   return (
     <>
@@ -41,51 +44,64 @@ export default function RecommendationTable({
               {isSwing && <th className="col-rank">#</th>}
               <th className="col-stock">Stock</th>
               {sortable ? (
-                <SortHead field="confidence_score" label="Confidence" sortBy={sortBy} sortDir={sortDir} onSort={onSort} />
+                <SortHead field="confidence_score" label="AI Confidence Score" sortBy={sortBy} sortDir={sortDir} onSort={onSort} />
               ) : (
-                <th>Confidence</th>
+                <th>AI Confidence Score</th>
               )}
-              <th>Setup Status</th>
-              <th className="num">Recommended Entry</th>
-              {sortable ? (
-                <SortHead
-                  field="expected_gain_pct"
-                  label="Target"
-                  className="num"
-                  sortBy={sortBy}
-                  sortDir={sortDir}
-                  onSort={onSort}
-                  hint="Estimated target price and approximate timeframe."
-                />
+              {(isSwing || sebiRegistered) && <th>Setup Status</th>}
+              {sebiRegistered ? (
+                <>
+                  <th className="num">Recommended Entry</th>
+                  {sortable ? (
+                    <SortHead
+                      field="expected_gain_pct"
+                      label="Target"
+                      className="num"
+                      sortBy={sortBy}
+                      sortDir={sortDir}
+                      onSort={onSort}
+                      hint="Estimated target price and approximate timeframe."
+                    />
+                  ) : (
+                    <th className="num">
+                      <span className="th-inner">
+                        Target <Hint text="Estimated target level and approximate time." />
+                      </span>
+                    </th>
+                  )}
+                  <th className="num">
+                    <span className="th-inner">
+                      Stop-Loss <Hint text="Reference invalidation level to manage risk." />
+                    </span>
+                  </th>
+                  <th className="col-strategy">Pattern / Strategy</th>
+                  {sortable ? (
+                    <SortHead
+                      field="risk_reward_ratio"
+                      label="Reward : Risk"
+                      className="num"
+                      sortBy={sortBy}
+                      sortDir={sortDir}
+                      onSort={onSort}
+                      hint="Estimated upside for every ₹1 of risk."
+                    />
+                  ) : (
+                    <th className="num">
+                      <span className="th-inner">
+                        Reward : Risk <Hint text="Possible gain for every ₹1 you risk." />
+                      </span>
+                    </th>
+                  )}
+                </>
               ) : (
-                <th className="num">
-                  <span className="th-inner">
-                    Target <Hint text="Estimated target level and approximate time." />
-                  </span>
-                </th>
-              )}
-              <th className="num">
-                <span className="th-inner">
-                  Stop-Loss <Hint text="Reference invalidation level to manage risk." />
-                </span>
-              </th>
-              <th className="col-strategy">Pattern / Strategy</th>
-              {sortable ? (
-                <SortHead
-                  field="risk_reward_ratio"
-                  label="Reward : Risk"
-                  className="num"
-                  sortBy={sortBy}
-                  sortDir={sortDir}
-                  onSort={onSort}
-                  hint="Estimated upside for every ₹1 of risk."
-                />
-              ) : (
-                <th className="num">
-                  <span className="th-inner">
-                    Reward : Risk <Hint text="Possible gain for every ₹1 you risk." />
-                  </span>
-                </th>
+                <>
+                  <th className="num">
+                    <span className="th-inner">
+                      Current Price <Hint text="Latest market price (LTP) for informational reference only." />
+                    </span>
+                  </th>
+                  <th className="col-strategy">Pattern / Strategy</th>
+                </>
               )}
               <th className="col-action" aria-label="Inspect" />
             </tr>
@@ -99,7 +115,7 @@ export default function RecommendationTable({
                 mode={mode}
                 selected={selectedSymbol === sig.symbol}
                 onSelect={onSelectSignal}
-                muteCompleted={muteCompleted}
+                muteCompleted={effectiveMuteCompleted}
               />
             ))}
           </tbody>
@@ -114,7 +130,7 @@ export default function RecommendationTable({
             signal={sig}
             mode={mode}
             onSelect={onSelectSignal}
-            muteCompleted={muteCompleted}
+            muteCompleted={effectiveMuteCompleted}
           />
         ))}
       </div>

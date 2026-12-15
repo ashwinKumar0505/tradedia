@@ -1,4 +1,7 @@
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import type { FeatureLandingContent } from '../types';
+
+const SEBI_REGISTERED = isSebiRegisteredMode();
 
 export const SCREENER_LANDING_CONTENT: FeatureLandingContent = {
   route: '/stock-screener',
@@ -40,20 +43,22 @@ export const SCREENER_LANDING_CONTENT: FeatureLandingContent = {
     {
       title: 'Swing Trading Stock Screener',
       badge: 'Daily EOD Candles',
-      description:
-        'Evaluates NSE Nifty 500 stocks on daily end-of-day closes for breakout, trend-following, and bullish momentum setups with 0–100 confidence scores, Confirmed vs Watchlist states, and reference entry, target, and stop-loss levels. Free includes Top 3 Nifty 500 previews; Beginner unlocks Top 15; Advanced unlocks all matching Nifty 500 setups.',
+      description: SEBI_REGISTERED
+        ? 'Evaluates NSE Nifty 500 stocks on daily end-of-day closes for breakout, trend-following, and bullish momentum setups with 0–100 confidence scores, Confirmed vs Watchlist states, and reference entry, target, and stop-loss levels. Free includes Top 3 Nifty 500 previews; Beginner unlocks Top 15; Advanced unlocks all matching Nifty 500 setups.'
+        : 'Evaluates NSE Nifty 500 stocks on daily end-of-day closes for breakout, trend-following, and momentum setups with 0–100 AI Confidence Scores, Confirmed vs Watchlist states, and pattern diagnostics. Free includes Top 3 Nifty 500 previews; Beginner unlocks Top 15; Advanced unlocks all matching Nifty 500 setups.',
     },
     {
       title: '15-Min Intraday Stock Screener',
       badge: 'Top 100 Liquid NSE',
       description:
-        'Scans the top 100 liquid NSE stocks on 15-minute candles during market hours (9:15 AM – 3:30 PM IST) using Session VWAP, EMA-9 institutional pullbacks, opening range breakouts (ORB), and Bollinger expansion with volume surges. Beginner unlocks Top 5 signals; Advanced unlocks full results with 5-minute auto-refresh.',
+        'Scans the top 100 liquid NSE stocks on 15-minute candles during market hours (9:15 AM – 3:30 PM IST) using Session VWAP, EMA-9 institutional pullbacks, opening range breakouts (ORB), and Bollinger expansion with volume surges. Beginner unlocks Top 5 setups; Advanced unlocks full results with automatic refresh.',
     },
     {
       title: 'Stock Analysis (Any NIFTY 500 Symbol)',
       badge: 'Technical + Financials',
-      description:
-        'Search any NIFTY 500 stock for a quantitative technical outlook (Bullish technical setup, Neutral / Wait, or Bearish / Caution), weighted indicator table, support and resistance zones, quarterly/annual financials, and 2-year strategy backtests. Free includes 3 Simple-Mode analyses/day; Beginner unlocks 15/day; Advanced unlocks unlimited Advanced Mode.',
+      description: SEBI_REGISTERED
+        ? 'Search any NIFTY 500 stock for a quantitative technical outlook (Bullish technical setup, Neutral / Wait, or Bearish / Caution), weighted indicator table, support and resistance zones, quarterly/annual financials, and 2-year strategy backtests. Free includes 3 Simple-Mode analyses/day; Beginner unlocks 15/day; Advanced unlocks unlimited Advanced Mode.'
+        : 'Search any NIFTY 500 stock for a quantitative trend outlook, AI Confidence Score (0–100), weighted indicator table, support and resistance zones, quarterly/annual financials, and 2-year strategy backtests. Free includes 3 Simple-Mode analyses/day; Beginner unlocks 15/day; Advanced unlocks unlimited Advanced Mode.',
     },
   ],
   stepsTitle: 'Quantitative Screening Methodology on Tradedia',
@@ -67,9 +72,10 @@ export const SCREENER_LANDING_CONTENT: FeatureLandingContent = {
     },
     {
       step: '02',
-      title: 'Weighted Confidence Score & 2-Year Backtests',
-      description:
-        'Aligned technical checks are combined into a 0–100 confidence score with Confirmed or Watchlist tagging, reference risk-reward levels, and 2-year historical strategy context.',
+      title: 'AI Confidence Score & 2-Year Backtests',
+      description: SEBI_REGISTERED
+        ? 'Aligned technical checks are combined into a 0–100 AI Confidence Score with Confirmed or Watchlist tagging, reference risk-reward levels, and 2-year historical strategy context.'
+        : 'Aligned technical checks are combined into a 0–100 AI Confidence Score with Confirmed or Watchlist tagging, pattern detection, and 2-year historical strategy context.',
     },
     {
       step: '03',
@@ -137,8 +143,10 @@ export const SCREENER_LANDING_CONTENT: FeatureLandingContent = {
       a: 'The Swing Screener uses daily EOD candles and the Intraday Screener uses 15-minute candles during NSE hours (9:15 AM – 3:30 PM IST). Indicators include EMA 20/50/200, EMA 9, RSI, MACD, Bollinger Bands, 20-day and Session VWAP, and relative volume, alongside patterns such as Ascending Triangle, Double Bottom, Bullish Engulfing, Morning Star, Bullish Marubozu, and 20-day or 55-day range breakouts.',
     },
     {
-      q: 'Are screener signals guaranteed profitable trades or SEBI stock tips?',
-      a: 'No. Tradedia is not SEBI-registered and does not offer stock tips, personalized investment advice, or guaranteed returns. All confidence scores, reference entry/target/stop-loss levels, and technical notes are automated educational research.',
+      q: 'Are screener setups guaranteed profitable trades or SEBI stock tips?',
+      a: SEBI_REGISTERED
+        ? 'No. Tradedia is not SEBI-registered and does not offer stock tips, personalized investment advice, or guaranteed returns. All AI Confidence Scores, reference entry/target/stop-loss levels, and technical notes are automated educational research.'
+        : 'No. Tradedia is not SEBI-registered and does not offer stock tips, entry/exit targets, personalized investment advice, or guaranteed returns. All AI Confidence Scores, technical setups, and indicator notes are automated educational research.',
     },
     {
       q: 'Do 2-year historical strategy backtests predict future stock performance?',

@@ -35,7 +35,7 @@ export const patternIsForming = (name = '') => /FORMING|PROJECTED/i.test(name);
 
 export const SWING_STATUS = {
   CONFIRMED_SIGNAL: { label: 'Confirmed setup', tone: 'positive', help: 'All backtested pattern and chart analysis conditions are met on the latest daily close.' },
-  PROJECTED_SETUP: { label: 'Watchlist setup', tone: 'warning', help: 'Promising chart structure, but wait for breakout confirmation before acting.' },
+  PROJECTED_SETUP: { label: 'Watchlist setup', tone: 'warning', help: 'Developing chart structure still awaiting technical breakout confirmation.' },
 };
 
 export const SWING_LIVE_ENTRY_STATUS = {

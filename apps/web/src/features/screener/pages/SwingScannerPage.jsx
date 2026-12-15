@@ -1,6 +1,7 @@
 import { RefreshCw, Sparkles } from 'lucide-react';
 import { EducationalDisclaimer } from '../../../components/common/EducationalDisclaimer';
 import { Button } from '../../../components/ui/button';
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import { HeroChartIllustration } from '../components/Illustrations';
 import MarketStatusBadge from '../components/MarketStatusBadge';
 import PremiumFeatureGate from '../components/PremiumFeatureGate';
@@ -11,10 +12,15 @@ import StockAnalysisDrawer from '../components/StockAnalysisDrawer';
 import { SwingResultsSection } from '../components/SwingResultsSection';
 import { Hint } from '../components/ui';
 import { shortDate } from '../utils/format';
-import { hasDifferentActionableSession, SWING_EOD_TOOLTIP } from '../utils/signalPresentation';
+import {
+  hasDifferentActionableSession,
+  SWING_EOD_TOOLTIP,
+  SWING_EOD_TOOLTIP_TECHNICAL,
+} from '../utils/signalPresentation';
 import { useSwingScanner } from '../hooks/useSwingScanner';
 
 export default function SwingScannerPage({ marketStatus }) {
+  const sebiRegistered = isSebiRegisteredMode();
   const model = useSwingScanner();
   const {
     planConfig, scan, loading, loadingMode, error, minConfidence, setMinConfidence,
@@ -30,6 +36,7 @@ export default function SwingScannerPage({ marketStatus }) {
   );
   const asOfShort = data?.data_as_of_date ? shortDate(data.data_as_of_date) : '';
   const actionableShort = hasActionableSession ? shortDate(data?.actionable_session_date) : '';
+  const eodTooltip = sebiRegistered ? SWING_EOD_TOOLTIP : SWING_EOD_TOOLTIP_TECHNICAL;
 
   return (
     <ScreenerLayout
@@ -72,7 +79,7 @@ export default function SwingScannerPage({ marketStatus }) {
           marketStatus={marketStatus}
           lastUpdatedIso={scan?.savedAt}
           contextNote={
-            hasActionableSession ? (
+            sebiRegistered && hasActionableSession ? (
               <>
                 EOD signals from <strong>{asOfShort}</strong> · Valid for{' '}
                 <strong>{actionableShort}</strong> session
@@ -85,7 +92,7 @@ export default function SwingScannerPage({ marketStatus }) {
                 <span>
                   Prices as of <strong>{asOfShort}</strong>
                 </span>
-                <Hint text={SWING_EOD_TOOLTIP} align="right" />
+                <Hint text={eodTooltip} align="right" />
               </span>
             ) : null
           }
@@ -141,7 +148,9 @@ export default function SwingScannerPage({ marketStatus }) {
                   ]
                 : [
                     'Full Nifty 500 swing screener (all matching setups)',
-                    'Live entry-zone tracking across every swing setup',
+                    sebiRegistered
+                      ? 'Live entry-zone tracking across every swing setup'
+                      : 'Confirmed & Watchlist technical breakout setups across Nifty 500',
                     'Unlimited rule-based stock analysis & 2-year strategy backtests',
                   ]
             }
@@ -179,7 +188,7 @@ export default function SwingScannerPage({ marketStatus }) {
         mode="swing"
         asOfLabel={
           asOfShort
-            ? hasActionableSession
+            ? sebiRegistered && hasActionableSession
               ? `EOD close ${asOfShort} · Valid for ${actionableShort} session`
               : `Prices as of ${asOfShort}`
             : undefined

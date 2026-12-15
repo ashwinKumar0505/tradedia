@@ -1,4 +1,7 @@
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import type { FeatureLandingContent } from '../types';
+
+const SEBI_REGISTERED = isSebiRegisteredMode();
 
 export const INTRADAY_SCREENER_CONTENT: FeatureLandingContent = {
   route: '/intraday-stock-screener',
@@ -6,8 +9,9 @@ export const INTRADAY_SCREENER_CONTENT: FeatureLandingContent = {
   eyebrow: '15-Minute NSE Session Scanner',
   heroTitleStart: 'Intraday Stock Screener',
   heroTitleAccent: 'for 15-Min NSE Sessions',
-  heroDescription:
-    'Understand how 15-minute intraday scanning works across the top 100 liquid NSE equities during market hours (9:15 AM – 3:30 PM IST). Track Session VWAP alignment, Opening Range Breakouts (ORB), and volume surges with clear session-state labels.',
+  heroDescription: SEBI_REGISTERED
+    ? 'Understand how 15-minute intraday scanning works across the top 100 liquid NSE equities during market hours (9:15 AM – 3:30 PM IST). Track Session VWAP alignment, Opening Range Breakouts (ORB), and volume surges with clear session-state labels.'
+    : 'Understand how 15-minute intraday scanning works across the top 100 liquid NSE equities during market hours (9:15 AM – 3:30 PM IST). Study Session VWAP alignment, Opening Range Breakouts (ORB), and volume surges with transparent AI Confidence Scores.',
   heroBullets: [
     'Focused on the top 100 liquid NSE equities on 15-minute intraday bars',
     'Highlights Session VWAP, Opening Range Breakouts (ORB), EMA-9 pullbacks & volume spikes',
@@ -31,7 +35,9 @@ export const INTRADAY_SCREENER_CONTENT: FeatureLandingContent = {
   whatIsTitle: 'How a 15-Minute Intraday Stock Screener Differs from EOD Swing Scans',
   whatIsParagraphs: [
     'Intraday scanning operates inside a single NSE cash session (9:15 AM – 3:30 PM IST). Instead of waiting for a daily closing candle, Tradedia evaluates 15-minute intraday bars across the top 100 liquid NSE stocks where bid-ask spreads and session volume support clean technical structure.',
-    'Because intraday setups expire before the closing bell, every result carries explicit session lifecycle tags — Active, Target Reached, Stopped, or Session Closed — and pairs directly with the 3:20 PM IST simulated MIS auto square-off rule.',
+    SEBI_REGISTERED
+      ? 'Because intraday setups expire before the closing bell, every result carries explicit session lifecycle tags — Active, Target Reached, Stopped, or Session Closed — and pairs directly with the 3:20 PM IST simulated MIS auto square-off rule.'
+      : 'Because intraday setups develop rapidly inside the trading day, every matching stock is presented with its current market price, Session VWAP context, AI Confidence Score (0–100), and plain-English technical reasoning.',
   ],
   featuresTitle: 'Core 15-Minute Intraday Signals & Session Rules',
   featuresSubtitle:
@@ -52,8 +58,9 @@ export const INTRADAY_SCREENER_CONTENT: FeatureLandingContent = {
     {
       title: 'Market Open vs Post-Close Clarity',
       badge: '9:15 AM – 3:30 PM IST',
-      description:
-        'During NSE hours, signals update with active session status (and 5-minute auto-refresh on Advanced). After 3:30 PM IST or on weekends, the scanner clearly displays the latest completed session summary rather than fabricating live ticks.',
+      description: SEBI_REGISTERED
+        ? 'During NSE hours, signals update with active session status (and 5-minute auto-refresh on Advanced). After 3:30 PM IST or on weekends, the scanner clearly displays the latest completed session summary rather than fabricating live ticks.'
+        : 'During NSE hours, matching 15-minute technical setups refresh periodically (with automatic refresh on Advanced). After 3:30 PM IST or on weekends, the scanner clearly displays the latest completed session’s setups rather than fabricating live ticks.',
     },
   ],
   stepsTitle: 'Reading a 15-Minute Intraday Scan Step by Step',
@@ -61,15 +68,17 @@ export const INTRADAY_SCREENER_CONTENT: FeatureLandingContent = {
   steps: [
     {
       step: '01',
-      title: 'Confirm Session Window & Status Badge',
-      description:
-        'Check whether the NSE cash market is currently open (9:15 AM – 3:30 PM IST) and whether the setup is still Active or already extended past its reference zone.',
+      title: SEBI_REGISTERED ? 'Confirm Session Window & Status Badge' : 'Confirm Session Window & Market Hours',
+      description: SEBI_REGISTERED
+        ? 'Check whether the NSE cash market is currently open (9:15 AM – 3:30 PM IST) and whether the setup is still Active or already extended past its reference zone.'
+        : 'Check whether the NSE cash market is currently open (9:15 AM – 3:30 PM IST) or whether you are reviewing setups from the most recent completed session.',
     },
     {
       step: '02',
-      title: 'Verify VWAP Distance & Stop-Loss Width',
-      description:
-        'Inspect how far price has moved from Session VWAP and verify whether the stop-loss distance fits your fixed INR risk budget after intraday charges.',
+      title: SEBI_REGISTERED ? 'Verify VWAP Distance & Stop-Loss Width' : 'Inspect VWAP Alignment & Volume Strength',
+      description: SEBI_REGISTERED
+        ? 'Inspect how far price has moved from Session VWAP and verify whether the stop-loss distance fits your fixed INR risk budget after intraday charges.'
+        : 'Compare current price against Session VWAP, relative volume expansion, and the AI Confidence Score to understand the intraday structure.',
     },
     {
       step: '03',

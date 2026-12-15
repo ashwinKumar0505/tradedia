@@ -2387,6 +2387,10 @@
   gap: 14px;
 }
 
+.levels-grid.is-two-col {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .level-col {
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -2555,7 +2559,8 @@
   .plan-cell:nth-child(-n + 2) {
     border-bottom: 1px solid var(--border);
   }
-  .levels-grid {
+  .levels-grid,
+  .levels-grid.is-two-col {
     grid-template-columns: 1fr;
   }
 }
@@ -3050,6 +3055,10 @@
   border-radius: 8px;
   background: var(--surface);
   border: 1px solid var(--border);
+}
+
+.sc-mob-metrics.is-compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .sc-mob-metrics > div {

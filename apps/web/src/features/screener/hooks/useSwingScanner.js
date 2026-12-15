@@ -18,7 +18,12 @@ import {
   extractSectors,
   filterSwingSignals,
 } from '../utils/screenerHelpers';
-import { hasDifferentActionableSession, SWING_EOD_TOOLTIP } from '../utils/signalPresentation';
+import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
+import {
+  hasDifferentActionableSession,
+  SWING_EOD_TOOLTIP,
+  SWING_EOD_TOOLTIP_TECHNICAL,
+} from '../utils/signalPresentation';
 import { useRefreshCooldown } from './useRefreshCooldown';
 
 const SCAN_MIN_CONFIDENCE = 50;
@@ -197,6 +202,7 @@ export function useSwingScanner() {
   const nextTier = subscriptionTier === 'free' ? 'beginner' : 'advanced';
   const nextPlan = SUBSCRIPTION_PLANS[nextTier];
 
+  const sebiRegistered = isSebiRegisteredMode();
   const stats = data
     ? [
         {
@@ -227,12 +233,12 @@ export function useSwingScanner() {
           icon: Clock,
           label: 'Data as of',
           value: shortDate(data.data_as_of_date),
-          sub: hasDifferentActionableSession(data.data_as_of_date, data.actionable_session_date)
+          sub: sebiRegistered && hasDifferentActionableSession(data.data_as_of_date, data.actionable_session_date)
             ? `Valid for ${shortDate(data.actionable_session_date)} session`
             : scan?.savedAt
               ? `${scan.isStale ? 'Stale snapshot · ' : ''}Screened ${timeAgo(scan.savedAt)}`
               : 'Latest snapshot',
-          hint: SWING_EOD_TOOLTIP,
+          hint: sebiRegistered ? SWING_EOD_TOOLTIP : SWING_EOD_TOOLTIP_TECHNICAL,
           hintAlign: 'right',
         },
       ]
