@@ -7,7 +7,8 @@ TimerOff,
 XCircle,
 } from 'lucide-react';
 import React from 'react';
-import { Order,OrderStatus } from '../../../types/market';
+import { Order, OrderAction, OrderProduct, OrderStatus } from '../../../types/market';
+import { toIstDateKey } from './performanceAnalytics';
 
 export type OrderFilter =
   | 'ALL'
@@ -17,6 +18,20 @@ export type OrderFilter =
   | 'CANCELLED'
   | 'REJECTED'
   | 'EXPIRED';
+
+export type OrderActionFilter = 'ALL' | OrderAction;
+export type OrderProductFilter = 'ALL' | OrderProduct;
+export type OrderSortBy = 'NEWEST' | 'OLDEST' | 'HIGHEST_VALUE';
+
+export interface OrderFilterCriteria {
+  status: OrderFilter;
+  search: string;
+  action: OrderActionFilter;
+  product: OrderProductFilter;
+  fromDate: string;
+  toDate: string;
+  sortBy: OrderSortBy;
+}
 
 export const FILTER_TABS: Array<{ id: OrderFilter; label: string }> = [
   { id: 'ALL', label: 'All' },
@@ -104,5 +119,39 @@ export function getOrderDisplayPrices(order: Order) {
       ? order.executionPrice ?? order.avgPrice ?? order.price
       : undefined;
   return { placedPrice, actualExecutionPrice };
+}
+
+export function filterAndSortOrders(orders: Order[], criteria: OrderFilterCriteria): Order[] {
+  const q = criteria.search.trim().toLowerCase();
+  const from = criteria.fromDate.trim();
+  const to = criteria.toDate.trim();
+
+  const filtered = orders.filter((o) => {
+    if (criteria.status !== 'ALL' && o.status !== criteria.status) return false;
+    if (criteria.action !== 'ALL' && o.action !== criteria.action) return false;
+    if (criteria.product !== 'ALL' && o.product !== criteria.product) return false;
+    if (from || to) {
+      const dateKey = toIstDateKey(o.executedAt ?? o.placedAt ?? o.timestamp);
+      if (from && dateKey < from) return false;
+      if (to && dateKey > to) return false;
+    }
+    if (
+      q &&
+      !o.symbol.toLowerCase().includes(q) &&
+      !o.stockName.toLowerCase().includes(q) &&
+      !o.id.toLowerCase().includes(q)
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  return [...filtered].sort((a, b) => {
+    const tsA = a.executedAt ?? a.placedAt ?? a.timestamp;
+    const tsB = b.executedAt ?? b.placedAt ?? b.timestamp;
+    if (criteria.sortBy === 'OLDEST') return tsA - tsB;
+    if (criteria.sortBy === 'HIGHEST_VALUE') return b.totalAmount - a.totalAmount || tsB - tsA;
+    return tsB - tsA;
+  });
 }
 

@@ -9,9 +9,17 @@ import {
   type PerformanceProductFilter,
   type PerformanceTimeframe,
 } from '../utils/performanceAnalytics';
+import {
+  filterAndSortClosedTrades,
+  paginateItems,
+  type OutcomeFilter,
+  type PageSizeOption,
+  type TradeSideFilter,
+  type TradeSortBy,
+} from '../utils/performanceFilters';
 import { buildClosedTradesCsv, computePerformanceMetrics } from '../utils/performanceMetrics';
 import { DailyPnlChart } from './DailyPnlChart';
-import { PastTradesHistory, type OutcomeFilter } from './PastTradesHistory';
+import { PastTradesHistory } from './PastTradesHistory';
 import { PerformanceBreakdownCards } from './PerformanceBreakdownCards';
 import { PerformanceKpiCards } from './PerformanceKpiCards';
 import { ReportsEmptyState } from './ReportsEmptyState';
@@ -33,55 +41,59 @@ const PRODUCTS: Array<{ id: PerformanceProductFilter; label: string }> = [
 
 export const ReportsPerformanceView: React.FC = () => {
   const {
-    orders,
-    holdings,
-    intradayPositions,
-    stocks,
-    balance,
-    selectStockBySymbol,
-    setCurrentTab,
-    addToast,
+    orders, holdings, intradayPositions, stocks, balance,
+    selectStockBySymbol, setCurrentTab, addToast,
   } = useTrading();
 
   const [timeframe, setTimeframe] = useState<PerformanceTimeframe>('ALL');
   const [productFilter, setProductFilter] = useState<PerformanceProductFilter>('ALL');
   const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
   const [outcomeFilter, setOutcomeFilter] = useState<OutcomeFilter>('ALL');
+  const [sideFilter, setSideFilter] = useState<TradeSideFilter>('ALL');
+  const [sortBy, setSortBy] = useState<TradeSortBy>('NEWEST');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<PageSizeOption>(10);
 
   const scopedOrders = useMemo(
     () => filterOrdersByScope(orders, timeframe, productFilter),
     [orders, timeframe, productFilter]
   );
-
   const closedTrades = useMemo(() => extractClosedTrades(scopedOrders), [scopedOrders]);
   const dailySeries = useMemo(() => buildDailyPnlSeries(closedTrades), [closedTrades]);
   const metrics = useMemo(
     () => computePerformanceMetrics(closedTrades, dailySeries, scopedOrders),
     [closedTrades, dailySeries, scopedOrders]
   );
-
   const portfolio = useMemo(
     () => summarizePortfolio(balance, holdings, intradayPositions, orders, stocks),
     [balance, holdings, intradayPositions, orders, stocks]
   );
 
-  const visibleTrades = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return closedTrades.filter((t) => {
-      if (selectedDateKey && t.dateKey !== selectedDateKey) return false;
-      if (outcomeFilter === 'WIN' && t.outcome !== 'WIN') return false;
-      if (outcomeFilter === 'LOSS' && t.outcome !== 'LOSS') return false;
-      if (q && !t.symbol.toLowerCase().includes(q) && !t.stockName.toLowerCase().includes(q)) {
-        return false;
-      }
-      return true;
-    });
-  }, [closedTrades, selectedDateKey, outcomeFilter, search]);
+  const filteredTrades = useMemo(
+    () =>
+      filterAndSortClosedTrades(closedTrades, {
+        search,
+        outcome: outcomeFilter,
+        side: sideFilter,
+        selectedDateKey,
+        fromDate,
+        toDate,
+        sortBy,
+      }),
+    [closedTrades, search, outcomeFilter, sideFilter, selectedDateKey, fromDate, toDate, sortBy]
+  );
+
+  const pagination = useMemo(
+    () => paginateItems(filteredTrades, page, pageSize),
+    [filteredTrades, page, pageSize]
+  );
 
   const handleExportCsv = () => {
-    if (visibleTrades.length === 0) return;
-    const csv = buildClosedTradesCsv(visibleTrades);
+    if (filteredTrades.length === 0) return;
+    const csv = buildClosedTradesCsv(filteredTrades);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -91,14 +103,24 @@ export const ReportsPerformanceView: React.FC = () => {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    addToast('Report Exported', `Downloaded ${visibleTrades.length} closed trades as CSV.`, 'success');
+    addToast('Report Exported', `Downloaded ${filteredTrades.length} closed trades as CSV.`, 'success');
+  };
+
+  const resetTableFilters = () => {
+    setSearch('');
+    setOutcomeFilter('ALL');
+    setSideFilter('ALL');
+    setSortBy('NEWEST');
+    setFromDate('');
+    setToDate('');
+    setSelectedDateKey(null);
+    setPage(1);
   };
 
   const openPositionsCount = holdings.length + intradayPositions.length;
 
   return (
     <div className="space-y-6 animate-fade-in pb-16">
-      {/* Header & Controls */}
       <section className="bg-white dark:bg-[#1A1D24] rounded-2xl border border-gray-200 dark:border-[#282C37] p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -116,18 +138,13 @@ export const ReportsPerformanceView: React.FC = () => {
               className="inline-flex items-center gap-2 self-start sm:self-auto px-3.5 py-2 rounded-xl border border-gray-200 dark:border-[#2C3340] bg-gray-50 dark:bg-[#14171E] hover:border-[#00B386] text-xs font-bold text-gray-800 dark:text-gray-200 transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-[#00B386] dark:text-[#00D09C]" aria-hidden="true" />
-              <span>Export CSV</span>
+              <span>Export CSV ({filteredTrades.length})</span>
             </button>
           )}
         </div>
 
-        {/* Timeframe & Product Filter Row */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div
-            className="inline-flex items-center gap-1 p-1 bg-gray-100 dark:bg-[#20242F] rounded-xl text-xs font-bold overflow-x-auto no-scrollbar"
-            role="group"
-            aria-label="Report timeframe"
-          >
+          <div className="inline-flex items-center gap-1 p-1 bg-gray-100 dark:bg-[#20242F] rounded-xl text-xs font-bold overflow-x-auto no-scrollbar" role="group" aria-label="Report timeframe">
             {TIMEFRAMES.map((tf) => (
               <button
                 key={tf.id}
@@ -135,6 +152,7 @@ export const ReportsPerformanceView: React.FC = () => {
                 onClick={() => {
                   setTimeframe(tf.id);
                   setSelectedDateKey(null);
+                  setPage(1);
                 }}
                 className={`px-3 py-1.5 rounded-lg transition-colors shrink-0 cursor-pointer ${
                   timeframe === tf.id
@@ -147,11 +165,7 @@ export const ReportsPerformanceView: React.FC = () => {
             ))}
           </div>
 
-          <div
-            className="inline-flex items-center gap-1 p-1 bg-gray-100 dark:bg-[#20242F] rounded-xl text-xs font-bold overflow-x-auto no-scrollbar"
-            role="group"
-            aria-label="Product segment"
-          >
+          <div className="inline-flex items-center gap-1 p-1 bg-gray-100 dark:bg-[#20242F] rounded-xl text-xs font-bold overflow-x-auto no-scrollbar" role="group" aria-label="Product segment">
             {PRODUCTS.map((seg) => (
               <button
                 key={seg.id}
@@ -159,6 +173,7 @@ export const ReportsPerformanceView: React.FC = () => {
                 onClick={() => {
                   setProductFilter(seg.id);
                   setSelectedDateKey(null);
+                  setPage(1);
                 }}
                 className={`px-3 py-1.5 rounded-lg transition-colors shrink-0 cursor-pointer ${
                   productFilter === seg.id
@@ -182,6 +197,7 @@ export const ReportsPerformanceView: React.FC = () => {
           onResetFilters={() => {
             setTimeframe('ALL');
             setProductFilter('ALL');
+            setPage(1);
           }}
           onPrimaryAction={() => setCurrentTab(openPositionsCount > 0 ? 'holdings' : 'explore')}
         />
@@ -195,17 +211,56 @@ export const ReportsPerformanceView: React.FC = () => {
             dailySeries={dailySeries}
             closedTrades={closedTrades}
             selectedDateKey={selectedDateKey}
-            onSelectDateKey={setSelectedDateKey}
+            onSelectDateKey={(dk) => {
+              setSelectedDateKey(dk);
+              setPage(1);
+            }}
           />
           <PerformanceBreakdownCards metrics={metrics} onSelectStock={selectStockBySymbol} />
           <PastTradesHistory
-            trades={visibleTrades}
+            pagination={pagination}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setPage(1);
+            }}
             search={search}
-            onSearchChange={setSearch}
+            onSearchChange={(val) => {
+              setSearch(val);
+              setPage(1);
+            }}
             outcomeFilter={outcomeFilter}
-            onOutcomeFilterChange={setOutcomeFilter}
+            onOutcomeFilterChange={(val) => {
+              setOutcomeFilter(val);
+              setPage(1);
+            }}
+            sideFilter={sideFilter}
+            onSideFilterChange={(val) => {
+              setSideFilter(val);
+              setPage(1);
+            }}
+            sortBy={sortBy}
+            onSortByChange={(val) => {
+              setSortBy(val);
+              setPage(1);
+            }}
+            fromDate={fromDate}
+            toDate={toDate}
+            onFromDateChange={(val) => {
+              setFromDate(val);
+              setPage(1);
+            }}
+            onToDateChange={(val) => {
+              setToDate(val);
+              setPage(1);
+            }}
             selectedDateKey={selectedDateKey}
-            onClearDateFilter={() => setSelectedDateKey(null)}
+            onClearDateFilter={() => {
+              setSelectedDateKey(null);
+              setPage(1);
+            }}
+            onResetTableFilters={resetTableFilters}
             onSelectStock={selectStockBySymbol}
           />
         </>

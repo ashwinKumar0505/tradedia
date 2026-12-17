@@ -22,12 +22,16 @@ export const DailyPnlChart: React.FC<DailyPnlChartProps> = ({
 }) => {
   const defaultMode: PnlChartMode = dailySeries.length >= 2 ? 'daily' : 'trades';
   const [userMode, setUserMode] = useState<PnlChartMode | null>(null);
+  const [showAllTradeBars, setShowAllTradeBars] = useState(false);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const mode = userMode ?? defaultMode;
+  const TRADE_BAR_WINDOW = 30;
+  const hasTradeWindowOverflow = mode === 'trades' && closedTrades.length > TRADE_BAR_WINDOW;
 
   const bars = useMemo<ChartBarDatum[]>(() => {
     if (mode === 'trades') {
-      return [...closedTrades]
+      const sliced = showAllTradeBars ? closedTrades : closedTrades.slice(0, TRADE_BAR_WINDOW);
+      return [...sliced]
         .reverse()
         .map((t, idx) => ({
           key: `${t.id}-${idx}`,
@@ -50,7 +54,7 @@ export const DailyPnlChart: React.FC<DailyPnlChartProps> = ({
       charges: d.charges,
       dateKey: d.dateKey,
     }));
-  }, [mode, dailySeries, closedTrades]);
+  }, [mode, dailySeries, closedTrades, showAllTradeBars]);
 
   const activeItem =
     hoverIdx !== null && bars[hoverIdx] ? bars[hoverIdx] : bars[bars.length - 1] ?? null;
@@ -160,15 +164,31 @@ export const DailyPnlChart: React.FC<DailyPnlChartProps> = ({
             Negative Return
           </span>
         </div>
-        {selectedDateKey && mode === 'daily' && (
-          <button
-            type="button"
-            onClick={() => onSelectDateKey(null)}
-            className="text-[#008F75] dark:text-[#00D09C] font-bold hover:underline cursor-pointer"
-          >
-            Clear day filter ({selectedDateKey})
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+          {hasTradeWindowOverflow && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowAllTradeBars((prev) => !prev);
+                setHoverIdx(null);
+              }}
+              className="text-[#008F75] dark:text-[#00D09C] font-bold hover:underline cursor-pointer"
+            >
+              {showAllTradeBars
+                ? `Show Latest ${TRADE_BAR_WINDOW}`
+                : `Showing Latest ${TRADE_BAR_WINDOW} · Show All (${closedTrades.length})`}
+            </button>
+          )}
+          {selectedDateKey && mode === 'daily' && (
+            <button
+              type="button"
+              onClick={() => onSelectDateKey(null)}
+              className="text-[#008F75] dark:text-[#00D09C] font-bold hover:underline cursor-pointer"
+            >
+              Clear day filter ({selectedDateKey})
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );

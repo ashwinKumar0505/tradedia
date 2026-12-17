@@ -3,15 +3,23 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DailyPnlChart } from '../features/virtual-trading/components/DailyPnlChart';
+import { OrderBookFilters } from '../features/virtual-trading/components/OrderBookFilters';
 import { PastTradesHistory } from '../features/virtual-trading/components/PastTradesHistory';
+import { PastTradesPagination } from '../features/virtual-trading/components/PastTradesPagination';
 import { PerformanceBreakdownCards } from '../features/virtual-trading/components/PerformanceBreakdownCards';
 import { PerformanceKpiCards } from '../features/virtual-trading/components/PerformanceKpiCards';
 import { TradingNavTabs } from '../features/virtual-trading/components/TradingNavTabs';
+import { filterAndSortOrders } from '../features/virtual-trading/utils/orderHistory';
 import {
   buildDailyPnlSeries,
   extractClosedTrades,
   filterOrdersByScope,
 } from '../features/virtual-trading/utils/performanceAnalytics';
+import {
+  buildPageNumberList,
+  filterAndSortClosedTrades,
+  paginateItems,
+} from '../features/virtual-trading/utils/performanceFilters';
 import {
   buildClosedTradesCsv,
   computePerformanceMetrics,
@@ -223,26 +231,44 @@ test('Reports & Performance UI components render green/red daily bars, KPIs, bre
     React.createElement(PerformanceBreakdownCards, { metrics, onSelectStock: () => {} })
   );
   assert.match(breakdownHtml, /Segment Breakdown &amp; Highlights/);
-  assert.match(breakdownHtml, /Stock-Wise Realized P&amp;L/);
+  assert.match(breakdownHtml, /Stock-Wise Realized P&amp;L \(3\)/);
+  assert.match(breakdownHtml, /Gainers/);
+  assert.match(breakdownHtml, /Losers/);
   assert.match(breakdownHtml, /Intraday \(MIS 5x\)/);
   assert.match(breakdownHtml, /Delivery \(CNC\)/);
 
+  const pagination = paginateItems(closed, 1, 2);
   const tableHtml = renderToStaticMarkup(
     React.createElement(PastTradesHistory, {
-      trades: closed,
+      pagination,
+      pageSize: 10,
+      onPageChange: () => {},
+      onPageSizeChange: () => {},
       search: '',
       onSearchChange: () => {},
       outcomeFilter: 'ALL',
       onOutcomeFilterChange: () => {},
+      sideFilter: 'ALL',
+      onSideFilterChange: () => {},
+      sortBy: 'NEWEST',
+      onSortByChange: () => {},
+      fromDate: '',
+      toDate: '',
+      onFromDateChange: () => {},
+      onToDateChange: () => {},
       selectedDateKey: null,
       onClearDateFilter: () => {},
+      onResetTableFilters: () => {},
       onSelectStock: () => {},
     })
   );
   assert.match(tableHtml, /Past Closed Trades \(3\)/);
-  assert.match(tableHtml, /RELIANCE/);
-  assert.match(tableHtml, /TCS/);
+  assert.match(tableHtml, /Showing .*1–2.* of .*3.* trades/);
+  assert.match(tableHtml, /All Sides/);
+  assert.match(tableHtml, /Highest Profit/);
+  assert.match(tableHtml, /Past trades pagination/);
   assert.match(tableHtml, /SBIN/);
+  assert.match(tableHtml, /TCS/);
 
   const desktopNavHtml = renderToStaticMarkup(
     React.createElement(TradingNavTabs, {
@@ -252,4 +278,172 @@ test('Reports & Performance UI components render green/red daily bars, KPIs, bre
     })
   );
   assert.match(desktopNavHtml, /Reports &amp; Performance/);
+});
+
+test('filterAndSortClosedTrades, paginateItems, and buildPageNumberList handle side, date range, sorting, and pagination accurately', () => {
+  const closed = extractClosedTrades(filterOrdersByScope(SAMPLE_ORDERS, 'ALL', 'ALL'));
+
+  const shorts = filterAndSortClosedTrades(closed, {
+    search: '',
+    outcome: 'ALL',
+    side: 'SHORT',
+    selectedDateKey: null,
+    fromDate: '',
+    toDate: '',
+    sortBy: 'NEWEST',
+  });
+  assert.deepEqual(
+    shorts.map((t) => t.symbol),
+    ['SBIN']
+  );
+
+  const rangeFiltered = filterAndSortClosedTrades(closed, {
+    search: '',
+    outcome: 'ALL',
+    side: 'ALL',
+    selectedDateKey: null,
+    fromDate: '2026-12-11',
+    toDate: '2026-12-14',
+    sortBy: 'NEWEST',
+  });
+  assert.deepEqual(
+    rangeFiltered.map((t) => t.symbol),
+    ['TCS']
+  );
+
+  const byHighestProfit = filterAndSortClosedTrades(closed, {
+    search: '',
+    outcome: 'ALL',
+    side: 'ALL',
+    selectedDateKey: null,
+    fromDate: '',
+    toDate: '',
+    sortBy: 'HIGHEST_PROFIT',
+  });
+  assert.deepEqual(
+    byHighestProfit.map((t) => t.symbol),
+    ['RELIANCE', 'SBIN', 'TCS']
+  );
+
+  const byBiggestLoss = filterAndSortClosedTrades(closed, {
+    search: '',
+    outcome: 'ALL',
+    side: 'ALL',
+    selectedDateKey: null,
+    fromDate: '',
+    toDate: '',
+    sortBy: 'BIGGEST_LOSS',
+  });
+  assert.equal(byBiggestLoss[0].symbol, 'TCS');
+
+  const page2 = paginateItems(closed, 2, 2);
+  assert.equal(page2.safePage, 2);
+  assert.equal(page2.totalPages, 2);
+  assert.equal(page2.startIndex, 3);
+  assert.equal(page2.endIndex, 3);
+  assert.equal(page2.pageItems.length, 1);
+
+  // Clamps out-of-range page safely
+  const clamped = paginateItems(closed, 99, 2);
+  assert.equal(clamped.safePage, 2);
+
+  assert.deepEqual(buildPageNumberList(5, 10), [1, 'ellipsis', 4, 5, 6, 'ellipsis', 10]);
+  assert.deepEqual(buildPageNumberList(2, 5), [1, 2, 3, 4, 5]);
+});
+
+test('filterAndSortOrders and OrderBookFilters support status, action, product, search, date range, sorting, and order pagination', () => {
+  const buyIntraday = filterAndSortOrders(SAMPLE_ORDERS, {
+    status: 'EXECUTED',
+    search: '',
+    action: 'BUY',
+    product: 'INTRADAY',
+    fromDate: '',
+    toDate: '',
+    sortBy: 'NEWEST',
+  });
+  assert.deepEqual(
+    buyIntraday.map((o) => o.id),
+    ['ord-close-3', 'ord-open-1']
+  );
+
+  const byHighestValue = filterAndSortOrders(SAMPLE_ORDERS, {
+    status: 'ALL',
+    search: '',
+    action: 'ALL',
+    product: 'ALL',
+    fromDate: '',
+    toDate: '',
+    sortBy: 'HIGHEST_VALUE',
+  });
+  assert.equal(byHighestValue[0].id, 'ord-close-1');
+
+  const searchById = filterAndSortOrders(SAMPLE_ORDERS, {
+    status: 'ALL',
+    search: 'ord-pending',
+    action: 'ALL',
+    product: 'ALL',
+    fromDate: '',
+    toDate: '',
+    sortBy: 'NEWEST',
+  });
+  assert.deepEqual(
+    searchById.map((o) => o.symbol),
+    ['INFY']
+  );
+
+  const dateFiltered = filterAndSortOrders(SAMPLE_ORDERS, {
+    status: 'ALL',
+    search: '',
+    action: 'ALL',
+    product: 'ALL',
+    fromDate: '2026-12-12',
+    toDate: '2026-12-12',
+    sortBy: 'OLDEST',
+  });
+  assert.deepEqual(
+    dateFiltered.map((o) => o.symbol),
+    ['TCS']
+  );
+
+  const filterBarHtml = renderToStaticMarkup(
+    React.createElement(OrderBookFilters, {
+      search: '',
+      onSearchChange: () => {},
+      actionFilter: 'ALL',
+      onActionFilterChange: () => {},
+      productFilter: 'ALL',
+      onProductFilterChange: () => {},
+      sortBy: 'NEWEST',
+      onSortByChange: () => {},
+      fromDate: '',
+      toDate: '',
+      onFromDateChange: () => {},
+      onToDateChange: () => {},
+      hasActiveFilters: true,
+      onResetFilters: () => {},
+    })
+  );
+  assert.match(filterBarHtml, /Search symbol or ID/);
+  assert.match(filterBarHtml, /All Actions/);
+  assert.match(filterBarHtml, /All Products/);
+  assert.match(filterBarHtml, /Highest Value/);
+  assert.match(filterBarHtml, /Reset filters/);
+
+  const orderPageHtml = renderToStaticMarkup(
+    React.createElement(PastTradesPagination, {
+      currentPage: 1,
+      totalPages: 3,
+      pageSize: 10,
+      startIndex: 1,
+      endIndex: 10,
+      totalItems: 25,
+      onPageChange: () => {},
+      onPageSizeChange: () => {},
+      itemSingular: 'order',
+      itemPlural: 'orders',
+      navAriaLabel: 'Order history pagination',
+    })
+  );
+  assert.match(orderPageHtml, /Showing .*1–10.* of .*25.* orders/);
+  assert.match(orderPageHtml, /Order history pagination/);
 });

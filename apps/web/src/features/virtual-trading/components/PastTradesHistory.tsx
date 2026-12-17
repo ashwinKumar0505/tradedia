@@ -1,110 +1,95 @@
-import { Search, X } from 'lucide-react';
 import React from 'react';
 import { formatINR } from '../../../utils/orderEngine';
 import type { ClosedTradeRecord } from '../utils/performanceAnalytics';
+import type {
+  OutcomeFilter,
+  PageSizeOption,
+  PaginationResult,
+  TradeSideFilter,
+  TradeSortBy,
+} from '../utils/performanceFilters';
 import { formatProductBadge } from '../utils/performanceMetrics';
 import { pnlTone, signedINR } from './HoldingsChargesBreakdownList';
+import { PastTradesFilters } from './PastTradesFilters';
 import { PastTradesMobileList } from './PastTradesMobileList';
+import { PastTradesPagination } from './PastTradesPagination';
 
-export type OutcomeFilter = 'ALL' | 'WIN' | 'LOSS';
+export type { OutcomeFilter };
 
 interface PastTradesHistoryProps {
-  trades: ClosedTradeRecord[];
+  pagination: PaginationResult<ClosedTradeRecord>;
+  pageSize: PageSizeOption;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: PageSizeOption) => void;
   search: string;
   onSearchChange: (value: string) => void;
   outcomeFilter: OutcomeFilter;
   onOutcomeFilterChange: (value: OutcomeFilter) => void;
+  sideFilter: TradeSideFilter;
+  onSideFilterChange: (value: TradeSideFilter) => void;
+  sortBy: TradeSortBy;
+  onSortByChange: (value: TradeSortBy) => void;
+  fromDate: string;
+  toDate: string;
+  onFromDateChange: (value: string) => void;
+  onToDateChange: (value: string) => void;
   selectedDateKey: string | null;
   onClearDateFilter: () => void;
+  onResetTableFilters: () => void;
   onSelectStock: (symbol: string) => void;
 }
 
 export const PastTradesHistory: React.FC<PastTradesHistoryProps> = ({
-  trades,
+  pagination,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
   search,
   onSearchChange,
   outcomeFilter,
   onOutcomeFilterChange,
+  sideFilter,
+  onSideFilterChange,
+  sortBy,
+  onSortByChange,
+  fromDate,
+  toDate,
+  onFromDateChange,
+  onToDateChange,
   selectedDateKey,
   onClearDateFilter,
+  onResetTableFilters,
   onSelectStock,
 }) => {
+  const { pageItems, safePage, totalPages, startIndex, endIndex, totalItems } = pagination;
+
   return (
     <section className="rounded-2xl border border-gray-200 dark:border-[#282C37] bg-white dark:bg-[#1A1D24] shadow-xs overflow-hidden">
-      {/* Header & Filters */}
-      <div className="p-5 sm:p-6 border-b border-gray-100 dark:border-[#242834] flex flex-col gap-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base sm:text-lg font-extrabold text-gray-900 dark:text-white">
-              Past Closed Trades ({trades.length})
-            </h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Every exited delivery holding and squared-off intraday trade with entry, exit, charges, and net P&amp;L
-            </p>
-          </div>
+      <PastTradesFilters
+        totalFilteredCount={totalItems}
+        search={search}
+        onSearchChange={onSearchChange}
+        outcomeFilter={outcomeFilter}
+        onOutcomeFilterChange={onOutcomeFilterChange}
+        sideFilter={sideFilter}
+        onSideFilterChange={onSideFilterChange}
+        sortBy={sortBy}
+        onSortByChange={onSortByChange}
+        fromDate={fromDate}
+        toDate={toDate}
+        onFromDateChange={onFromDateChange}
+        onToDateChange={onToDateChange}
+        selectedDateKey={selectedDateKey}
+        onClearDateFilter={onClearDateFilter}
+        onResetTableFilters={onResetTableFilters}
+      />
 
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-[#20242F] text-xs text-gray-500">
-              <Search className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <input
-                type="text"
-                aria-label="Filter past trades by stock"
-                value={search}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search symbol…"
-                className="w-32 sm:w-40 bg-transparent text-gray-900 dark:text-white outline-none placeholder:text-gray-400"
-              />
-            </label>
-
-            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-gray-100 dark:bg-[#20242F] text-xs font-bold">
-              {(
-                [
-                  { id: 'ALL', label: 'All' },
-                  { id: 'WIN', label: 'Profit' },
-                  { id: 'LOSS', label: 'Loss' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => onOutcomeFilterChange(opt.id)}
-                  className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                    outcomeFilter === opt.id
-                      ? 'bg-white dark:bg-[#1A1D24] text-gray-900 dark:text-white shadow-xs'
-                      : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {selectedDateKey && (
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 px-3 py-1 text-xs font-bold text-[#008F75] dark:text-[#00D09C]">
-              <span>Filtered to day: {selectedDateKey}</span>
-              <button
-                type="button"
-                onClick={onClearDateFilter}
-                aria-label="Clear selected day filter"
-                className="hover:opacity-75 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </span>
-          </div>
-        )}
-      </div>
-
-      {trades.length === 0 ? (
+      {pageItems.length === 0 ? (
         <div className="p-10 text-center text-sm text-gray-500 dark:text-gray-400">
           No closed trades match your active filters.
         </div>
       ) : (
         <>
-          {/* Desktop Table */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
@@ -121,7 +106,7 @@ export const PastTradesHistory: React.FC<PastTradesHistoryProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-[#242834]">
-                {trades.map((trade) => (
+                {pageItems.map((trade) => (
                   <tr
                     key={trade.id}
                     className="hover:bg-gray-50/70 dark:hover:bg-[#20242F] transition-colors"
@@ -191,7 +176,18 @@ export const PastTradesHistory: React.FC<PastTradesHistoryProps> = ({
             </table>
           </div>
 
-          <PastTradesMobileList trades={trades} onSelectStock={onSelectStock} />
+          <PastTradesMobileList trades={pageItems} onSelectStock={onSelectStock} />
+
+          <PastTradesPagination
+            currentPage={safePage}
+            totalPages={totalPages}
+            pageSize={pageSize}
+            startIndex={startIndex}
+            endIndex={endIndex}
+            totalItems={totalItems}
+            onPageChange={onPageChange}
+            onPageSizeChange={onPageSizeChange}
+          />
         </>
       )}
     </section>

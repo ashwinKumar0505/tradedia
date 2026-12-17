@@ -1,8 +1,10 @@
 import { CalendarDays, Layers, Trophy } from 'lucide-react';
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { formatINR } from '../../../utils/orderEngine';
 import type { PerformanceMetrics } from '../utils/performanceAnalytics';
 import { pnlTone, signedINR } from './HoldingsChargesBreakdownList';
+
+type StockBreakdownFilter = 'ALL' | 'GAINERS' | 'LOSERS';
 
 interface PerformanceBreakdownCardsProps {
   metrics: PerformanceMetrics;
@@ -13,10 +15,19 @@ export const PerformanceBreakdownCards: React.FC<PerformanceBreakdownCardsProps>
   metrics,
   onSelectStock,
 }) => {
-  const maxSymbolAbs = Math.max(
-    1,
-    ...metrics.bySymbol.map((s) => Math.abs(s.netPnl))
-  );
+  const [stockFilter, setStockFilter] = useState<StockBreakdownFilter>('ALL');
+
+  const visibleSymbols = useMemo(() => {
+    if (stockFilter === 'GAINERS') {
+      return metrics.bySymbol.filter((s) => s.netPnl > 0);
+    }
+    if (stockFilter === 'LOSERS') {
+      return [...metrics.bySymbol].filter((s) => s.netPnl < 0).sort((a, b) => a.netPnl - b.netPnl);
+    }
+    return metrics.bySymbol;
+  }, [metrics.bySymbol, stockFilter]);
+
+  const maxSymbolAbs = Math.max(1, ...visibleSymbols.map((s) => Math.abs(s.netPnl)));
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -129,50 +140,79 @@ export const PerformanceBreakdownCards: React.FC<PerformanceBreakdownCardsProps>
 
       {/* Right: Stock-wise P&L Breakdown */}
       <section className="rounded-2xl border border-gray-200 dark:border-[#282C37] bg-white dark:bg-[#1A1D24] p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm sm:text-base font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
             <Trophy className="w-4 h-4 text-[#00B386] dark:text-[#00D09C]" aria-hidden="true" />
-            <span>Stock-Wise Realized P&amp;L</span>
+            <span>Stock-Wise Realized P&amp;L ({visibleSymbols.length})</span>
           </h3>
-          <span className="text-[11px] text-gray-500 dark:text-gray-400">
-            {metrics.bySymbol.length} {metrics.bySymbol.length === 1 ? 'stock' : 'stocks'}
-          </span>
+          <div
+            className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-gray-100 dark:bg-[#20242F] text-[11px] font-bold"
+            role="group"
+            aria-label="Filter stock breakdown"
+          >
+            {(
+              [
+                { id: 'ALL', label: 'All' },
+                { id: 'GAINERS', label: 'Gainers' },
+                { id: 'LOSERS', label: 'Losers' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setStockFilter(opt.id)}
+                className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
+                  stockFilter === opt.id
+                    ? 'bg-white dark:bg-[#1A1D24] text-gray-900 dark:text-white shadow-xs'
+                    : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="space-y-3 max-h-[320px] overflow-y-auto pr-1">
-          {metrics.bySymbol.slice(0, 12).map((row) => {
-            const pctWidth = Math.max(6, Math.round((Math.abs(row.netPnl) / maxSymbolAbs) * 100));
-            const isPos = row.netPnl >= 0;
-            return (
-              <button
-                key={row.symbol}
-                type="button"
-                onClick={() => onSelectStock(row.symbol)}
-                className="w-full text-left group rounded-xl p-2.5 hover:bg-gray-50 dark:hover:bg-[#20242F] transition-colors cursor-pointer"
-              >
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <div className="min-w-0">
-                    <span className="font-extrabold text-gray-900 dark:text-white group-hover:text-[#00B386] dark:group-hover:text-[#00D09C] transition-colors">
-                      {row.symbol}
-                    </span>
-                    <span className="ml-2 text-[11px] text-gray-500 dark:text-gray-400">
-                      {row.trades} {row.trades === 1 ? 'trade' : 'trades'} · {row.winRatePct.toFixed(0)}% win
+        {visibleSymbols.length === 0 ? (
+          <div className="py-10 text-center text-xs text-gray-500 dark:text-gray-400">
+            No stocks in this category for the selected period.
+          </div>
+        ) : (
+          <div className="space-y-3 max-h-[320px] overflow-y-auto pr-1">
+            {visibleSymbols.map((row) => {
+              const pctWidth = Math.max(6, Math.round((Math.abs(row.netPnl) / maxSymbolAbs) * 100));
+              const isPos = row.netPnl >= 0;
+              return (
+                <button
+                  key={row.symbol}
+                  type="button"
+                  onClick={() => onSelectStock(row.symbol)}
+                  className="w-full text-left group rounded-xl p-2.5 hover:bg-gray-50 dark:hover:bg-[#20242F] transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <span className="font-extrabold text-gray-900 dark:text-white group-hover:text-[#00B386] dark:group-hover:text-[#00D09C] transition-colors">
+                        {row.symbol}
+                      </span>
+                      <span className="ml-2 text-[11px] text-gray-500 dark:text-gray-400">
+                        {row.trades} {row.trades === 1 ? 'trade' : 'trades'} · {row.winRatePct.toFixed(0)}% win
+                      </span>
+                    </div>
+                    <span className={`font-mono font-extrabold tabular-nums shrink-0 ${pnlTone(row.netPnl)}`}>
+                      {signedINR(row.netPnl)}
                     </span>
                   </div>
-                  <span className={`font-mono font-extrabold tabular-nums shrink-0 ${pnlTone(row.netPnl)}`}>
-                    {signedINR(row.netPnl)}
-                  </span>
-                </div>
-                <div className="mt-1.5 h-1.5 w-full rounded-full bg-gray-100 dark:bg-[#242834] overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${isPos ? 'bg-[#00B386]' : 'bg-[#EB5B5B]'}`}
-                    style={{ width: `${pctWidth}%` }}
-                  />
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                  <div className="mt-1.5 h-1.5 w-full rounded-full bg-gray-100 dark:bg-[#242834] overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${isPos ? 'bg-[#00B386]' : 'bg-[#EB5B5B]'}`}
+                      style={{ width: `${pctWidth}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
     </div>
   );
