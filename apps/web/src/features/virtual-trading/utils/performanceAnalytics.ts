@@ -1,4 +1,5 @@
-import type { Order, OrderProduct } from '../../../types/market';
+import type { Order, OrderAction, OrderProduct } from '../../../types/market';
+import { calculateCharges } from '../../../utils/charges';
 
 export type PerformanceTimeframe = '7D' | '30D' | '90D' | 'FY' | 'ALL';
 export type PerformanceProductFilter = 'ALL' | OrderProduct;
@@ -17,6 +18,8 @@ export interface ClosedTradeRecord {
   exitPrice: number;
   investedValue: number;
   grossPnl: number;
+  entryCharges: number;
+  exitCharges: number;
   charges: number;
   netPnl: number;
   returnPct: number;
@@ -65,6 +68,7 @@ export interface PerformanceMetrics {
   grossRealizedPnl: number;
   totalCharges: number;
   closedTradeCharges: number;
+  openPositionCharges: number;
   totalTrades: number;
   winningTrades: number;
   losingTrades: number;
@@ -138,18 +142,141 @@ function parseClosedQuantity(order: Order): number {
   return Number.isFinite(qty) && qty > 0 ? qty : 1;
 }
 
-export function extractClosedTrades(orders: Order[]): ClosedTradeRecord[] {
+interface AllocatedLegCharges {
+  entryCharges: number;
+  exitCharges: number;
+}
+
+/**
+ * Replays executed orders chronologically to pair each closing trade with its
+ * proportional opening-leg charges (handling partial closes and intraday reversals).
+ */
+function buildRoundTripChargeMap(allOrders: Order[]): Map<string, AllocatedLegCharges> {
+  const chrono = allOrders
+    .map((order, idx) => ({ order, idx }))
+    .filter(({ order }) => order.status === 'EXECUTED')
+    .sort((a, b) => {
+      const ta = a.order.executedAt ?? a.order.timestamp;
+      const tb = b.order.executedAt ?? b.order.timestamp;
+      return ta !== tb ? ta - tb : b.idx - a.idx;
+    })
+    .map(({ order }) => order);
+
+  const deliveryPools = new Map<string, { openQty: number; entryCharges: number }>();
+  const intradayPools = new Map<
+    string,
+    { openQty: number; openSide: OrderAction | null; entryCharges: number }
+  >();
+  const result = new Map<string, AllocatedLegCharges>();
+
+  for (const order of chrono) {
+    const qty = order.filledQuantity ?? order.quantity;
+    if (!Number.isFinite(qty) || qty <= 0) continue;
+    const orderCharges = order.charges ?? 0;
+    const key = `${order.symbol.toUpperCase()}:${order.exchange}`;
+
+    if (order.product === 'DELIVERY' || order.product === 'MTF') {
+      const pool = deliveryPools.get(key) ?? { openQty: 0, entryCharges: 0 };
+      if (order.action === 'BUY') {
+        pool.openQty += qty;
+        pool.entryCharges += orderCharges;
+        deliveryPools.set(key, pool);
+      } else {
+        const matchedQty = Math.min(pool.openQty, qty);
+        let allocatedEntry = matchedQty > 0 && pool.openQty > 0
+          ? pool.entryCharges * (matchedQty / pool.openQty)
+          : 0;
+        const missingQty = qty - matchedQty;
+        if (missingQty > 0) {
+          const exitPx = order.executionPrice ?? order.avgPrice ?? order.price;
+          const gross = order.grossRealizedPnl ?? ((order.realizedPnl ?? 0) + orderCharges);
+          const derivedEntry = Math.max(0, exitPx - gross / qty);
+          allocatedEntry += calculateCharges({
+            product: order.product,
+            action: 'BUY',
+            quantity: missingQty,
+            price: derivedEntry,
+            exchange: order.exchange,
+          }).total;
+        }
+        const remaining = pool.openQty - matchedQty;
+        if (remaining <= 0) deliveryPools.set(key, { openQty: 0, entryCharges: 0 });
+        else deliveryPools.set(key, { openQty: remaining, entryCharges: pool.entryCharges * (remaining / pool.openQty) });
+        result.set(order.id, { entryCharges: r2(allocatedEntry), exitCharges: r2(orderCharges) });
+      }
+      continue;
+    }
+
+    // INTRADAY (MIS)
+    const pool = intradayPools.get(key) ?? { openQty: 0, openSide: null, entryCharges: 0 };
+    const isClosingOrder = order.realizedPnl !== undefined || order.grossRealizedPnl !== undefined;
+
+    if (!pool.openSide || (pool.openSide === order.action && !isClosingOrder)) {
+      pool.openQty += qty;
+      pool.openSide = order.action;
+      pool.entryCharges += orderCharges;
+      intradayPools.set(key, pool);
+    } else {
+      const closeQty = pool.openQty > 0 ? Math.min(pool.openQty, qty) : parseClosedQuantity(order);
+      const excessQty = Math.max(0, qty - closeQty);
+      const exitPortion = qty > 0 ? orderCharges * (closeQty / qty) : orderCharges;
+      const matchedQty = Math.min(pool.openQty, closeQty);
+      let allocatedEntry = matchedQty > 0 && pool.openQty > 0
+        ? pool.entryCharges * (matchedQty / pool.openQty)
+        : 0;
+      const missingQty = closeQty - matchedQty;
+      if (missingQty > 0) {
+        const entryAction: OrderAction = order.action === 'BUY' ? 'SELL' : 'BUY';
+        const exitPx = order.executionPrice ?? order.avgPrice ?? order.price;
+        const gross = order.grossRealizedPnl ?? ((order.realizedPnl ?? 0) + orderCharges);
+        const derivedEntry = Math.max(
+          0,
+          entryAction === 'BUY' ? exitPx - gross / closeQty : exitPx + gross / closeQty
+        );
+        allocatedEntry += calculateCharges({
+          product: 'INTRADAY',
+          action: entryAction,
+          quantity: missingQty,
+          price: derivedEntry,
+          exchange: order.exchange,
+        }).total;
+      }
+
+      if (excessQty === 0) {
+        const remaining = pool.openQty - matchedQty;
+        if (remaining <= 0) intradayPools.set(key, { openQty: 0, openSide: null, entryCharges: 0 });
+        else intradayPools.set(key, { openQty: remaining, openSide: pool.openSide, entryCharges: pool.entryCharges * (remaining / pool.openQty) });
+      } else {
+        intradayPools.set(key, {
+          openQty: excessQty,
+          openSide: order.action,
+          entryCharges: orderCharges * (excessQty / qty),
+        });
+      }
+      result.set(order.id, { entryCharges: r2(allocatedEntry), exitCharges: r2(exitPortion) });
+    }
+  }
+
+  return result;
+}
+
+export function extractClosedTrades(scopedOrders: Order[], allOrders: Order[] = scopedOrders): ClosedTradeRecord[] {
+  const chargeMap = buildRoundTripChargeMap(allOrders);
   const closed: ClosedTradeRecord[] = [];
-  for (const order of orders) {
+  for (const order of scopedOrders) {
     if (order.status !== 'EXECUTED') continue;
     if (order.realizedPnl === undefined && order.grossRealizedPnl === undefined) continue;
 
     const executedAt = order.executedAt ?? order.timestamp;
     const quantity = parseClosedQuantity(order);
     const exitPrice = r2(order.executionPrice ?? order.avgPrice ?? order.price);
-    const charges = r2(order.charges ?? 0);
-    const grossPnl = r2(order.grossRealizedPnl ?? ((order.realizedPnl ?? 0) + charges));
-    const netPnl = r2(order.realizedPnl ?? grossPnl - charges);
+    const rawOrderCharges = r2(order.charges ?? 0);
+    const grossPnl = r2(order.grossRealizedPnl ?? ((order.realizedPnl ?? 0) + rawOrderCharges));
+    const allocated = chargeMap.get(order.id);
+    const entryCharges = r2(allocated?.entryCharges ?? 0);
+    const exitCharges = r2(allocated?.exitCharges ?? rawOrderCharges);
+    const charges = r2(entryCharges + exitCharges);
+    const netPnl = r2(grossPnl - charges);
     const side: 'LONG' | 'SHORT' =
       order.product === 'INTRADAY' && order.action === 'BUY' ? 'SHORT' : 'LONG';
     const rawEntry =
@@ -173,6 +300,8 @@ export function extractClosedTrades(orders: Order[]): ClosedTradeRecord[] {
       exitPrice,
       investedValue,
       grossPnl,
+      entryCharges,
+      exitCharges,
       charges,
       netPnl,
       returnPct,
@@ -194,7 +323,6 @@ export function getTimeframeStartMs(timeframe: PerformanceTimeframe, nowMs = Dat
   if (timeframe === '30D') return nowMs - 30 * dayMs;
   if (timeframe === '90D') return nowMs - 90 * dayMs;
 
-  // Indian Financial Year starts April 1 (IST)
   const istKey = toIstDateKey(nowMs);
   const [yearStr, monthStr] = istKey.split('-');
   const year = Number(yearStr);

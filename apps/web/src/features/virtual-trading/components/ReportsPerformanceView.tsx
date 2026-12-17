@@ -61,7 +61,7 @@ export const ReportsPerformanceView: React.FC = () => {
     () => filterOrdersByScope(orders, timeframe, productFilter),
     [orders, timeframe, productFilter]
   );
-  const closedTrades = useMemo(() => extractClosedTrades(scopedOrders), [scopedOrders]);
+  const closedTrades = useMemo(() => extractClosedTrades(scopedOrders, orders), [scopedOrders, orders]);
   const dailySeries = useMemo(() => buildDailyPnlSeries(closedTrades), [closedTrades]);
   const metrics = useMemo(
     () => computePerformanceMetrics(closedTrades, dailySeries, scopedOrders),

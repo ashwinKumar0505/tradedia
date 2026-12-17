@@ -158,8 +158,16 @@ export const PastTradesHistory: React.FC<PastTradesHistoryProps> = ({
                     <td className={`py-3.5 px-4 text-right font-mono tabular-nums font-semibold ${pnlTone(trade.grossPnl)}`}>
                       {signedINR(trade.grossPnl)}
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono tabular-nums text-xs text-gray-500 dark:text-gray-400">
-                      {formatINR(trade.charges)}
+                    <td
+                      className="py-3.5 px-4 text-right font-mono tabular-nums text-xs text-gray-500 dark:text-gray-400"
+                      title={`Entry leg: ${formatINR(trade.entryCharges)} · Exit leg: ${formatINR(trade.exitCharges)}`}
+                    >
+                      <div className="font-semibold text-gray-700 dark:text-gray-300">
+                        {formatINR(trade.charges)}
+                      </div>
+                      <div className="text-[10px] text-gray-400">
+                        In ₹{trade.entryCharges.toFixed(0)} · Out ₹{trade.exitCharges.toFixed(0)}
+                      </div>
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono tabular-nums">
                       <div className={`font-extrabold ${pnlTone(trade.netPnl)}`}>

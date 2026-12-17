@@ -98,12 +98,18 @@ export const PerformanceKpiCards: React.FC<PerformanceKpiCardsProps> = ({
           <ReceiptText className="w-4 h-4 text-amber-500" aria-hidden="true" />
         </div>
         <div className="mt-2.5 text-2xl font-extrabold font-mono tabular-nums text-gray-900 dark:text-white">
-          {formatINR(metrics.totalCharges)}
+          {formatINR(metrics.closedTradeCharges)}
         </div>
-        <div className="mt-2 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
-          <span>
-            Green days: <strong className="text-[#008F75] dark:text-[#00D09C]">{metrics.profitableDays}</strong>
-          </span>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500 dark:text-gray-400">
+          {metrics.openPositionCharges > 0.01 ? (
+            <span>
+              +{formatINR(metrics.openPositionCharges)} on open legs
+            </span>
+          ) : (
+            <span>
+              Green days: <strong className="text-[#008F75] dark:text-[#00D09C]">{metrics.profitableDays}</strong>
+            </span>
+          )}
           <span>
             Red days: <strong className="text-[#EB5B5B]">{metrics.lossDays}</strong>
           </span>

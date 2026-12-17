@@ -32,7 +32,9 @@ export function computePerformanceMetrics(
   const grossRealizedPnl = r2(closedTrades.reduce((s, t) => s + t.grossPnl, 0));
   const netRealizedPnl = r2(closedTrades.reduce((s, t) => s + t.netPnl, 0));
   const closedTradeCharges = r2(closedTrades.reduce((s, t) => s + t.charges, 0));
-  const totalCharges = r2(scopedExecutedOrders.reduce((s, o) => s + (o.charges ?? 0), 0));
+  const rawScopedCharges = r2(scopedExecutedOrders.reduce((s, o) => s + (o.charges ?? 0), 0));
+  const openPositionCharges = r2(Math.max(0, rawScopedCharges - closedTradeCharges));
+  const totalCharges = r2(Math.max(closedTradeCharges, rawScopedCharges));
 
   const winSum = wins.reduce((s, t) => s + t.netPnl, 0);
   const lossAbsSum = losses.reduce((s, t) => s + Math.abs(t.netPnl), 0);
@@ -100,6 +102,7 @@ export function computePerformanceMetrics(
     grossRealizedPnl,
     totalCharges,
     closedTradeCharges,
+    openPositionCharges,
     totalTrades,
     winningTrades: wins.length,
     losingTrades: losses.length,
@@ -120,8 +123,12 @@ export function computePerformanceMetrics(
 }
 
 function escapeCsvCell(value: string | number): string {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? String(value) : '0';
+  }
   const raw = String(value);
-  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  const isPlainNumber = /^-?\d+(?:\.\d+)?$/.test(raw);
+  const safe = !isPlainNumber && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   if (/[",\n\r]/.test(safe)) {
     return `"${safe.replace(/"/g, '""')}"`;
   }
@@ -141,7 +148,9 @@ export function buildClosedTradesCsv(closedTrades: ClosedTradeRecord[]): string 
     'Avg Entry (INR)',
     'Exit Price (INR)',
     'Gross P&L (INR)',
+    'Entry Charges (INR)',
     'Exit Charges (INR)',
+    'Total Charges (INR)',
     'Net P&L (INR)',
     'Return (%)',
   ];
@@ -157,6 +166,8 @@ export function buildClosedTradesCsv(closedTrades: ClosedTradeRecord[]): string 
     t.entryPrice.toFixed(2),
     t.exitPrice.toFixed(2),
     t.grossPnl.toFixed(2),
+    t.entryCharges.toFixed(2),
+    t.exitCharges.toFixed(2),
     t.charges.toFixed(2),
     t.netPnl.toFixed(2),
     t.returnPct.toFixed(2),
