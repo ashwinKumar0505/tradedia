@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTrading } from '../../context/TradingContext';
 import { ChevronDown, Crown } from 'lucide-react';
+import { navigate } from '../../lib/navigation';
 import { useAdminClaimStatus } from '../../lib/useAdminClaimStatus';
 import { UserProfileDropdown } from './UserProfileDropdown';
 
@@ -13,6 +14,7 @@ export const UserProfileMenu: React.FC = () => {
     openAuthModal,
     openUpgradeModal,
     logOutUser,
+    setCurrentTab,
     setIsWalletModalOpen,
   } = useTrading();
   const [isOpen, setIsOpen] = useState(false);
@@ -112,6 +114,10 @@ export const UserProfileMenu: React.FC = () => {
           isAdmin={isAdmin}
           onClose={() => setIsOpen(false)}
           onOpenWallet={() => setIsWalletModalOpen(true)}
+          onOpenReports={() => {
+            setCurrentTab('reports');
+            navigate('/trade');
+          }}
           onLogOut={logOutUser}
         />
       )}

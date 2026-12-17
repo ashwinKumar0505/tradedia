@@ -50,8 +50,8 @@ export interface TradingContextType {
   selectedStock: Stock;
   setSelectedStock: (stock: Stock) => void;
   selectStockBySymbol: (symbol: string) => void;
-  currentTab: 'explore' | 'holdings' | 'watchlist' | 'orders' | 'stock-detail';
-  setCurrentTab: (tab: 'explore' | 'holdings' | 'watchlist' | 'orders' | 'stock-detail') => void;
+  currentTab: 'explore' | 'holdings' | 'watchlist' | 'orders' | 'reports' | 'stock-detail';
+  setCurrentTab: (tab: 'explore' | 'holdings' | 'watchlist' | 'orders' | 'reports' | 'stock-detail') => void;
   
   // Market Hours & Status
   marketStatus: MarketStatus;

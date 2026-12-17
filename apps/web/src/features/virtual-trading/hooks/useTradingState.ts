@@ -32,7 +32,7 @@ export function useTradingState(){
   const [stocks, setStocks] = useState<Stock[]>(INITIAL_STOCKS);
   const [indices, setIndices] = useState<IndexData[]>(INITIAL_INDICES);
   const [selectedStock, setSelectedStockState] = useState<Stock>(INITIAL_STOCKS[0]);
-  const [currentTab, setCurrentTab] = useState<'explore' | 'holdings' | 'watchlist' | 'orders' | 'stock-detail'>('explore');
+  const [currentTab, setCurrentTab] = useState<'explore' | 'holdings' | 'watchlist' | 'orders' | 'reports' | 'stock-detail'>('explore');
   const pathname = usePathname();
   const showLandingPage = pathname === '/';
   const setShowLandingPage = (show: boolean) => navigate(show ? '/' : '/trade');

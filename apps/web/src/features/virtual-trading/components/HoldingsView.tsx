@@ -1,4 +1,4 @@
-import { Briefcase, ChevronRight, ReceiptText, Search, Wallet } from 'lucide-react';
+import { BarChart3, Briefcase, ChevronRight, ReceiptText, Search, Wallet } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useTrading } from '../../../context/TradingContext';
 import { holdingChargeKey, summarizeHoldingsCharges, summarizePositionsCharges } from '../../../utils/holdingsCharges';
@@ -108,9 +108,14 @@ export const HoldingsView: React.FC = () => {
           <span className="text-gray-500">Available cash <strong className="ml-2 font-medium text-gray-800 dark:text-gray-100">{formatINR(balance)}</strong></span>
           <span className="text-gray-500">Position margin <strong className="ml-2 font-medium text-gray-800 dark:text-gray-100">{formatINR(summary.margin)}</strong></span>
           <span className="text-gray-500">Reserved for orders <strong className="ml-2 font-medium text-gray-800 dark:text-gray-100">{formatINR(summary.reserved)}</strong></span>
-          <button type="button" onClick={() => setIsWalletModalOpen(true)} className="sm:ml-auto inline-flex gap-2 items-center text-[#008f75] dark:text-emerald-400 font-semibold cursor-pointer">
-            <Wallet size={16} /> Add funds
-          </button>
+          <div className="sm:ml-auto flex flex-wrap items-center gap-5">
+            <button type="button" onClick={() => setCurrentTab('reports')} className="inline-flex gap-1.5 items-center text-gray-700 dark:text-gray-200 hover:text-[#008f75] dark:hover:text-emerald-400 font-semibold cursor-pointer">
+              <BarChart3 size={16} /> Reports &amp; Performance
+            </button>
+            <button type="button" onClick={() => setIsWalletModalOpen(true)} className="inline-flex gap-2 items-center text-[#008f75] dark:text-emerald-400 font-semibold cursor-pointer">
+              <Wallet size={16} /> Add funds
+            </button>
+          </div>
         </div>
       </section>
 

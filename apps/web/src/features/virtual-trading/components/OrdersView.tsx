@@ -1,4 +1,5 @@
 import {
+BarChart3,
 CalendarClock,
 Clock
 } from 'lucide-react';
@@ -38,6 +39,14 @@ export const OrdersView: React.FC = () => {
               Track scheduled after-market orders (AMO), open limit triggers, executed fills, and order history
             </p>
           </div>
+          <button
+            type="button"
+            onClick={() => setCurrentTab('reports')}
+            className="inline-flex items-center gap-2 self-start sm:self-auto px-3.5 py-2 rounded-xl border border-gray-200 dark:border-[#2C3340] bg-gray-50 dark:bg-[#14171E] hover:border-[#00B386] text-xs font-bold text-gray-800 dark:text-gray-200 transition-colors cursor-pointer"
+          >
+            <BarChart3 className="w-3.5 h-3.5 text-[#00B386] dark:text-[#00D09C]" aria-hidden="true" />
+            <span>Reports &amp; Performance</span>
+          </button>
         </div>
 
         {/* Filter Tabs */}

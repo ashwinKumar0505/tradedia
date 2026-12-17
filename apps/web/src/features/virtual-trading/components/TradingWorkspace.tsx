@@ -11,6 +11,7 @@ import { IndicesTicker } from './IndicesTicker';
 import { OrderModal } from './OrderModal';
 import { OrderSuccessModal } from './OrderSuccessModal';
 import { OrdersView } from './OrdersView';
+import { ReportsPerformanceView } from './ReportsPerformanceView';
 import { StockDetailView } from './StockDetailView';
 import { TradingToolbar } from './TradingToolbar';
 import { WatchlistView } from './WatchlistView';
@@ -45,6 +46,7 @@ const MainContent: React.FC = () => {
       {activeTab === 'holdings' && <HoldingsView />}
       {activeTab === 'watchlist' && <WatchlistView />}
       {activeTab === 'orders' && <OrdersView />}
+      {activeTab === 'reports' && <ReportsPerformanceView />}
       <EducationalDisclaimer variant="paper-trading" compact className="mt-4 mb-6" />
     </main>
   );

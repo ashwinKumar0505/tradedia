@@ -1,0 +1,255 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { DailyPnlChart } from '../features/virtual-trading/components/DailyPnlChart';
+import { PastTradesHistory } from '../features/virtual-trading/components/PastTradesHistory';
+import { PerformanceBreakdownCards } from '../features/virtual-trading/components/PerformanceBreakdownCards';
+import { PerformanceKpiCards } from '../features/virtual-trading/components/PerformanceKpiCards';
+import { TradingNavTabs } from '../features/virtual-trading/components/TradingNavTabs';
+import {
+  buildDailyPnlSeries,
+  extractClosedTrades,
+  filterOrdersByScope,
+} from '../features/virtual-trading/utils/performanceAnalytics';
+import {
+  buildClosedTradesCsv,
+  computePerformanceMetrics,
+} from '../features/virtual-trading/utils/performanceMetrics';
+import type { Order } from '../types/market';
+
+const DAY1_TS = Date.parse('2026-12-10T10:15:00+05:30');
+const DAY2_TS = Date.parse('2026-12-12T14:30:00+05:30');
+const DAY3_TS = Date.parse('2026-12-15T11:45:00+05:30');
+
+const SAMPLE_ORDERS: Order[] = [
+  // Opening leg (no realized P&L, should only contribute to totalCharges)
+  {
+    id: 'ord-open-1',
+    symbol: 'RELIANCE',
+    stockName: 'Reliance Industries Ltd',
+    action: 'BUY',
+    product: 'INTRADAY',
+    orderType: 'MARKET',
+    exchange: 'NSE',
+    quantity: 10,
+    price: 2900,
+    executionPrice: 2900,
+    status: 'EXECUTED',
+    timestamp: DAY1_TS - 60_000,
+    executedAt: DAY1_TS - 60_000,
+    totalAmount: 29000,
+    marginUsed: 5800,
+    charges: 15,
+  },
+  // Day 1: Profitable intraday long close
+  {
+    id: 'ord-close-1',
+    symbol: 'RELIANCE',
+    stockName: 'Reliance Industries Ltd',
+    action: 'SELL',
+    product: 'INTRADAY',
+    orderType: 'MARKET',
+    exchange: 'NSE',
+    quantity: 10,
+    price: 2960,
+    executionPrice: 2960,
+    status: 'EXECUTED',
+    timestamp: DAY1_TS,
+    executedAt: DAY1_TS,
+    totalAmount: 29600,
+    marginUsed: 0,
+    charges: 25,
+    grossRealizedPnl: 600,
+    realizedPnl: 575,
+    note: 'Squared off 10 qty',
+  },
+  // Day 2: Losing delivery sell
+  {
+    id: 'ord-close-2',
+    symbol: 'TCS',
+    stockName: 'Tata Consultancy Services',
+    action: 'SELL',
+    product: 'DELIVERY',
+    orderType: 'LIMIT',
+    exchange: 'NSE',
+    quantity: 5,
+    price: 3900,
+    executionPrice: 3900,
+    status: 'EXECUTED',
+    timestamp: DAY2_TS,
+    executedAt: DAY2_TS,
+    totalAmount: 19500,
+    marginUsed: 0,
+    charges: 30,
+    grossRealizedPnl: -250,
+    realizedPnl: -280,
+  },
+  // Day 3: Profitable intraday short close (BUY to cover)
+  {
+    id: 'ord-close-3',
+    symbol: 'SBIN',
+    stockName: 'State Bank of India',
+    action: 'BUY',
+    product: 'INTRADAY',
+    orderType: 'MARKET',
+    exchange: 'NSE',
+    quantity: 20,
+    price: 800,
+    executionPrice: 800,
+    status: 'EXECUTED',
+    timestamp: DAY3_TS,
+    executedAt: DAY3_TS,
+    totalAmount: 16000,
+    marginUsed: 0,
+    charges: 20,
+    grossRealizedPnl: 400,
+    realizedPnl: 380,
+    note: 'Squared off 20 qty',
+  },
+  // Pending order (ignored)
+  {
+    id: 'ord-pending',
+    symbol: 'INFY',
+    stockName: 'Infosys Ltd',
+    action: 'BUY',
+    product: 'DELIVERY',
+    orderType: 'LIMIT',
+    exchange: 'NSE',
+    quantity: 5,
+    price: 1500,
+    status: 'PENDING',
+    timestamp: DAY3_TS,
+    totalAmount: 7500,
+    marginUsed: 7500,
+    charges: 10,
+  },
+];
+
+test('performanceAnalytics extracts closed trades, derives entry prices, aggregates IST days, and computes KPIs', () => {
+  const nowMs = Date.parse('2026-12-16T12:00:00+05:30');
+  const scoped = filterOrdersByScope(SAMPLE_ORDERS, 'ALL', 'ALL', nowMs);
+  assert.equal(scoped.length, 4);
+
+  const closed = extractClosedTrades(scoped);
+  assert.equal(closed.length, 3);
+  // Sorted newest first
+  assert.equal(closed[0].symbol, 'SBIN');
+  assert.equal(closed[0].side, 'SHORT');
+  assert.equal(closed[0].entryPrice, 820);
+  assert.equal(closed[0].exitPrice, 800);
+  assert.equal(closed[0].netPnl, 380);
+
+  assert.equal(closed[1].symbol, 'TCS');
+  assert.equal(closed[1].side, 'LONG');
+  assert.equal(closed[1].entryPrice, 3950);
+  assert.equal(closed[1].outcome, 'LOSS');
+
+  assert.equal(closed[2].symbol, 'RELIANCE');
+  assert.equal(closed[2].entryPrice, 2900);
+  assert.equal(closed[2].outcome, 'WIN');
+
+  const daily = buildDailyPnlSeries(closed);
+  assert.equal(daily.length, 3);
+  assert.equal(daily[0].dateKey, '2026-12-10');
+  assert.equal(daily[0].netPnl, 575);
+  assert.equal(daily[0].cumulativePnl, 575);
+  assert.equal(daily[1].dateKey, '2026-12-12');
+  assert.equal(daily[1].netPnl, -280);
+  assert.equal(daily[1].cumulativePnl, 295);
+  assert.equal(daily[2].dateKey, '2026-12-15');
+  assert.equal(daily[2].netPnl, 380);
+  assert.equal(daily[2].cumulativePnl, 675);
+
+  const metrics = computePerformanceMetrics(closed, daily, scoped);
+  assert.equal(metrics.netRealizedPnl, 675);
+  assert.equal(metrics.grossRealizedPnl, 750);
+  assert.equal(metrics.totalCharges, 90); // 15 + 25 + 30 + 20
+  assert.equal(metrics.winningTrades, 2);
+  assert.equal(metrics.losingTrades, 1);
+  assert.equal(metrics.winRatePct, 66.67);
+  assert.equal(metrics.profitableDays, 2);
+  assert.equal(metrics.lossDays, 1);
+  assert.equal(metrics.bestTrade?.symbol, 'RELIANCE');
+  assert.equal(metrics.worstTrade?.symbol, 'TCS');
+  assert.equal(metrics.byProduct.length, 2);
+  assert.equal(metrics.bySymbol[0].symbol, 'RELIANCE');
+
+  // Product filter narrows scope properly
+  const intradayOnly = filterOrdersByScope(SAMPLE_ORDERS, '7D', 'INTRADAY', nowMs);
+  const intradayClosed = extractClosedTrades(intradayOnly);
+  assert.equal(intradayClosed.length, 2);
+  assert.ok(intradayClosed.every((t) => t.product === 'INTRADAY'));
+});
+
+test('buildClosedTradesCsv neutralizes formula injection and exports expected columns', () => {
+  const closed = extractClosedTrades(SAMPLE_ORDERS);
+  closed[0].stockName = '=CMD("calc")';
+  const csv = buildClosedTradesCsv(closed);
+  assert.match(csv, /^Date \(IST\),Time \(IST\),Symbol,Company/);
+  assert.ok(csv.includes("'=CMD"));
+  assert.ok(csv.includes('RELIANCE'));
+  assert.ok(csv.includes('TCS'));
+});
+
+test('Reports & Performance UI components render green/red daily bars, KPIs, breakdown, trade history, and nav tab', () => {
+  const scoped = filterOrdersByScope(SAMPLE_ORDERS, 'ALL', 'ALL');
+  const closed = extractClosedTrades(scoped);
+  const daily = buildDailyPnlSeries(closed);
+  const metrics = computePerformanceMetrics(closed, daily, scoped);
+
+  const chartHtml = renderToStaticMarkup(
+    React.createElement(DailyPnlChart, {
+      dailySeries: daily,
+      closedTrades: closed,
+      selectedDateKey: null,
+      onSelectDateKey: () => {},
+    })
+  );
+  assert.match(chartHtml, /Daily Realized P&amp;L/);
+  assert.match(chartHtml, /fill="#00B386"/); // Positive green return bar
+  assert.match(chartHtml, /fill="#EB5B5B"/); // Negative red return bar
+  assert.match(chartHtml, /Positive Return/);
+  assert.match(chartHtml, /Negative Return/);
+
+  const kpiHtml = renderToStaticMarkup(
+    React.createElement(PerformanceKpiCards, { metrics, unrealizedPnl: 120 })
+  );
+  assert.match(kpiHtml, /Net Realized P&amp;L/);
+  assert.match(kpiHtml, /66\.7%/);
+  assert.match(kpiHtml, /Total Charges &amp; Taxes/);
+
+  const breakdownHtml = renderToStaticMarkup(
+    React.createElement(PerformanceBreakdownCards, { metrics, onSelectStock: () => {} })
+  );
+  assert.match(breakdownHtml, /Segment Breakdown &amp; Highlights/);
+  assert.match(breakdownHtml, /Stock-Wise Realized P&amp;L/);
+  assert.match(breakdownHtml, /Intraday \(MIS 5x\)/);
+  assert.match(breakdownHtml, /Delivery \(CNC\)/);
+
+  const tableHtml = renderToStaticMarkup(
+    React.createElement(PastTradesHistory, {
+      trades: closed,
+      search: '',
+      onSearchChange: () => {},
+      outcomeFilter: 'ALL',
+      onOutcomeFilterChange: () => {},
+      selectedDateKey: null,
+      onClearDateFilter: () => {},
+      onSelectStock: () => {},
+    })
+  );
+  assert.match(tableHtml, /Past Closed Trades \(3\)/);
+  assert.match(tableHtml, /RELIANCE/);
+  assert.match(tableHtml, /TCS/);
+  assert.match(tableHtml, /SBIN/);
+
+  const desktopNavHtml = renderToStaticMarkup(
+    React.createElement(TradingNavTabs, {
+      currentTab: 'reports',
+      setCurrentTab: () => {},
+      totalPositionsCount: 2,
+    })
+  );
+  assert.match(desktopNavHtml, /Reports &amp; Performance/);
+});
