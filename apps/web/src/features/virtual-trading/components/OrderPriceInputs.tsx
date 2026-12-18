@@ -2,26 +2,27 @@ import { ChevronsUpDown,Lock } from 'lucide-react';
 import { OrderType } from '../../../types/market';
 
 import type { OrderTicket } from '../hooks/useOrderTicket';
-import { ORDER_TYPE_LABEL } from '../utils/orderTicket';
+import { inr, ORDER_TYPE_LABEL } from '../utils/orderTicket';
 
-type Props = Pick<OrderTicket, 'orders' | 'planConfig' | 'orderType' | 'priceText' | 'setPriceText' | 'triggerText' | 'setTriggerText' | 'setError' | 'showTypes' | 'setShowTypes' | 'accent' | 'needsPrice' | 'needsTrigger' | 'value' | 'switchType'>;
+type Props = Pick<OrderTicket, 'planConfig' | 'orderType' | 'ltp' | 'priceText' | 'setPriceText' | 'triggerText' | 'setTriggerText' | 'setError' | 'showTypes' | 'setShowTypes' | 'accent' | 'needsPrice' | 'needsTrigger' | 'switchType'>;
 
-export function OrderPriceInputs({ orders, planConfig, orderType, priceText, setPriceText, triggerText, setTriggerText, setError, showTypes, setShowTypes, accent, needsPrice, needsTrigger, value, switchType }: Props) {
+export function OrderPriceInputs({ planConfig, orderType, ltp, priceText, setPriceText, triggerText, setTriggerText, setError, showTypes, setShowTypes, accent, needsPrice, needsTrigger, switchType }: Props) {
   return <>
         {/* Price Row + Order Type Selector */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setShowTypes((s) => !s)}
-              className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300 cursor-pointer"
-            >
-              <span>Price</span>
-              <strong className="font-bold text-gray-900 dark:text-white">
-                {ORDER_TYPE_LABEL[orderType]}
-              </strong>
-              <ChevronsUpDown className="w-3 h-3 text-gray-400" />
-            </button>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setShowTypes((s) => !s)}
+                className="flex h-9 items-center gap-1 text-xs text-gray-600 dark:text-gray-300 cursor-pointer"
+              >
+                <span>Price</span>
+                <strong className="font-bold text-gray-900 dark:text-white">
+                  {ORDER_TYPE_LABEL[orderType]}
+                </strong>
+                <ChevronsUpDown className="w-3 h-3 text-gray-400" />
+              </button>
 
             {showTypes && (
               <div className="absolute left-0 z-30 mt-1.5 w-44 rounded-xl border border-gray-200 dark:border-[#2E3340] bg-white dark:bg-[#20242F] shadow-xl py-1">
@@ -56,13 +57,30 @@ export function OrderPriceInputs({ orders, planConfig, orderType, priceText, set
                 })}
               </div>
             )}
+            </div>
+            {needsPrice && ltp > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPriceText(ltp.toFixed(2));
+                  setShowTypes(false);
+                  setError('');
+                }}
+                title="Use current market price (LTP)"
+                className="block -mt-1 text-[11px] text-gray-500 dark:text-gray-400 hover:text-[#00B386] cursor-pointer tabular-nums"
+              >
+                Use market ({inr(ltp)})
+              </button>
+            )}
           </div>
 
           {needsPrice ? (
             <input
               type="number"
-              step="0.05"
-              min="0.05"
+              inputMode="decimal"
+              aria-label="Limit price"
+              step="0.01"
+              min="0.01"
               value={priceText}
               onChange={(e) => {
                 setPriceText(e.target.value);
@@ -85,8 +103,10 @@ export function OrderPriceInputs({ orders, planConfig, orderType, priceText, set
             </span>
             <input
               type="number"
-              step="0.05"
-              min="0.05"
+              inputMode="decimal"
+              aria-label="Trigger price"
+              step="0.01"
+              min="0.01"
               value={triggerText}
               onChange={(e) => {
                 setTriggerText(e.target.value);

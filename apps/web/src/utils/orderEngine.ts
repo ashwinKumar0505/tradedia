@@ -127,8 +127,8 @@ const newPosId = () => 'POS-' + Math.random().toString(36).substring(2, 8).toUpp
 export const formatINR = (n: number, digits = 2) =>
   '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
-/** Round a price to the NSE tick size of ₹0.05 */
-export const roundToTick = (price: number) => Math.round(price * 20) / 20;
+/** Round a price to ₹0.01 (1 paisa) precision so live quotes and limit prices match to the exact paisa. */
+export const roundToTick = (price: number) => r2(price);
 
 /**
  * Returns total shares of `symbol` already reserved by active `PENDING` or `SCHEDULED`

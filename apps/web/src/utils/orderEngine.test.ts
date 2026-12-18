@@ -7,6 +7,7 @@ import {
   evaluatePending,
   migrateLegacyPaperState,
   processOrderQueue,
+  roundToTick,
   SCHEDULED_ORDER_DISCLAIMER,
   submitOrder,
   type EngineState,
@@ -651,6 +652,111 @@ test('MTF 5.00x (20% margin, 80% broker funded) executes, reconciles equity, and
     []
   );
   near(finalSummary.equity - 100000, finalSummary.netPnl);
+});
+
+test('preserves exact ₹0.01 market and limit prices without rounding to ₹0.05', () => {
+  assert.equal(roundToTick(15.29), 15.29);
+  assert.equal(roundToTick(15.294), 15.29);
+  assert.equal(roundToTick(15.296), 15.3);
+
+  const openTs = istDateMinuteToTimestamp('2026-04-08', 11 * 60);
+  const oyoAt1529 = makeStock({
+    symbol: 'PRISMOYO',
+    name: 'ORAVEL STAYS LIMITED',
+    price: 15.29,
+    previousClose: 13,
+    lowerCircuit: 10.4,
+    upperCircuit: 15.29,
+    quoteTimestamp: openTs,
+  });
+
+  // BUY LIMIT at exact market price (15.29, also at upper circuit) fills at 15.29, not 15.30
+  const buyAtMarket = submitOrder(
+    makeBook({ balance: 10000 }),
+    {
+      symbol: 'PRISMOYO',
+      stockName: oyoAt1529.name,
+      action: 'BUY',
+      product: 'INTRADAY',
+      orderType: 'LIMIT',
+      exchange: 'NSE',
+      quantity: 100,
+      limitPrice: 15.29,
+    },
+    { stock: oyoAt1529, now: openTs }
+  );
+  assert.equal(buyAtMarket.success, true);
+  assert.equal(buyAtMarket.order?.status, 'EXECUTED');
+  assert.equal(buyAtMarket.order?.limitPrice, 15.29);
+  assert.equal(buyAtMarket.order?.executionPrice, 15.29);
+  assert.equal(buyAtMarket.state.positions[0]?.entryPrice, 15.29);
+
+  // SELL LIMIT at exact market price (15.29) fills immediately at 15.29
+  const sellAtMarket = submitOrder(
+    buyAtMarket.state,
+    {
+      symbol: 'PRISMOYO',
+      stockName: oyoAt1529.name,
+      action: 'SELL',
+      product: 'INTRADAY',
+      orderType: 'LIMIT',
+      exchange: 'NSE',
+      quantity: 100,
+      limitPrice: 15.29,
+    },
+    { stock: oyoAt1529, now: openTs + 1000 }
+  );
+  assert.equal(sellAtMarket.success, true);
+  assert.equal(sellAtMarket.order?.status, 'EXECUTED');
+  assert.equal(sellAtMarket.order?.executionPrice, 15.29);
+
+  // BUY LIMIT at 15.29 stays PENDING when LTP is 15.30 and fills at 15.29 when LTP touches 15.29
+  const oyoAt1530 = makeStock({ ...oyoAt1529, price: 15.3, upperCircuit: 15.6, quoteTimestamp: openTs + 2000 });
+  const pendingBuy = submitOrder(
+    makeBook({ balance: 10000 }),
+    {
+      symbol: 'PRISMOYO',
+      stockName: oyoAt1529.name,
+      action: 'BUY',
+      product: 'DELIVERY',
+      orderType: 'LIMIT',
+      exchange: 'NSE',
+      quantity: 10,
+      limitPrice: 15.29,
+    },
+    { stock: oyoAt1530, now: openTs + 2000 }
+  );
+  assert.equal(pendingBuy.success, true);
+  assert.equal(pendingBuy.order?.status, 'PENDING');
+  assert.equal(pendingBuy.order?.limitPrice, 15.29);
+
+  const filled = processOrderQueue(pendingBuy.state, {
+    quotes: { PRISMOYO: { ...oyoAt1529, quoteTimestamp: openTs + 3000 } },
+    now: openTs + 3000,
+  });
+  assert.equal(filled.executedOrders.length, 1);
+  assert.equal(filled.executedOrders[0]?.executionPrice, 15.29);
+  assert.equal(filled.state.holdings[0]?.averagePrice, 15.29);
+
+  // SELL LIMIT at 15.29 stays PENDING when LTP is 15.28
+  const oyoAt1528 = makeStock({ ...oyoAt1529, price: 15.28, quoteTimestamp: openTs + 4000 });
+  const pendingSell = submitOrder(
+    makeBook({ balance: 10000 }),
+    {
+      symbol: 'PRISMOYO',
+      stockName: oyoAt1529.name,
+      action: 'SELL',
+      product: 'INTRADAY',
+      orderType: 'LIMIT',
+      exchange: 'NSE',
+      quantity: 10,
+      limitPrice: 15.29,
+    },
+    { stock: oyoAt1528, now: openTs + 4000 }
+  );
+  assert.equal(pendingSell.success, true);
+  assert.equal(pendingSell.order?.status, 'PENDING');
+  assert.equal(pendingSell.order?.limitPrice, 15.29);
 });
 
 

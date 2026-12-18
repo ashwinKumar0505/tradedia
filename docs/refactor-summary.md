@@ -499,3 +499,24 @@ Per `AGENTS.md`, the only files in the repository exceeding 200 nonblank/non-com
   - `cd apps/web && npm run build`: **PASS** (client Vite build, 6 static blog prerendered routes, and server esbuild bundle succeeded).
 - **Checks NOT Executed**:
   - Live Chrome browser visual verification at `320px`, `375px`, `390px`, `430px`, `768px`, `1024px`, `1440px`, and `1920px` could not connect (`DevToolsActivePort` missing / Chrome remote debugging not enabled locally); pixel width budgets were computed analytically and structural/ARIA assertions were verified via automated tests. No git commits were created.
+
+---
+
+## 22. Intraday Action Visibility & Exact ₹0.01 Limit Market Price (2026-12-18)
+
+- **Intraday `BUY` / `SELL` Action Visibility**:
+  - Created `apps/web/src/features/virtual-trading/components/PositionActionBadge.tsx` (16 nonblank lines) for high-contrast light/dark `BUY` and `SELL` pills matching the existing portfolio palette.
+  - Updated `HoldingsTable.tsx` (117 nonblank lines) to add a left-aligned `Action` column showing `PositionActionBadge` on intraday (`!isDelivery`) rows (leaving Delivery/MTF `Holdings` columns unchanged), matched the intraday `Add` button tint to `row.side`, and added explicit `aria-label`/`title` hints for `Add` and `Exit`.
+  - Updated `HoldingsMobileCards.tsx` (86 nonblank lines), `StockPositionBanner.tsx` (88 nonblank lines), and `HoldingsChargesBreakdownList.tsx` (127 nonblank lines) to display the same `BUY`/`SELL` badge for intraday positions.
+- **Exact ₹0.01 Limit & Trigger Price Entry + One-Click Market Fill**:
+  - Root cause: `OrderPriceInputs.tsx` enforced HTML5 `step="0.05"` / `min="0.05"` on a validated `<form>`, blocking submission of 1-paisa market prices such as `₹15.29`; additionally `roundToTick` in `apps/web/src/utils/orderEngine.ts` rounded quotes, limit prices, and trigger prices to ₹0.05 (`15.29` → `15.30`).
+  - Updated `OrderPriceInputs.tsx` (112 nonblank lines) to `step="0.01"`, `min="0.01"`, `inputMode="decimal"`, and accessible `aria-label`s, and added a clickable `Use market (₹...)` helper button populated from `useOrderTicket.ts` (`ltp`, 180 nonblank lines).
+  - Updated `roundToTick` in `apps/web/src/utils/orderEngine.ts` to reuse `r2` (₹0.01), aligning client and server `submitOrder`/`processOrderQueue` with live quotes (`toFixed(2)`) and `applyFill` (`r2`). This also updates the shared backend order execution engine (`ledgerOrders.ts` and `ledgerQueueProcessor.ts`) so server-authoritative fills match client limits to the paisa.
+  - Justified oversized file: `apps/web/src/utils/orderEngine.ts` remains a cohesive pure paper-trading engine (0 net lines added).
+- **Tests & Verification**:
+  - Added tests in `apps/web/src/utils/orderEngine.test.ts` and `apps/web/src/utils/orderTicketAndPositions.test.ts` (132 nonblank lines).
+  - `npm --prefix apps/web run lint` (`tsc --noEmit`; ESLint is not configured): **PASS** (0 errors).
+  - `npm --prefix apps/web test`: **PASS** (196 / 196 passed).
+  - `npm --prefix apps/web run build`: **PASS** (9 blog articles compiled, Vite client built, 66 static SEO routes prerendered, `dist-server/server.mjs` bundled).
+- **Checks NOT Executed / Remaining Notes**:
+  - Live interactive browser checks (desktop/mobile visual layout and real-money-free live order submission) were not run; edits remain uncommitted on `main` because creating a git branch failed with `Operation not permitted` on `.git/refs/heads`.

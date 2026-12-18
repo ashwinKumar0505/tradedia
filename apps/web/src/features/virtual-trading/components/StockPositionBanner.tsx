@@ -1,5 +1,6 @@
 import { navigate } from '../../../lib/navigation';
 import type { StockDetailsModel } from '../hooks/useStockDetails';
+import { PositionActionBadge } from './PositionActionBadge';
 type Props = Pick<StockDetailsModel, 'setCurrentTab' | 'holdings' | 'exitPosition' | 'stock' | 'currentHolding' | 'currentPositions'>;
 
 export function StockPositionBanner({ setCurrentTab, holdings, exitPosition, stock, currentHolding, currentPositions }: Props) {
@@ -60,8 +61,9 @@ export function StockPositionBanner({ setCurrentTab, holdings, exitPosition, sto
                       className="p-3 rounded-xl bg-gray-50 dark:bg-[#20242F] flex items-center justify-between gap-2"
                     >
                       <div>
-                        <div className="text-gray-400">
-                          Intraday {pos.action} (5x MIS)
+                        <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
+                          <PositionActionBadge side={pos.action} />
+                          <span>Intraday (5x MIS)</span>
                         </div>
                         <div className="font-bold text-gray-900 dark:text-white mt-0.5">
                           {pos.quantity} shares · Entry ₹{pos.entryPrice.toFixed(2)}
@@ -74,6 +76,7 @@ export function StockPositionBanner({ setCurrentTab, holdings, exitPosition, sto
                         <button
                           type="button"
                           onClick={() => exitPosition(pos.id)}
+                          title={`Exit position with ${pos.action === 'BUY' ? 'SELL' : 'BUY'} market order`}
                           className="px-2.5 py-1 rounded-md bg-gray-200/80 dark:bg-[#2A2E39] hover:bg-[#EB5B3C] hover:text-white text-[11px] font-semibold transition-colors cursor-pointer"
                         >
                           Exit

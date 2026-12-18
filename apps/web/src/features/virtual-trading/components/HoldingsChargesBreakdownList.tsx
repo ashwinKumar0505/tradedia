@@ -3,6 +3,7 @@ import React from 'react';
 import type { ChargeBreakdown } from '../../../utils/charges';
 import type { HoldingChargesDetail } from '../../../utils/holdingsCharges';
 import { formatINR } from '../../../utils/orderEngine';
+import { PositionActionBadge } from './PositionActionBadge';
 
 export const signedINR = (n: number) => `${n < 0 ? '−' : '+'}${formatINR(Math.abs(n))}`;
 export const pnlTone = (n: number) =>
@@ -73,6 +74,7 @@ export const StockChargeAccordionItem: React.FC<{
         <div className="min-w-0">
           <div className="font-semibold text-sm flex items-center gap-2">
             <span>{item.symbol}</span>
+            {!isDelivery && <PositionActionBadge side={item.side} />}
             {item.isEstimatedEntry && (
               <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500">Est.</span>
             )}

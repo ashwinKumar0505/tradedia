@@ -190,7 +190,7 @@ export function useOrderTicket({
     qtyText, setQtyText, priceText, setPriceText, triggerText, setTriggerText, error, setError,
     showCharges, setShowCharges, showTypes, setShowTypes, showDepth, setShowDepth,
     showConfirm, setShowConfirm,
-    nsePrice, bsePrice, qty, limitPrice, triggerPrice, isBuy, accent, needsPrice, needsTrigger, effPrice,
+    nsePrice, bsePrice, ltp, qty, limitPrice, triggerPrice, isBuy, accent, needsPrice, needsTrigger, effPrice,
     heldQty, reservedSell, sellableQty, position, isExit, quickQuantities,
     charges, value, required, insufficient, tradable, intradayBlocked, depth,
     switchType, submit, confirmOrder, submitLabel,
