@@ -37,12 +37,12 @@ export function LearningSection({ onStartTrading }: { onStartTrading: () => void
                 Realistic NSE Paper Trading
               </h3>
               <p className="mt-3 text-sm leading-6 text-[#9ab0a5]">
-                Execute simulated Delivery (CNC) and 5x Intraday (MIS) trades with real NSE quotes, realistic statutory charges, and up to ₹10,00,000 virtual capital.
+                Execute simulated Delivery (CNC) and 5x Intraday (MIS) trades with real NSE quotes, realistic statutory charges, and up to ₹50,00,000 virtual capital.
               </p>
 
               <div className="mt-5 flex flex-wrap gap-2 text-xs text-[#d6e6de]">
                 {[
-                  'Up to ₹10L Virtual Cash',
+                  'Up to ₹50L Virtual Cash',
                   'Delivery & 5x Intraday MIS',
                   'Interactive Live Charts',
                   'Realistic Brokerage & Taxes',

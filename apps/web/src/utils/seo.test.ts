@@ -39,13 +39,20 @@ test('pattern catalog generates 21 unique slugs and exposes exactly 8 public fre
 test('dynamic sitemap includes only valid public canonical URLs and accurate lastmod values', () => {
   const entries = getSitemapEntries();
   const locs = entries.map((e) => e.loc);
-  assert.equal(entries.length, 73);
-  assert.equal(new Set(locs).size, 73);
+  assert.equal(entries.length, 122);
+  assert.equal(new Set(locs).size, 122);
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/stock-market-fundamentals`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/technical-analysis`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/fundamental-analysis`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/risk-management-and-psychology`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/chart-and-candlestick-patterns`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/swing-trading-playbook`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/intraday-trading-foundations`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/paper-trading-to-live-markets-blueprint`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/systematic-strategy-design-and-backtesting`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/advanced-price-action-and-order-flow`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/sector-analysis-and-macro-cycles`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/paper-trading-india`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/stock-screener`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/swing-trading-stock-screener`));
@@ -115,7 +122,7 @@ test('dynamic sitemap includes only valid public canonical URLs and accurate las
   const xml = renderSitemapXml(entries);
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.ok(xml.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
-  assert.equal((xml.match(/<url>/g) || []).length, 73);
+  assert.equal((xml.match(/<url>/g) || []).length, 122);
   assert.ok(!xml.includes('TradeDia'));
 });
 

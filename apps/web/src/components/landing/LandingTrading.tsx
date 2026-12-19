@@ -48,7 +48,7 @@ return (
 
               <p className="text-sm sm:text-base text-[#5B7066] dark:text-[#9AB0A5] leading-relaxed">
                 Practice trading Indian stocks with <strong>₹1,00,000 in virtual capital</strong>{' '}
-                (scalable up to ₹10,00,000). Explore intraday and swing trading, manage positions,
+                (scalable up to ₹50,00,000). Explore intraday and swing trading, manage positions,
                 and track portfolio performance without risking real money.
               </p>
 
@@ -60,7 +60,7 @@ return (
                     <span>₹1,00,000 Virtual Capital</span>
                   </div>
                   <p className="text-xs text-[#5B7066] dark:text-[#9AB0A5] leading-relaxed">
-                    Start with ₹1,00,000 in paper capital (expandable up to ₹10 Lakhs) and reset or top up anytime.
+                    Start with ₹1,00,000 in paper capital (expandable up to ₹50 Lakhs on Advanced) and reset or top up anytime.
                   </p>
                 </div>
 
@@ -133,7 +133,7 @@ return (
                   Paper Trading Sandbox
                 </span>
                 <div className="font-mono tabular-nums text-xl sm:text-2xl font-black text-[#15241D] dark:text-white mt-0.5">
-                  ₹1,00,000 – ₹10,00,000
+                  ₹1,00,000 – ₹50,00,000
                 </div>
               </div>
               <div className="h-10 w-px bg-[#CFDCD5] dark:bg-[#20332A] hidden sm:block" />

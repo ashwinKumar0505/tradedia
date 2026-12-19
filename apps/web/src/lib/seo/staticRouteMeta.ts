@@ -29,7 +29,7 @@ export const FEATURE_LANDING_META: Record<
     label: 'Swing Trading Stock Screener',
     title: `Swing Trading Stock Screener India – Daily EOD | ${BRAND_NAME}`,
     description:
-      'Scan daily EOD NIFTY 500 charts for swing trading breakouts, Confirmed vs Watchlist setups, EMA trend alignment, and reference trade plans on Tradedia.',
+      'Scan daily EOD NIFTY 500 charts for swing trading breakouts, Confirmed vs Watchlist setups, EMA trend alignment, and rule-based setup criteria on Tradedia.',
     keywords:
       'swing trading stock screener India, NSE EOD breakout screener, NIFTY 500 swing screener, daily candlestick screener India, Tradedia',
     ogImageAlt: `${BRAND_NAME} Swing Trading Stock Screener for daily EOD NSE charts`,
@@ -114,12 +114,12 @@ export const PUBLIC_PAGE_COPY = {
     ogImageAlt: `${BRAND_NAME} Free INR Stock Profit and Loss Calculator`,
   },
   studyHub: {
-    title: `Free Stock Market Study Material & Interactive Books India | ${BRAND_NAME}`,
+    title: `Free Interactive Stock Market Courses & Workbooks India | ${BRAND_NAME}`,
     description:
-      'Learn the Indian stock market with four free interactive workbooks covering Fundamentals, Technical Analysis, Fundamental Valuation, and Risk Management.',
+      'Learn stock market trading with free interactive workbooks in India. Explore chapters, questions and answers, and practise with virtual money on Tradedia.',
     keywords:
-      'learn stock market India, stock market study material free, stock market course India, share market books online, technical analysis workbook, fundamental analysis guide, Tradedia',
-    ogImageAlt: `${BRAND_NAME} Free Indian Stock Market Study Library & Workbooks`,
+      'interactive stock market courses, free stock market courses in India, stock market learning for beginners, interactive trading workbooks, stock market questions and answers, technical analysis learning, intraday trading education, paper trading practice, Tradedia',
+    ogImageAlt: `${BRAND_NAME} Free Interactive Stock Market Courses & Workbooks India`,
   },
 } as const;
 

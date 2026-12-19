@@ -1,5 +1,9 @@
 import type { HelpArticle } from '../../features/help/types';
 import type { PatternCatalogEntry } from '../../features/quiz/utils/patternCatalog';
+import {
+  isStudyBookPublicFree,
+  isStudyChapterPublicFree,
+} from '../../features/study/data/studyCatalog';
 import type { StudyBookSummary, StudyChapterMeta } from '../../features/study/types';
 import type { BlogPostSummary } from '../blog/types';
 import { SUBSCRIPTION_PLANS } from '../subscription';
@@ -330,13 +334,13 @@ export function buildToolWebApplicationSchema(options: {
 
 export function buildStudyHubSchema(books: ReadonlyArray<StudyBookSummary>): JsonLdObject {
   const url = buildCanonicalUrl('/study');
+  const totalChapters = books.reduce((sum, item) => sum + item.chapters.length, 0);
   return {
     '@type': 'CollectionPage',
     '@id': `${url}#library`,
-    name: `${BRAND_NAME} Stock Market Study Library`,
+    name: `${BRAND_NAME} Indian Stock Market Course & Study Library`,
     url,
-    description:
-      'Free Indian stock market study materials and interactive digital workbooks covering Stock Market Fundamentals, Technical Analysis, Fundamental Analysis, and Risk Management.',
+    description: `Free interactive stock market courses in India featuring ${books.length} structured trading workbooks across ${totalChapters} chapters with chapter-wise questions and answers and simulated paper trading practice.`,
     inLanguage: 'en-IN',
     isPartOf: { '@id': WEBSITE_ID },
     publisher: { '@id': ORG_ID },
@@ -345,6 +349,7 @@ export function buildStudyHubSchema(books: ReadonlyArray<StudyBookSummary>): Jso
       name: book.title,
       description: book.subtitle,
       url: buildCanonicalUrl(`/study/${book.slug}`),
+      isAccessibleForFree: isStudyBookPublicFree(book),
       provider: { '@id': ORG_ID },
     })),
   };
@@ -352,6 +357,8 @@ export function buildStudyHubSchema(books: ReadonlyArray<StudyBookSummary>): Jso
 
 export function buildStudyBookSchema(book: StudyBookSummary): JsonLdObject {
   const url = buildCanonicalUrl(`/study/${book.slug}`);
+  const isFree = isStudyBookPublicFree(book);
+  const plan = SUBSCRIPTION_PLANS[book.requiredTier];
   return {
     '@type': ['Course', 'Book'],
     '@id': `${url}#book`,
@@ -362,14 +369,26 @@ export function buildStudyBookSchema(book: StudyBookSummary): JsonLdObject {
     educationalLevel: book.level,
     numberOfPages: book.totalPages,
     bookFormat: 'https://schema.org/EBook',
-    isAccessibleForFree: true,
+    isAccessibleForFree: isFree,
     dateModified: book.updatedAt,
     provider: { '@id': ORG_ID },
     publisher: { '@id': ORG_ID },
+    ...(!isFree
+      ? {
+          offers: {
+            '@type': 'Offer',
+            name: `${plan.name} (Monthly)`,
+            price: String(plan.monthlyPrice),
+            priceCurrency: 'INR',
+            url: buildCanonicalUrl('/pricing'),
+          },
+        }
+      : {}),
     hasPart: book.chapters.map((chapter) => ({
       '@type': 'LearningResource',
       name: `Chapter ${chapter.number}: ${chapter.title}`,
       url: buildCanonicalUrl(`/study/${book.slug}/${chapter.slug}`),
+      isAccessibleForFree: isStudyChapterPublicFree(book, chapter),
     })),
   };
 }
@@ -389,7 +408,7 @@ export function buildStudyChapterSchema(
     inLanguage: 'en-IN',
     educationalLevel: book.level,
     learningResourceType: 'Textbook Chapter',
-    isAccessibleForFree: true,
+    isAccessibleForFree: isStudyChapterPublicFree(book, chapter),
     dateModified: book.updatedAt,
     timeRequired: `PT${chapter.readingMinutes}M`,
     isPartOf: {

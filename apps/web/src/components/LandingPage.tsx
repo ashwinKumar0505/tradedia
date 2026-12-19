@@ -1,6 +1,7 @@
 import React from 'react';
 import { LearningSection } from './LearningSection';
 import { HomepageBlogSection } from './blog/HomepageBlogSection';
+import { HomepageStudySection } from './landing/HomepageStudySection';
 import { LandingCTA } from './landing/LandingCTA';
 import { LandingFAQ } from './landing/LandingFAQ';
 import { LandingFooter } from './landing/LandingFooter';
@@ -26,6 +27,8 @@ export const LandingPage: React.FC = () => {
         <LandingScreener {...model} />
 
         <LandingLearn />
+
+        <HomepageStudySection />
 
         <LearningSection onStartTrading={model.handleGetStarted} />
 

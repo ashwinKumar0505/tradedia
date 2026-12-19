@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { applyRouteSeo } from '../../../lib/seo/useRouteSeo';
 import type { PaperTheme } from '../components/StudyBookSheet';
 import type { StudyBookDocument, StudyBookSlug, StudyBookSummary } from '../types';
 import {
@@ -193,6 +194,7 @@ export function useStudyReaderState(options: {
     if (window.location.pathname !== targetPath) {
       window.history.replaceState(null, '', targetPath);
     }
+    applyRouteSeo(targetPath);
   }, [book, displayAnchor, documentData, isDesktopSpread, totalPages]);
 
   const triggerPageTurn = useCallback(

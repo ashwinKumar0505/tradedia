@@ -5,6 +5,7 @@ import {
   ChartCandlestick,
   CheckCircle2,
   Clock,
+  Flame,
   Layers,
   Radar,
   Sparkles,
@@ -71,9 +72,17 @@ export const StudyBookSheet: React.FC<StudyBookSheetProps> = ({
         </div>
 
         <div className="my-auto space-y-5 py-6">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-bold">
-            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{book.level} Workbook</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-bold">
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{book.level} Workbook</span>
+            </div>
+            {book.badge === 'Trending' && (
+              <div className="inline-flex items-center gap-1 rounded-full border border-amber-300/40 bg-amber-400/15 px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-amber-200">
+                <Flame className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>Trending</span>
+              </div>
+            )}
           </div>
           <h1 className="text-3xl sm:text-4xl font-black leading-[1.1] tracking-tight">
             {book.title}

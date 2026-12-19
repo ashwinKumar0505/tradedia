@@ -1,10 +1,28 @@
+import type { SubscriptionTier } from '../../lib/subscription';
+
 export type StudyBookSlug =
   | 'stock-market-fundamentals'
   | 'technical-analysis'
   | 'fundamental-analysis'
-  | 'risk-management-and-psychology';
+  | 'risk-management-and-psychology'
+  | 'chart-and-candlestick-patterns'
+  | 'swing-trading-playbook'
+  | 'intraday-trading-foundations'
+  | 'paper-trading-to-live-markets-blueprint'
+  | 'systematic-strategy-design-and-backtesting'
+  | 'advanced-price-action-and-order-flow'
+  | 'sector-analysis-and-macro-cycles';
 
-export type StudyLevel = 'Beginner' | 'Beginner to Intermediate' | 'Intermediate';
+export type StudyLevel = 'Beginner' | 'Beginner to Intermediate' | 'Intermediate' | 'Advanced';
+
+export type StudyTrack = 'foundations' | 'beginner' | 'advanced';
+
+export type StudyBookBadge = 'Trending' | 'New';
+
+export interface StudyFaq {
+  readonly q: string;
+  readonly a: string;
+}
 
 export type StudyDiagramId =
   | 'market-ecosystem'
@@ -16,7 +34,14 @@ export type StudyDiagramId =
   | 'valuation-ratios-grid'
   | 'drawdown-recovery'
   | 'risk-reward-expectancy'
-  | 'options-payoff';
+  | 'options-payoff'
+  | 'chart-patterns-taxonomy'
+  | 'swing-ema-pullback'
+  | 'intraday-session-orb'
+  | 'ninety-day-roadmap'
+  | 'walk-forward-splits'
+  | 'order-book-depth'
+  | 'sector-rotation-cycle';
 
 export type StudyPageBlock =
   | {
@@ -88,6 +113,8 @@ export interface StudyChapterMeta {
   readonly objectives: readonly string[];
   readonly practiceHref: string;
   readonly practiceLabel: string;
+  /** When a book is gated in the future, chapters marked true remain publicly readable previews. */
+  readonly isFreePreview?: boolean;
 }
 
 export interface StudyBookSummary {
@@ -99,6 +126,11 @@ export interface StudyBookSummary {
   readonly seoDescription: string;
   readonly keywords: string;
   readonly level: StudyLevel;
+  /** Learning-path track used for grouping on /study (independent of access tier). */
+  readonly track: StudyTrack;
+  /** Future-ready subscription gate. Currently 'free' on all workbooks. */
+  readonly requiredTier: SubscriptionTier;
+  readonly badge?: StudyBookBadge;
   readonly accentColor: string;
   readonly accentBg: string;
   readonly coverTagline: string;
@@ -107,6 +139,7 @@ export interface StudyBookSummary {
   readonly updatedAt: string;
   readonly whoIsItFor: string;
   readonly chapters: readonly StudyChapterMeta[];
+  readonly faqs: readonly StudyFaq[];
 }
 
 export interface StudyBookDocument {

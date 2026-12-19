@@ -157,7 +157,7 @@ return (
               onClick={() => trackFooterGuide('/study')}
               className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
             >
-              Study Library
+              Stock Market Course (11 Books)
             </AppLink>
             <AppLink
               href="/study/stock-market-fundamentals"
@@ -165,6 +165,27 @@ return (
               className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
             >
               Stock Market Fundamentals
+            </AppLink>
+            <AppLink
+              href="/study/paper-trading-to-live-markets-blueprint"
+              onClick={() => trackFooterGuide('/study/paper-trading-to-live-markets-blueprint')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              90-Day Paper Trading Blueprint
+            </AppLink>
+            <AppLink
+              href="/study/swing-trading-playbook"
+              onClick={() => trackFooterGuide('/study/swing-trading-playbook')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Swing Trading Playbook
+            </AppLink>
+            <AppLink
+              href="/study/systematic-strategy-design-and-backtesting"
+              onClick={() => trackFooterGuide('/study/systematic-strategy-design-and-backtesting')}
+              className="font-semibold hover:text-[#00B386] dark:hover:text-[#00D09C] transition-colors"
+            >
+              Backtesting Guide
             </AppLink>
             <AppLink
               href="/study/technical-analysis"

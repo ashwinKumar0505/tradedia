@@ -8,6 +8,11 @@ import {
   getPatternCatalogEntries,
   getPublicPatternEntries,
 } from '../../features/quiz/utils/patternCatalog';
+import {
+  FEATURED_STUDY_SLUGS,
+  getStudyBookSummary,
+  STUDY_LIBRARY_TOTALS,
+} from '../../features/study/data/studyCatalog';
 import { getRecentBlogPosts } from '../../lib/blog/generated/blogIndex';
 import { LEGAL_LAST_UPDATED_DISPLAY, SUPPORT_EMAIL } from '../../lib/seo/constants';
 import type { LegalRouteKey, RouteSeoMetadata } from '../../lib/seo/routeMetadata';
@@ -74,6 +79,13 @@ function renderHomeBody(): string {
   const recentPosts = getRecentBlogPosts(3)
     .map((post) => `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a> — ${escapeHtml(post.excerpt)}</li>`)
     .join('');
+  const featuredStudy = FEATURED_STUDY_SLUGS.map((slug) => getStudyBookSummary(slug))
+    .filter((book): book is NonNullable<typeof book> => Boolean(book))
+    .map(
+      (book) =>
+        `<li><a href="/study/${escapeHtml(book.slug)}">${escapeHtml(book.seriesCode)}: ${escapeHtml(book.title)}</a> — ${escapeHtml(book.subtitle)}</li>`
+    )
+    .join('');
 
   return [
     '<main>',
@@ -82,6 +94,7 @@ function renderHomeBody(): string {
     '<section><h2>1. Risk-Free NSE Paper Trading</h2><p>Practice trading Indian stocks with ₹1,00,000 to ₹50,00,000 in virtual capital, realistic statutory charges, Market, Limit, SL, SL-M, and After-Market Orders (AMO). <a href="/paper-trading-india">Learn more about Paper Trading in India</a>.</p></section>',
     '<section><h2>2. AI Powered Nifty 500 Stock Screener</h2><p>Discover swing and 15-minute intraday setups using backtested strategies, multi-indicator chart analysis, 2-year historical strategy backtests, and rule-based technical commentary. <a href="/stock-screener">Learn more about AI Powered Stock Screener</a>.</p></section>',
     `<section><h2>3. Learn Chart Patterns &amp; Guess the Chart</h2><p>Study 21 reversal, continuation, bilateral, and candlestick patterns with entry, stop-loss, and target rules, download our <a href="/chart-patterns-pdf">Free Trading Chart Patterns PDF</a>, or test your skills in <a href="/guess-the-chart">Guess the Chart</a>.</p><ul>${publicPatterns}</ul><p><a href="/learn">Explore the Chart Pattern Library</a></p></section>`,
+    `<section><h2>4. Free Indian Stock Market Course &amp; Study Library</h2><p>Read ${STUDY_LIBRARY_TOTALS.books} interactive workbooks across ${STUDY_LIBRARY_TOTALS.chapters} chapters and ${STUDY_LIBRARY_TOTALS.pages} pages covering Core Basics, Practical Trading Playbooks, and Advanced strategy design.</p><ul>${featuredStudy}</ul><p><a href="/study">Explore All ${STUDY_LIBRARY_TOTALS.books} Study Workbooks</a></p></section>`,
     `<section><h2>Learn the Stock Market with Tradedia</h2><p>Explore practical guides, trading concepts and educational resources designed for Indian stock market learners.</p><ul>${recentPosts}</ul><p><a href="/blog">View All Articles</a></p></section>`,
     '<section><h2>Simple, Transparent Plans</h2><p>Start free with ₹1,00,000 virtual capital or upgrade to Beginner (₹299/month) or Advanced (₹699/month). <a href="/pricing">Compare all Tradedia plans</a>.</p></section>',
     '</main>',

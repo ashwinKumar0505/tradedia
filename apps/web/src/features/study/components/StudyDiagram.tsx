@@ -4,6 +4,7 @@
  */
 import React from 'react';
 import type { StudyDiagramId } from '../types';
+import { renderExtendedDiagramSvg } from './StudyDiagramExtended';
 
 interface StudyDiagramProps {
   diagramId: StudyDiagramId;
@@ -238,6 +239,9 @@ function renderDiagramSvg(id: StudyDiagramId): React.ReactNode {
           </g>
         </svg>
       );
+
+    default:
+      return renderExtendedDiagramSvg(id);
   }
 }
 

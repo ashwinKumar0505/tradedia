@@ -12,6 +12,7 @@ import {
 import {
   getStudyBookSummary,
   getStudyChapterMeta,
+  isStudyChapterPublicFree,
   STUDY_BOOKS_CATALOG,
 } from '../../features/study/data/studyCatalog';
 import { STUDY_HUB_FAQS } from '../../features/study/data/studyFaqs';
@@ -328,26 +329,30 @@ export function resolveRouteSeo(rawPathname: string): RouteSeoMetadata {
         if (matched) {
           const { book, chapter } = matched;
           const chapterPath = `/study/${book.slug}/${chapter.slug}`;
+          const isFreeChapter = isStudyChapterPublicFree(book, chapter);
           return makeSeo({
             kind: 'study-chapter',
             canonicalPath: chapterPath,
             title: chapter.seoTitle,
             description: chapter.seoDescription,
             keywords: chapter.keywords,
+            robots: isFreeChapter ? 'index, follow' : 'noindex, follow',
             ogType: 'article',
             ogImageAlt: `${book.title} – Chapter ${chapter.number}: ${chapter.title} | ${BRAND_NAME}`,
             articleModifiedAt: book.updatedAt,
             articleSection: book.title,
-            structuredData: buildJsonLdGraph([
-              buildOrganizationSchema(),
-              buildBreadcrumbSchema([
-                homeCrumb,
-                { name: 'Study Library', path: '/study' },
-                { name: book.title, path: `/study/${book.slug}` },
-                { name: `Chapter ${chapter.number}: ${chapter.shortTitle}`, path: chapterPath },
-              ]),
-              buildStudyChapterSchema(book, chapter),
-            ]),
+            structuredData: isFreeChapter
+              ? buildJsonLdGraph([
+                  buildOrganizationSchema(),
+                  buildBreadcrumbSchema([
+                    homeCrumb,
+                    { name: 'Study Library', path: '/study' },
+                    { name: book.title, path: `/study/${book.slug}` },
+                    { name: `Chapter ${chapter.number}: ${chapter.shortTitle}`, path: chapterPath },
+                  ]),
+                  buildStudyChapterSchema(book, chapter),
+                ])
+              : null,
             studyBook: book,
             studyChapter: chapter,
           });
@@ -356,6 +361,16 @@ export function resolveRouteSeo(rawPathname: string): RouteSeoMetadata {
         const book = getStudyBookSummary(studyParams.bookSlug);
         if (book) {
           const bookPath = `/study/${book.slug}`;
+          const bookGraph = [
+            buildOrganizationSchema(),
+            buildBreadcrumbSchema([
+              homeCrumb,
+              { name: 'Study Library', path: '/study' },
+              { name: book.title, path: bookPath },
+            ]),
+            buildStudyBookSchema(book),
+            ...(book.faqs.length > 0 ? [buildFaqPageSchema(book.faqs)] : []),
+          ];
           return makeSeo({
             kind: 'study-book',
             canonicalPath: bookPath,
@@ -366,15 +381,7 @@ export function resolveRouteSeo(rawPathname: string): RouteSeoMetadata {
             ogImageAlt: `${book.seriesCode}: ${book.title} Interactive Workbook | ${BRAND_NAME}`,
             articleModifiedAt: book.updatedAt,
             articleSection: 'Stock Market Study Library',
-            structuredData: buildJsonLdGraph([
-              buildOrganizationSchema(),
-              buildBreadcrumbSchema([
-                homeCrumb,
-                { name: 'Study Library', path: '/study' },
-                { name: book.title, path: bookPath },
-              ]),
-              buildStudyBookSchema(book),
-            ]),
+            structuredData: buildJsonLdGraph(bookGraph),
             studyBook: book,
           });
         }

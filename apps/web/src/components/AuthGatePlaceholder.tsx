@@ -27,7 +27,7 @@ const FEATURE_COPY = {
     eyebrow: 'TRADEDIA PAPER TRADING PLATFORM',
     title: 'Sign in to Start Paper Trading',
     description:
-      'Practice your technical strategies risk-free with up to ₹10,00,000 in virtual capital, Delivery (CNC) and 5x Intraday (MIS) orders, and live NSE session charts.',
+      'Practice your technical strategies risk-free with up to ₹50,00,000 in virtual capital, Delivery (CNC) and 5x Intraday (MIS) orders, and live NSE session charts.',
   },
   quiz: {
     eyebrow: 'GUESS THE CHART · INTERACTIVE QUIZ ARENA',
@@ -87,7 +87,7 @@ export const AuthGatePlaceholder: React.FC<AuthGatePlaceholderProps> = ({ featur
                   <span>Paper Trading</span>
                 </div>
                 <p className="text-[11px] text-[#5B7066] dark:text-[#9AB0A5] leading-snug">
-                  Up to ₹10L virtual cash for Delivery & 5x Intraday practice.
+                  Up to ₹50L virtual cash for Delivery & 5x Intraday practice.
                 </p>
               </div>
 

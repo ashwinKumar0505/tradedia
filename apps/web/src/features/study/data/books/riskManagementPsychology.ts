@@ -614,10 +614,10 @@ export const RISK_MANAGEMENT_PSYCHOLOGY_BOOK: StudyBookDocument = {
         ['Profit Factor', 'Total Gross Profits ÷ Total Gross Losses'],
         ['Option Premium', 'Intrinsic Value + Time Value (erodes via Theta)'],
       ],
-      nextBookTitle: 'Series I: Stock Market Fundamentals (Review)',
-      nextBookHref: '/study/stock-market-fundamentals',
+      nextBookTitle: 'Series V: Chart & Candlestick Patterns Playbook',
+      nextBookHref: '/study/chart-and-candlestick-patterns',
       nextBookNote:
-        'Congratulations on completing all four workbooks in the Tradedia Study Library! Put your structured knowledge to work in paper trading, chart quizzes, and Nifty 500 stock screening.',
+        'You have completed all four Core Foundations workbooks (Series I–IV)! Continue into Track 02 with Series V: Chart & Candlestick Patterns Playbook, or jump straight to the trending 90-Day Paper Trading to Live Markets Blueprint.',
     }),
   ],
   glossary: [

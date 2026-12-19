@@ -520,3 +520,30 @@ Per `AGENTS.md`, the only files in the repository exceeding 200 nonblank/non-com
   - `npm --prefix apps/web run build`: **PASS** (9 blog articles compiled, Vite client built, 66 static SEO routes prerendered, `dist-server/server.mjs` bundled).
 - **Checks NOT Executed / Remaining Notes**:
   - Live interactive browser checks (desktop/mobile visual layout and real-money-free live order submission) were not run; edits remain uncommitted on `main` because creating a git branch failed with `Operation not permitted` on `.git/refs/heads`.
+
+---
+
+## 23. Study Library Expansion (Series V–XI), SEO Upgrades & ₹50L Landing Update (2026-12-19)
+
+- **7 New 28-Page Workbooks (11 Total · 66 Chapters · 308 Pages · 78 Study Routes)**:
+  - Added **Beginner Track (Series V–VIII)**: `chartAndCandlestickPatterns.ts`, `swingTradingPlaybook.ts`, `intradayTradingFoundations.ts`, and `paperTradingBlueprint.ts` (*Paper Trading to Live Markets: 90-Day Blueprint*, marked with a `Trending` badge).
+  - Added **Advanced Track (Series IX–XI)**: `systematicBacktesting.ts`, `advancedPriceActionOrderFlow.ts`, and `sectorAnalysisMacroCycles.ts`.
+  - Kept all 11 workbooks strictly educational (illustrative fictional Indian firms, no live stock tips or return promises) and currently open-access (`requiredTier: 'free'`), while separating `track` from future-ready `requiredTier` and chapter `isFreePreview` hooks so any book can later be gated cleanly without URL changes.
+  - Added 7 pure inline SVG diagrams in `apps/web/src/features/study/components/StudyDiagramExtended.tsx` (146 nonblank lines) wired from `StudyDiagram.tsx`.
+- **Performance & Memory Hygiene**:
+  - Kept per-book dynamic `import()` code splitting in `apps/web/src/features/study/data/loadStudyBook.ts` (72 nonblank lines) so non-study routes download zero bytes of book data and each workbook loads as its own 10–15 kB gzipped chunk.
+  - Added a bounded 3-book LRU cache and in-flight promise deduplication in `loadStudyBook.ts`, and keyed `LoadedBookReader` by `book.slug` in `StudyBookReaderPage.tsx` (196 nonblank lines) to prevent stale state across book switches.
+  - Split `StudyHubPage.tsx` (181 nonblank lines) with `StudyLearningHighlights.tsx` (41 nonblank lines), `StudyTrendingSpotlight.tsx` (104 nonblank lines, redesigned as a Hero Split physical book card with spine groove and native emerald CTA), `StudyBookCard.tsx` (153 nonblank lines), and `StudyBookOverviewFooter.tsx` (141 nonblank lines); renamed tracks to `Core Basics → Trading Playbooks → Advanced`, added the 3 compact interactive learning highlights, subtle data-derived workbook feature badges (`Interactive Workbook`, `Knowledge Checks`, `Chapter-wise Learning`), refined translucent `Trending` badges matching the dark-emerald palette, and synced `/study` SEO metadata and crawler markup (keeping `STUDY_LEARNING_HIGHLIGHTS` in pure-TS `studyConstants.ts` so the Express server bundle pulls zero React/icon overhead).
+  - Justified oversized files: static per-book datasets (`apps/web/src/features/study/data/books/*.ts`) and static track catalog metadata (`studyCatalog{Foundations,Beginner,Advanced}.ts`) remain cohesive static educational datasets dynamically loaded or shared for prerendering; `studyCrawlerMarkup.ts` (184 nonblank lines) stays under 200 lines.
+- **SEO & Landing Page Updates**:
+  - Added 3 book-specific FAQs to every workbook (all 11 books), rendered visibly in `StudyBookOverviewFooter.tsx` and `studyCrawlerMarkup.ts` and emitted via `FAQPage` JSON-LD in `routeMetadata.ts`.
+  - Replaced hardcoded `isAccessibleForFree: true` with dynamic `isStudyBookPublicFree` / `isStudyChapterPublicFree` checks and optional `Offer` schema in `structuredData.ts`, switched `prerenderBlog.ts` to `getIndexableStudyRoutes()`, and synced `<head>` tags during flipbook chapter transitions via `applyRouteSeo` in `useRouteSeo.ts` (121 nonblank lines) and `useStudyReaderState.ts`.
+  - Updated `/study` hub copy for Indian stock market course discoverability, added `HomepageStudySection.tsx` (117 nonblank lines) on `LandingPage.tsx` with matching `renderHomeBody` markup in `crawlerMarkup.ts` and footer links in `LandingFooter.tsx`, and softened `/swing-trading-stock-screener` meta copy in `staticRouteMeta.ts` (`reference trade plans` → `rule-based setup criteria`).
+  - Updated virtual capital cap copy from ₹10,00,000 / ₹10L to ₹50,00,000 / ₹50L (Advanced tier cap) across `LandingTrading.tsx`, `LearningSection.tsx`, and `AuthGatePlaceholder.tsx`.
+- **Tests & Verification**:
+  - Expanded `apps/web/src/utils/studyLibrary.test.ts` (validating all 11 books, 66 chapters, 308 pages, 17 diagrams, bounded LRU cache <= 3, future-tier schema/helpers, per-book FAQs, Trending badge, homepage Study section, and ₹50,00,000 landing copy) and updated `apps/web/src/utils/seo.test.ts` for all 122 unique sitemap URLs.
+  - `npm --prefix apps/web run lint` (`tsc --noEmit`; ESLint is not wired into `npm run lint`): **PASS** (0 errors).
+  - `npm --prefix apps/web test`: **PASS** (197 / 197 passed).
+  - `npm --prefix apps/web run build`: **PASS** (9 blog articles compiled, Vite client built with 11 isolated lazy book chunks, 115 static SEO routes prerendered, `dist-server/server.mjs` bundled at 1.4 MB).
+- **Checks NOT Executed / Remaining Notes**:
+  - Live interactive browser visual/responsive QA across desktop and mobile viewports was not executed; edits remain uncommitted on `main` because creating a git branch is blocked in the sandbox on `.git/refs/heads`.
