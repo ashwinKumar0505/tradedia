@@ -7,14 +7,14 @@ import {
   type SubscriptionTier,
 } from '../../../lib/subscription';
 import {
-  formatBillingCycleLabel,
+  formatBillingPeriodShort,
   formatINR,
   type PaidBillingCycle,
   type PlanCtaState,
   type PlanPriceView,
 } from '../../../utils/pricing';
 import type { PlanCardContent } from '../pricingConfig';
-import { accentText, btnGold, btnPrimary, btnSecondary, btnStatic, textMuted, textStrong } from '../pricingStyles';
+import { accentText, btnGold, btnGreenOutline, btnPrimary, btnSecondary, btnStatic, textMuted, textStrong } from '../pricingStyles';
 import { PricingFeatureList } from './PricingFeatureList';
 
 interface PricingCardProps {
@@ -182,7 +182,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({
 
       <PricingFeatureList heading={content.inheritsFrom} features={content.features} accent={tier === 'advanced' ? 'gold' : 'green'} />
 
-      <div className="mt-auto pt-6 space-y-2">
+      <div className="mt-auto pt-6 space-y-2.5">
         {showTrialCta ? (
           <>
             <button
@@ -210,10 +210,14 @@ export const PricingCard: React.FC<PricingCardProps> = ({
             <button
               type="button"
               disabled={isLoading}
+              aria-disabled={isLoading}
               onClick={() => onSelect(tier, ctaState, { startTrial: false })}
-              className={`w-full text-center text-xs font-semibold hover:underline cursor-pointer py-1 ${textMuted}`}
+              className={`w-full whitespace-nowrap ${btnGreenOutline}`}
             >
-              Or subscribe directly ({formatBillingCycleLabel(billingCycle)} · {formatINR(price.charged)})
+              <span>
+                Subscribe for {formatINR(price.charged)}/{formatBillingPeriodShort(billingCycle)}
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
           </>
         ) : (

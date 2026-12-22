@@ -8,7 +8,7 @@ import {
 } from '../../lib/subscription';
 import type { PlanCardContent } from '../../features/pricing/pricingConfig';
 import {
-  formatBillingCycleLabel,
+  formatBillingPeriodShort,
   formatINR,
   type PaidBillingCycle,
   type PlanPriceView,
@@ -181,7 +181,7 @@ export const UpgradePlanCard: React.FC<PlanCardProps> = ({
         </ul>
       </div>
 
-      <div className="mt-5 pt-4 border-t border-[#1E2F28] space-y-2">
+      <div className="mt-5 pt-4 border-t border-[#1E2F28] space-y-2.5">
         {isCurrent ? (
           <div className="w-full py-2.5 text-center rounded-xl bg-[#16241E] border border-[#1E2F28] text-xs font-semibold text-[#9AB0A5]">
             Current Active Plan
@@ -201,9 +201,11 @@ export const UpgradePlanCard: React.FC<PlanCardProps> = ({
             <button
               type="button"
               onClick={onSelect}
-              className="w-full text-center text-[11px] font-semibold text-[#9AB0A5] hover:text-white cursor-pointer py-0.5"
+              className="w-full py-2.5 px-4 rounded-xl border border-[#00D09C]/70 bg-transparent hover:bg-[#00D09C]/10 text-[#00D09C] font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
             >
-              Or subscribe directly ({formatBillingCycleLabel(billingCycle)} · {formatINR(priceView.charged)})
+              <span>
+                Subscribe for {formatINR(priceView.charged)}/{formatBillingPeriodShort(billingCycle)}
+              </span>
             </button>
           </>
         ) : (
