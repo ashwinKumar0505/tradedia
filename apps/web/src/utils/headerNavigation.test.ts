@@ -235,14 +235,18 @@ test('Dismissible mobile drawer CTA, profile dropdown, welcome modal, Beginner c
       { open: true },
       React.createElement(WelcomeTrialModalView, {
         userName: 'Ashwin Kumar',
+        initialRemainingSeconds: 86399,
         onStartTrial: () => {},
         onContinueFree: () => {},
       })
     )
   );
-  assert.ok(welcomeHtml.includes('Welcome, Ashwin'));
-  assert.ok(welcomeHtml.includes('Start 7-Day Trial · ₹9'));
-  assert.ok(welcomeHtml.includes('Continue Free with ₹1,00,000 Starter'));
+  assert.ok(welcomeHtml.includes('Special Welcome Offer'));
+  assert.ok(welcomeHtml.includes('Ends in 23:59:59'));
+  assert.ok(welcomeHtml.includes('Ashwin, we have an exclusive offer for you'));
+  assert.ok(welcomeHtml.includes('₹50,00,000'));
+  assert.ok(welcomeHtml.includes('Claim 7-Day Offer for ₹9'));
+  assert.ok(welcomeHtml.includes('No thanks, continue with Free Starter (₹1,00,000)'));
   assert.ok(welcomeHtml.includes('₹599/mo'));
 
   const beginnerNudgeHtml = renderToStaticMarkup(
