@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   LayoutDashboard,
   Menu,
+  MessageSquare,
   ShieldCheck,
   Users,
   X,
@@ -16,6 +17,7 @@ import type { AdminSessionUser } from '../types';
 const NAV_ITEMS = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
   { href: '/admin/users', label: 'Users', icon: Users, exact: false },
+  { href: '/admin/queries', label: 'Contact Queries', icon: MessageSquare, exact: true },
   { href: '/admin/operations', label: 'System Operations', icon: Activity, exact: true },
 ] as const;
 
@@ -114,10 +116,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ pathname, adminUser, c
           <div className="rounded-xl border border-emerald-900/10 bg-[#F3F6F4] p-3 text-xs dark:border-[#1E352B] dark:bg-[#0B1310]">
             <div className="flex items-center gap-1.5 font-semibold text-[#15241D] dark:text-white">
               <ShieldCheck className="h-3.5 w-3.5 text-[#00B386] dark:text-[#00D09C]" aria-hidden="true" />
-              <span>Read-Only Mode</span>
+              <span>Admin Workspace</span>
             </div>
             <p className="mt-1 text-[11px] leading-relaxed text-[#5B7066] dark:text-[#9AB0A5]">
-              Monitoring workspace for user growth, subscriptions, paper trading engagement, and platform health.
+              Monitor user growth, subscriptions, and platform health, and manage incoming contact queries.
             </p>
           </div>
         </div>

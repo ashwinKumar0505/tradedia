@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Mail } from 'lucide-react';
+import { ContactSection } from '../../features/contact/components/ContactSection';
 import { AnalyticsPreferenceControl } from '../common/AnalyticsPreferenceControl';
 import type { LegalPageKind } from '../LegalPages';
 
@@ -144,41 +144,7 @@ export const LegalPageContent: React.FC<LegalPageContentProps> = ({ kind }) => {
         </>
       )}
 
-      {kind === 'contact' && (
-        <div className="grid sm:grid-cols-2 gap-4">
-          <div className="p-5 rounded-xl bg-[#F8FAF9] dark:bg-[#0E1713] border border-emerald-900/10 dark:border-[#20332A] space-y-2">
-            <div className="flex items-center gap-2 font-bold text-[#15241D] dark:text-white">
-              <Mail className="w-4 h-4 text-[#00B386] dark:text-[#00D09C]" />
-              <span>Customer Support &amp; Billing</span>
-            </div>
-            <p className="text-xs text-[#5B7066] dark:text-[#9AB0A5]">
-              For subscription help, Razorpay billing queries, or technical issues:
-            </p>
-            <p className="text-sm font-semibold text-[#00B386] dark:text-[#00D09C]">
-              support@tradedia.in
-            </p>
-            <p className="text-[11px] text-[#5B7066] dark:text-[#7F9C8E]">
-              Response time: Within 24 business hours (Mon–Sat, 9:30 AM – 6:30 PM IST)
-            </p>
-          </div>
-
-          <div className="p-5 rounded-xl bg-[#F8FAF9] dark:bg-[#0E1713] border border-emerald-900/10 dark:border-[#20332A] space-y-2">
-            <div className="flex items-center gap-2 font-bold text-[#15241D] dark:text-white">
-              <CheckCircle2 className="w-4 h-4 text-[#00B386] dark:text-[#00D09C]" />
-              <span>Compliance &amp; Grievance Officer</span>
-            </div>
-            <p className="text-xs text-[#5B7066] dark:text-[#9AB0A5]">
-              Tradedia Educational Technologies (India)
-            </p>
-            <p className="text-sm font-semibold text-[#00B386] dark:text-[#00D09C]">
-              support@tradedia.in
-            </p>
-            <p className="text-[11px] text-[#5B7066] dark:text-[#7F9C8E]">
-              Bengaluru, Karnataka, India
-            </p>
-          </div>
-        </div>
-      )}
+      {kind === 'contact' && <ContactSection />}
     </div>
   );
 };

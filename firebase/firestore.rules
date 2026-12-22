@@ -121,6 +121,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Contact form submissions are stored and read exclusively by trusted backend services
+    match /contact_queries/{queryId} {
+      allow read, write: if false;
+    }
+
     // Deny-by-default fallback for every other collection
     match /{document=**} {
       allow read, write: if false;

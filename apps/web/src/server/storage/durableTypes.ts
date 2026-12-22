@@ -155,6 +155,20 @@ export interface DurableQuizProgress {
   updatedAt: number;
 }
 
+export type ContactQueryStatus = 'new' | 'replied' | 'resolved';
+
+export interface DurableContactQuery {
+  id: string;
+  fullName: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: ContactQueryStatus;
+  userId?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface DurableAuditEntry {
   id: string;
   timestamp: number;
@@ -176,6 +190,7 @@ export interface StoreSchema {
   billingHistory: Record<string, DurableBillingItem[]>;
   tradingLedgers: Record<string, DurableTradingLedger>;
   quizProgress: Record<string, DurableQuizProgress>;
+  contactQueries: Record<string, DurableContactQuery>;
   auditLog: DurableAuditEntry[];
 }
 
@@ -192,6 +207,7 @@ export function createEmptyStore(): StoreSchema {
     billingHistory: {},
     tradingLedgers: {},
     quizProgress: {},
+    contactQueries: {},
     auditLog: [],
   };
 }

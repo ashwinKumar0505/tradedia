@@ -189,7 +189,7 @@ const LEGAL_BODY_SUMMARY: Record<LegalRouteKey, string> = {
   'refund-policy': `Cancel recurring monthly or yearly Tradedia subscriptions anytime. First-time subscribers are eligible for a 7-day satisfaction refund, and duplicate charges are refunded 100% via Razorpay within 5–7 business days. Email ${SUPPORT_EMAIL} with your Razorpay Payment ID.`,
   disclaimer:
     'Important Statutory Notice: Tradedia is an educational simulation and technical charting tool and is NOT a SEBI-registered Research Analyst, Investment Adviser, or Stock Broker. Historical backtests do not guarantee future returns. Consult a SEBI-registered adviser before deploying real capital.',
-  contact: `Customer Support, Billing & Compliance Officer — Tradedia Educational Technologies (India), Bengaluru, Karnataka, India. Email: ${SUPPORT_EMAIL}. Response time: Within 24 business hours (Mon–Sat, 9:30 AM – 6:30 PM IST).`,
+  contact: `Customer Support & Billing — Tradedia (India), Bengaluru, Karnataka, India. Email: ${SUPPORT_EMAIL}. Response time: Within 24 to 48 hours (Mon–Sat, 9:30 AM – 6:30 PM IST).`,
 };
 
 function renderLegalBody(seo: RouteSeoMetadata): string {

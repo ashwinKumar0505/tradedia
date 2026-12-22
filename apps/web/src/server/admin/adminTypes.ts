@@ -1,5 +1,5 @@
 import type { BillingCycle, SubscriptionTier } from '../../lib/subscription';
-import type { DurableUserAccount } from '../storage/durableTypes';
+import type { ContactQueryStatus, DurableUserAccount } from '../storage/durableTypes';
 
 export type {
   AdminOperationsResponse,
@@ -166,5 +166,35 @@ export interface AdminDashboardResponse {
     activationCohortActivated: number;
     trackingCoverageNote: string;
   };
+  generatedAt: number;
+}
+
+export type AdminContactQueryStatusFilter = 'all' | ContactQueryStatus;
+
+export interface AdminContactQueryItem {
+  id: string;
+  fullName: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: ContactQueryStatus;
+  userId: string | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface AdminContactQueriesListResponse {
+  success: true;
+  summary: {
+    all: number;
+    newCount: number;
+    replied: number;
+    resolved: number;
+  };
+  totalMatching: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  items: AdminContactQueryItem[];
   generatedAt: number;
 }

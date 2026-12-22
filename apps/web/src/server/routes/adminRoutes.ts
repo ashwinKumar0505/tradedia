@@ -18,6 +18,7 @@ import {
 import { getAdminOperationsStatus } from '../admin/adminOperationsService';
 import { sanitizeErrorMessage } from '../middleware/security';
 import { defaultStore, type DurableStore } from '../storage/durableStore';
+import { createAdminContactRouter } from './adminContactRoutes';
 import { createAdminUserRouter } from './adminUserRoutes';
 
 export interface AdminRouterOptions {
@@ -74,6 +75,15 @@ export function createAdminRouter(
       readLimiter,
       exportLimiter,
       accountLookup: options?.authOptions?.accountLookup,
+      getNow,
+    })
+  );
+
+  router.use(
+    createAdminContactRouter({
+      store,
+      requireAdmin,
+      readLimiter,
       getNow,
     })
   );

@@ -1,5 +1,8 @@
 import { auth } from '../../../lib/firebase';
 import type {
+  AdminContactQueriesFiltersState,
+  AdminContactQueriesListResponse,
+  AdminContactQueryItem,
   AdminCsvExportFeedback,
   AdminDashboardRange,
   AdminDashboardResponse,
@@ -8,6 +11,7 @@ import type {
   AdminUserDetailResponse,
   AdminUsersFiltersState,
   AdminUsersListResponse,
+  ContactQueryStatus,
 } from '../types';
 import { triggerCsvDownload } from '../utils/adminFormatters';
 
@@ -51,15 +55,27 @@ async function getAdminFirebaseIdToken(forceRefresh = false): Promise<string | n
   }
 }
 
-async function adminFetch(url: string, signal?: AbortSignal): Promise<Response> {
+async function adminFetch(
+  url: string,
+  signal?: AbortSignal,
+  options?: { method?: 'GET' | 'PUT'; body?: string }
+): Promise<Response> {
   const token = await getAdminFirebaseIdToken(false);
   if (!token) {
     throw new AdminApiError('Please sign in with an authorized administrator account.', 401, 'ADMIN_AUTH_REQUIRED');
   }
 
+  const method = options?.method ?? 'GET';
+  const buildHeaders = (bearer: string): Record<string, string> => ({
+    Accept: 'application/json',
+    Authorization: `Bearer ${bearer}`,
+    ...(options?.body ? { 'Content-Type': 'application/json' } : {}),
+  });
+
   let res = await fetch(url, {
-    method: 'GET',
-    headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+    method,
+    headers: buildHeaders(token),
+    body: options?.body,
     cache: 'no-store',
     signal,
   });
@@ -68,8 +84,9 @@ async function adminFetch(url: string, signal?: AbortSignal): Promise<Response> 
     const refreshed = await getAdminFirebaseIdToken(true);
     if (refreshed && refreshed !== token) {
       res = await fetch(url, {
-        method: 'GET',
-        headers: { Accept: 'application/json', Authorization: `Bearer ${refreshed}` },
+        method,
+        headers: buildHeaders(refreshed),
+        body: options?.body,
         cache: 'no-store',
         signal,
       });
@@ -158,4 +175,33 @@ export async function exportAdminUsersCsv(
 export async function fetchAdminOperations(signal?: AbortSignal): Promise<AdminOperationsResponse> {
   const res = await adminFetch('/api/admin/operations', signal);
   return (await res.json()) as AdminOperationsResponse;
+}
+
+export async function fetchAdminContactQueries(
+  filters: AdminContactQueriesFiltersState,
+  signal?: AbortSignal
+): Promise<AdminContactQueriesListResponse> {
+  const qs = new URLSearchParams();
+  if (filters.q.trim()) qs.set('q', filters.q.trim());
+  if (filters.statusFilter !== 'all') qs.set('status', filters.statusFilter);
+  qs.set('page', String(filters.page));
+  qs.set('pageSize', String(filters.pageSize));
+  const res = await adminFetch(`/api/admin/contact-queries?${qs.toString()}`, signal);
+  return (await res.json()) as AdminContactQueriesListResponse;
+}
+
+export async function updateAdminContactQueryStatus(
+  queryId: string,
+  status: ContactQueryStatus
+): Promise<AdminContactQueryItem> {
+  const res = await adminFetch(
+    `/api/admin/contact-queries/${encodeURIComponent(queryId)}/status`,
+    undefined,
+    {
+      method: 'PUT',
+      body: JSON.stringify({ status }),
+    }
+  );
+  const data = (await res.json()) as { item: AdminContactQueryItem };
+  return data.item;
 }

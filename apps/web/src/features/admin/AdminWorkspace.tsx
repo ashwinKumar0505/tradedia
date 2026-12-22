@@ -9,6 +9,7 @@ import { useAdminSession } from './hooks/useAdminSession';
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
 const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage'));
 const AdminUserDetailPage = lazy(() => import('./pages/AdminUserDetailPage'));
+const AdminContactQueriesPage = lazy(() => import('./pages/AdminContactQueriesPage'));
 const AdminOperationsPage = lazy(() => import('./pages/AdminOperationsPage'));
 
 const PageFallback = (
@@ -40,6 +41,8 @@ export const AdminWorkspace: React.FC = () => {
     content = <AdminUsersPage />;
   } else if (userId) {
     content = <AdminUserDetailPage userId={userId} />;
+  } else if (pathname === '/admin/queries') {
+    content = <AdminContactQueriesPage />;
   } else if (pathname === '/admin/operations') {
     content = <AdminOperationsPage />;
   } else {

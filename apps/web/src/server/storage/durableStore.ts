@@ -147,6 +147,11 @@ export class DurableStore {
     return this.firestoreAdapter.refreshUserIfNewer(uid, this.state);
   }
 
+  async refreshContactQueriesFromRemote(): Promise<boolean> {
+    if (!this.firestoreAdapter) return false;
+    return this.firestoreAdapter.refreshContactQueries(this.state);
+  }
+
   resetForTests(): void {
     this.filePath = null;
     this.firestoreAdapter = null;

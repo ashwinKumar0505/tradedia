@@ -16,6 +16,7 @@ import { pruneOtpRateLimits } from './auth/otpService';
 import { marketDataRegistry } from './providers/providerRegistry';
 import { createAdminRouter, type AdminRouterOptions } from './routes/adminRoutes';
 import { createAuthRouter } from './routes/authRoutes';
+import { createContactRouter, type ContactRouterOptions } from './routes/contactRoutes';
 import { createMarketRouter } from './routes/marketRoutes';
 import { createPaperTradingRouter } from './routes/paperTradingRoutes';
 import { createPaymentRouter } from './routes/paymentRoutes';
@@ -49,7 +50,7 @@ export function pruneServerIdleCaches(
 
 export function createExpressApp(
   store: DurableStore = defaultStore,
-  options?: { admin?: AdminRouterOptions }
+  options?: { admin?: AdminRouterOptions; contact?: ContactRouterOptions }
 ): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -86,6 +87,7 @@ export function createExpressApp(
 
   app.use('/api', createMarketRouter(store));
   app.use('/api', createAuthRouter(store));
+  app.use('/api', createContactRouter(store, options?.contact));
   app.use('/api', createPaymentRouter(store));
   app.use('/api', createPaperTradingRouter(store));
   app.use('/api', createAdminRouter(store, options?.admin));

@@ -1,7 +1,9 @@
 import crypto from 'crypto';
 import {
   createEmptyStore,
-  type DurableAuditEntry, type DurableBillingItem, type DurableOtpRecord,
+  type ContactQueryStatus,
+  type DurableAuditEntry, type DurableBillingItem, type DurableContactQuery,
+  type DurableOtpRecord,
   type DurablePaymentIntent, type DurableQuizProgress, type DurableTradingLedger,
   type DurableUserAccount, type StoreSchema,
 } from './durableTypes';
@@ -16,7 +18,7 @@ const COLS = {
   users: 'users', tradingLedgers: 'trading_ledgers', billingHistory: 'billing_history',
   quizProgress: 'quiz_progress', paymentIntents: 'payment_intents',
   processedPayments: 'processed_payments', processedWebhooks: 'processed_webhooks',
-  otpRecords: 'otp_records', serverState: 'server_state',
+  otpRecords: 'otp_records', contactQueries: 'contact_queries', serverState: 'server_state',
 } as const;
 
 const MAX_AUDIT = 500;
@@ -53,6 +55,7 @@ function buildDesiredDocs(state: StoreSchema, now = Date.now()): Map<string, Doc
   for (const [uid, l] of Object.entries(state.tradingLedgers)) add(COLS.tradingLedgers, uid, sanitizeLedger(l));
   for (const [uid, items] of Object.entries(state.billingHistory)) add(COLS.billingHistory, uid, { userId: uid, items });
   for (const [uid, p] of Object.entries(state.quizProgress)) add(COLS.quizProgress, uid, { ...p, userId: uid });
+  for (const [id, q] of Object.entries(state.contactQueries || {})) add(COLS.contactQueries, id, { ...q, id });
   for (const [id, intent] of Object.entries(state.paymentIntents)) add(COLS.paymentIntents, id, { ...intent, _key: id });
   for (const [id, rec] of Object.entries(state.processedPayments)) add(COLS.processedPayments, id, { ...rec, _key: id });
   for (const [id, rec] of Object.entries(state.processedWebhooks)) add(COLS.processedWebhooks, id, { ...rec, _key: id });
@@ -121,6 +124,30 @@ function hydrateLedger(uid: string, d: Record<string, unknown>): DurableTradingL
   };
 }
 
+function hydrateContactQuery(id: string, d: Record<string, unknown>): DurableContactQuery | null {
+  const fullName = String(d.fullName || '').trim();
+  const email = String(d.email || '').trim().toLowerCase();
+  const subject = String(d.subject || '').trim();
+  const message = String(d.message || '').trim();
+  if (!id || !email || !message) return null;
+  const rawStatus = String(d.status || 'new');
+  const status: ContactQueryStatus =
+    rawStatus === 'replied' || rawStatus === 'resolved' ? rawStatus : 'new';
+  const createdAt = Number(d.createdAt || 0) || Date.now();
+  const updatedAt = Number(d.updatedAt || createdAt) || createdAt;
+  return {
+    id,
+    fullName: fullName || email,
+    email,
+    subject: subject || '(No subject)',
+    message,
+    status,
+    ...(typeof d.userId === 'string' && d.userId.trim() ? { userId: d.userId.trim() } : {}),
+    createdAt,
+    updatedAt,
+  };
+}
+
 function hashSnapshot(data: Record<string, unknown>): string {
   return crypto.createHash('sha256').update(JSON.stringify(data)).digest('hex');
 }
@@ -139,7 +166,7 @@ export class FirestoreStoreAdapter {
 
   async loadAll(now = Date.now()): Promise<StoreSchema> {
     const state = createEmptyStore();
-    const [uDocs, lDocs, bDocs, qDocs, iDocs, pDocs, wDocs, oDocs, mDocs] = await Promise.all([
+    const [uDocs, lDocs, bDocs, qDocs, iDocs, pDocs, wDocs, oDocs, cDocs, mDocs] = await Promise.all([
       this.client.listCollection(COLS.users),
       this.client.listCollection(COLS.tradingLedgers),
       this.client.listCollection(COLS.billingHistory),
@@ -148,6 +175,7 @@ export class FirestoreStoreAdapter {
       this.client.listCollection(COLS.processedPayments),
       this.client.listCollection(COLS.processedWebhooks),
       this.client.listCollection(COLS.otpRecords),
+      this.client.listCollection(COLS.contactQueries),
       this.client.listCollection(COLS.serverState),
     ]);
 
@@ -213,6 +241,12 @@ export class FirestoreStoreAdapter {
       const d = decodeFirestoreFields(doc.fields);
       const key = String(d._key || d.email || extractDocIdFromName(doc.name));
       if (key && Number(d.expiresAt || 0) > now) state.otpRecords[key] = d as unknown as DurableOtpRecord;
+    }
+    for (const doc of cDocs) {
+      const d = decodeFirestoreFields(doc.fields);
+      const id = String(d.id || extractDocIdFromName(doc.name));
+      const query = hydrateContactQuery(id, d);
+      if (query) state.contactQueries[id] = query;
     }
     for (const doc of mDocs) {
       const id = extractDocIdFromName(doc.name);
@@ -314,5 +348,28 @@ export class FirestoreStoreAdapter {
       // Fall back to in-memory state on transient Firestore read error
     }
     return false;
+  }
+
+  async refreshContactQueries(state: StoreSchema): Promise<boolean> {
+    try {
+      const cDocs = await this.client.listCollection(COLS.contactQueries);
+      let updated = false;
+      for (const doc of cDocs) {
+        const d = decodeFirestoreFields(doc.fields);
+        const id = String(d.id || extractDocIdFromName(doc.name));
+        const remote = hydrateContactQuery(id, d);
+        if (!remote) continue;
+        const local = state.contactQueries[id];
+        if (!local || remote.updatedAt >= local.updatedAt) {
+          state.contactQueries[id] = remote;
+          const docId = encodeFirestoreDocId(id);
+          this.syncedSnapshots.set(`${COLS.contactQueries}/${docId}`, hashSnapshot({ ...remote, id }));
+          updated = true;
+        }
+      }
+      return updated;
+    } catch {
+      return false;
+    }
   }
 }

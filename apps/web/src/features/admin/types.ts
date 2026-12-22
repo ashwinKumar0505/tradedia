@@ -1,5 +1,9 @@
 import type { SubscriptionTier } from '../../lib/subscription';
+import type { ContactQueryStatus } from '../../server/storage/durableTypes';
 import type {
+  AdminContactQueriesListResponse,
+  AdminContactQueryItem,
+  AdminContactQueryStatusFilter,
   AdminDashboardRange,
   AdminDashboardResponse,
   AdminDateRange,
@@ -17,6 +21,9 @@ import type {
 } from '../../server/admin/adminTypes';
 
 export type {
+  AdminContactQueriesListResponse,
+  AdminContactQueryItem,
+  AdminContactQueryStatusFilter,
   AdminDashboardRange,
   AdminDashboardResponse,
   AdminDateRange,
@@ -30,6 +37,7 @@ export type {
   AdminUserSortBy,
   AdminUsersListItem,
   AdminUsersListResponse,
+  ContactQueryStatus,
   SubscriptionStatusValue,
 };
 
@@ -59,4 +67,11 @@ export interface AdminCsvExportFeedback {
   exportedCount: number;
   truncated: boolean;
   limit: number;
+}
+
+export interface AdminContactQueriesFiltersState {
+  q: string;
+  statusFilter: AdminContactQueryStatusFilter;
+  page: number;
+  pageSize: 25 | 50;
 }

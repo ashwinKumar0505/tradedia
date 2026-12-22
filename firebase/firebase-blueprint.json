@@ -41,6 +41,20 @@
         "timestamp": "number",
         "totalAmount": "number"
       }
+    },
+    "contact_queries": {
+      "description": "Public contact & support form submissions displayed in the admin panel",
+      "fields": {
+        "id": "string",
+        "fullName": "string",
+        "email": "string",
+        "subject": "string",
+        "message": "string",
+        "status": "string",
+        "userId": "string",
+        "createdAt": "number",
+        "updatedAt": "number"
+      }
     }
   }
 }

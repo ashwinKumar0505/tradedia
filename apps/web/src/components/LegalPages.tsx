@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft, ShieldAlert, FileText, Lock, RefreshCw, Mail } from 'lucide-react';
 import { AppLink } from '../lib/navigation';
 import { LEGAL_LAST_UPDATED_DISPLAY } from '../lib/seo/constants';
+import { ContactSection } from '../features/contact/components/ContactSection';
 import { LegalPageContent } from './legal/LegalPageContent';
 
 export type LegalPageKind = 'terms' | 'privacy' | 'refund-policy' | 'disclaimer' | 'contact';
@@ -53,10 +54,11 @@ export const LegalPage: React.FC<LegalPageProps> = ({ kind }) => {
   };
 
   const current = metaMap[kind];
+  const isContact = kind === 'contact';
 
   return (
     <div className="min-h-[calc(100dvh-var(--workspace-header-height))] bg-[#F3F6F4] dark:bg-[#0B1310] text-[#15241D] dark:text-[#E2E8F0] py-10 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className={`${isContact ? 'max-w-5xl' : 'max-w-4xl'} mx-auto space-y-6`}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <AppLink
             href="/"
@@ -90,22 +92,26 @@ export const LegalPage: React.FC<LegalPageProps> = ({ kind }) => {
           })}
         </div>
 
-        {/* Main Content Card */}
-        <div className="bg-white dark:bg-[#111C17] border border-emerald-900/10 dark:border-[#20332A] rounded-2xl p-6 sm:p-10 shadow-xs space-y-6">
-          <div className="flex items-start gap-3.5 pb-6 border-b border-emerald-900/10 dark:border-[#20332A]">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
-              {current.icon}
+        {/* Main Content */}
+        {isContact ? (
+          <ContactSection />
+        ) : (
+          <div className="bg-white dark:bg-[#111C17] border border-emerald-900/10 dark:border-[#20332A] rounded-2xl p-6 sm:p-10 shadow-xs space-y-6">
+            <div className="flex items-start gap-3.5 pb-6 border-b border-emerald-900/10 dark:border-[#20332A]">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                {current.icon}
+              </div>
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#15241D] dark:text-white">
+                  {current.title}
+                </h1>
+                <p className="text-sm text-[#5B7066] dark:text-[#9AB0A5] mt-1">{current.subtitle}</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#15241D] dark:text-white">
-                {current.title}
-              </h1>
-              <p className="text-sm text-[#5B7066] dark:text-[#9AB0A5] mt-1">{current.subtitle}</p>
-            </div>
-          </div>
 
-          <LegalPageContent kind={kind} />
-        </div>
+            <LegalPageContent kind={kind} />
+          </div>
+        )}
       </div>
     </div>
   );
