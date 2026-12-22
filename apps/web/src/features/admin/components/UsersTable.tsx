@@ -8,8 +8,10 @@ import {
   formatIstDate,
   formatPackageLabel,
   formatStatusLabel,
+  formatTrialStatusLabel,
   getPackageBadgeClass,
   getSubscriptionStatusBadgeClass,
+  getTrialStatusBadgeClass,
 } from '../utils/adminFormatters';
 
 interface UsersTableProps {
@@ -63,11 +65,20 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                   {u.email}
                 </td>
                 <td className="px-4 py-3">
-                  <span
-                    className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-bold ${getPackageBadgeClass(u.effectivePackage)}`}
-                  >
-                    {formatPackageLabel(u.effectivePackage)}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span
+                      className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-bold ${getPackageBadgeClass(u.effectivePackage)}`}
+                    >
+                      {formatPackageLabel(u.effectivePackage)}
+                    </span>
+                    {u.trialStatus !== 'none' && (
+                      <span
+                        className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${getTrialStatusBadgeClass(u.trialStatus)}`}
+                      >
+                        {formatTrialStatusLabel(u.trialStatus)}
+                      </span>
+                    )}
+                  </div>
                 </td>
                 <td className="px-4 py-3">
                   <span
@@ -118,6 +129,11 @@ export const UsersTable: React.FC<UsersTableProps> = ({
               <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-bold ${getPackageBadgeClass(u.effectivePackage)}`}>
                 {formatPackageLabel(u.effectivePackage)}
               </span>
+              {u.trialStatus !== 'none' && (
+                <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${getTrialStatusBadgeClass(u.trialStatus)}`}>
+                  {formatTrialStatusLabel(u.trialStatus)}
+                </span>
+              )}
               <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${getSubscriptionStatusBadgeClass(u.subscriptionStatus)}`}>
                 {formatStatusLabel(u.subscriptionStatus)}
               </span>

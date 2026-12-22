@@ -41,8 +41,8 @@ export const ModeSelectPage = ({ initialMode = 'quiz', initialDifficulty = 'Begi
         featureName: `Guess the Chart — ${title} Mode`,
         featureDescription:
           id === 'survival'
-            ? '3-Lives Survival Mode (with combo multipliers & personal best streaks) is unlocked on the Beginner (₹299/mo) and Advanced (₹699/mo) packages.'
-            : 'The Single-Player 10-Round Cash Challenge (₹10,000 challenge capital, dynamic position sizing & scorecard) is exclusive to the Advanced Package (₹699/mo).',
+            ? '3-Lives Survival Mode (with combo multipliers & personal best streaks) is unlocked on the Beginner (₹249/mo) and Advanced (₹599/mo) packages.'
+            : 'The Single-Player 10-Round Cash Challenge (₹10,000 challenge capital, dynamic position sizing & scorecard) is exclusive to the Advanced Package (₹599/mo · 7-day trial at ₹9).',
       });
       return;
     }
@@ -57,8 +57,8 @@ export const ModeSelectPage = ({ initialMode = 'quiz', initialDifficulty = 'Begi
         featureName: `${id === 'All' ? 'Mixed Levels' : id} Chart Difficulty`,
         featureDescription:
           id === 'Intermediate'
-            ? 'Intermediate chart setups are unlocked on the Beginner (₹299/mo) and Advanced (₹699/mo) packages.'
-            : 'Advanced and Mixed-level institutional chart setups are exclusive to the Advanced Package (₹699/mo).',
+            ? 'Intermediate chart setups are unlocked on the Beginner (₹249/mo) and Advanced (₹599/mo) packages.'
+            : 'Advanced and Mixed-level institutional chart setups are exclusive to the Advanced Package (₹599/mo · 7-day trial at ₹9).',
       });
       return;
     }

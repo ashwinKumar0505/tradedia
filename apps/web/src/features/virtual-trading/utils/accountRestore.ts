@@ -81,6 +81,12 @@ export function buildAuthoritativeUserProfileAndPortfolio(params: {
     razorpaySubscriptionId: serverUser.razorpaySubscriptionId || undefined,
     subscriptionAutoPay: serverUser.subscriptionAutoPay,
     subscriptionUpiMandateId: serverUser.subscriptionUpiMandateId,
+    trialStartedAt: serverUser.trialStartedAt ?? null,
+    trialEndsAt: serverUser.trialEndsAt ?? null,
+    trialUsedAt: serverUser.trialUsedAt ?? null,
+    trialConvertedAt: serverUser.trialConvertedAt ?? null,
+    trialPortfolioResetPending: Boolean(serverUser.trialPortfolioResetPending),
+    trialUpfrontAmountINR: serverUser.trialUpfrontAmountINR ?? null,
     paidTopUpCredit: serverLedger.paidTopUpCredit ?? serverUser.paidTopUpCredit ?? 0,
   };
 
@@ -149,6 +155,12 @@ export function buildRestoredUserProfileAndPortfolio(params: {
     razorpaySubscriptionId: remote.razorpaySubscriptionId || undefined,
     subscriptionAutoPay: remote.subscriptionAutoPay,
     subscriptionUpiMandateId: remote.subscriptionUpiMandateId,
+    trialStartedAt: remote.trialStartedAt ?? null,
+    trialEndsAt: remote.trialEndsAt ?? null,
+    trialUsedAt: remote.trialUsedAt ?? null,
+    trialConvertedAt: remote.trialConvertedAt ?? null,
+    trialPortfolioResetPending: Boolean(remote.trialPortfolioResetPending),
+    trialUpfrontAmountINR: remote.trialUpfrontAmountINR ?? null,
     paidTopUpCredit: remote.paidTopUpCredit ?? 0,
   };
 

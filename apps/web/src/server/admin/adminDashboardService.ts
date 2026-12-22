@@ -41,6 +41,12 @@ export function buildAdminDashboardMetrics(
   let freeUsers = 0;
   let beginnerUsers = 0;
   let advancedUsers = 0;
+  let paidAdvancedUsers = 0;
+  let trialUsers = 0;
+  let activeTrialUsers = 0;
+  let trialConvertedUsers = 0;
+  let trialExpiredUsers = 0;
+  let totalTrialStarts = 0;
   let expiredSubscriptions = 0;
   let cancelledWithActiveAccess = 0;
 
@@ -73,9 +79,22 @@ export function buildAdminDashboardMetrics(
       if (user.lastActiveAt >= last30dStartMs) activeLast30d += 1;
     }
 
-    if (user.effectivePackage === 'advanced') advancedUsers += 1;
-    else if (user.effectivePackage === 'beginner') beginnerUsers += 1;
-    else freeUsers += 1;
+    if (user.effectivePackage === 'advanced') {
+      advancedUsers += 1;
+      if (user.isOnTrial) trialUsers += 1;
+      else paidAdvancedUsers += 1;
+    } else if (user.effectivePackage === 'beginner') {
+      beginnerUsers += 1;
+    } else {
+      freeUsers += 1;
+    }
+
+    if (user.trialStatus !== 'none') {
+      totalTrialStarts += 1;
+      if (user.trialStatus === 'active_trial') activeTrialUsers += 1;
+      else if (user.trialStatus === 'trial_converted') trialConvertedUsers += 1;
+      else if (user.trialStatus === 'trial_expired') trialExpiredUsers += 1;
+    }
 
     if (user.subscriptionStatus === 'expired') expiredSubscriptions += 1;
     if (user.subscriptionStatus === 'cancelled' && user.effectivePackage !== 'free') {
@@ -141,6 +160,12 @@ export function buildAdminDashboardMetrics(
       freeUsers,
       beginnerUsers,
       advancedUsers,
+      paidAdvancedUsers,
+      trialUsers,
+      activeTrialUsers,
+      trialConvertedUsers,
+      trialExpiredUsers,
+      totalTrialStarts,
       activePaidAccessUsers: beginnerUsers + advancedUsers,
       expiredSubscriptions,
       cancelledWithActiveAccess,

@@ -6,6 +6,7 @@ import { canUseOneClickPaperTrade, SUBSCRIPTION_PLANS } from '../lib/subscriptio
 import {
   formatINR,
   formatLakh,
+  getMaxQuarterlySavingsPercent,
   getMaxYearlySavingsPercent,
   getPlanCtaState,
   getPlanPriceView,
@@ -13,24 +14,41 @@ import {
 } from './pricing';
 
 test('monthly prices come straight from plan configuration', () => {
-  assert.equal(getPlanPriceView(SUBSCRIPTION_PLANS.beginner, 'monthly').charged, 299);
-  assert.equal(getPlanPriceView(SUBSCRIPTION_PLANS.advanced, 'monthly').charged, 699);
+  assert.equal(getPlanPriceView(SUBSCRIPTION_PLANS.beginner, 'monthly').charged, 249);
+  assert.equal(getPlanPriceView(SUBSCRIPTION_PLANS.advanced, 'monthly').charged, 599);
   assert.equal(getPlanPriceView(SUBSCRIPTION_PLANS.beginner, 'monthly').periodLabel, '/ month');
+});
+
+test('quarterly view shows quarterly charge, monthly equivalent and genuine savings', () => {
+  const beginner = getPlanPriceView(SUBSCRIPTION_PLANS.beginner, 'quarterly');
+  assert.equal(beginner.charged, 649);
+  assert.equal(beginner.periodLabel, '/ quarter');
+  assert.equal(beginner.monthlyEquivalent, 216);
+  assert.equal(beginner.cycleSavings, 249 * 3 - 649); // ₹98
+  assert.equal(beginner.cycleSavingsPercent, 13);
+
+  const advanced = getPlanPriceView(SUBSCRIPTION_PLANS.advanced, 'quarterly');
+  assert.equal(advanced.charged, 1499);
+  assert.equal(advanced.periodLabel, '/ quarter');
+  assert.equal(advanced.monthlyEquivalent, 500);
+  assert.equal(advanced.cycleSavings, 599 * 3 - 1499); // ₹298
+  assert.equal(advanced.cycleSavingsPercent, 16);
+  assert.equal(getMaxQuarterlySavingsPercent(Object.values(SUBSCRIPTION_PLANS)), 16);
 });
 
 test('yearly view shows annual charge, monthly equivalent and genuine savings', () => {
   const beginner = getPlanPriceView(SUBSCRIPTION_PLANS.beginner, 'yearly');
-  assert.equal(beginner.charged, 2899);
+  assert.equal(beginner.charged, 1999);
   assert.equal(beginner.periodLabel, '/ year');
-  assert.equal(beginner.monthlyEquivalent, 242);
-  assert.equal(beginner.yearlySavings, 299 * 12 - 2899); // ₹689
-  assert.equal(beginner.yearlySavingsPercent, 19); // 19.2% floored, never overstated
+  assert.equal(beginner.monthlyEquivalent, 167);
+  assert.equal(beginner.yearlySavings, 249 * 12 - 1999); // ₹989
+  assert.equal(beginner.yearlySavingsPercent, 33);
 
   const advanced = getPlanPriceView(SUBSCRIPTION_PLANS.advanced, 'yearly');
-  assert.equal(advanced.charged, 6699);
-  assert.equal(advanced.monthlyEquivalent, 558);
-  assert.equal(advanced.yearlySavings, 699 * 12 - 6699); // ₹1,689
-  assert.equal(advanced.yearlySavingsPercent, 20);
+  assert.equal(advanced.charged, 4499);
+  assert.equal(advanced.monthlyEquivalent, 375);
+  assert.equal(advanced.yearlySavings, 599 * 12 - 4499); // ₹2,689
+  assert.equal(advanced.yearlySavingsPercent, 37);
 });
 
 test('free plan has no savings and is free forever', () => {
@@ -38,7 +56,7 @@ test('free plan has no savings and is free forever', () => {
   assert.equal(free.charged, 0);
   assert.equal(free.periodLabel, 'forever');
   assert.equal(free.yearlySavingsPercent, 0);
-  assert.equal(getMaxYearlySavingsPercent(Object.values(SUBSCRIPTION_PLANS)), 20);
+  assert.equal(getMaxYearlySavingsPercent(Object.values(SUBSCRIPTION_PLANS)), 37);
 });
 
 test('rupee formatting uses Indian grouping', () => {
@@ -60,39 +78,50 @@ test('CTA state prevents duplicate purchases and allows renewals only after expi
 });
 
 test('differential upgrade pricing charges Beginner users only (Advanced - Beginner)', () => {
-  // Free -> Beginner or Advanced pays full price
   const freeToBeginner = getUpgradeAmountQuote({
     targetTier: 'beginner',
     billingCycle: 'monthly',
     currentTier: 'free',
     plans: SUBSCRIPTION_PLANS,
   });
-  assert.equal(freeToBeginner.payableINR, 299);
+  assert.equal(freeToBeginner.payableINR, 249);
   assert.equal(freeToBeginner.creditAppliedINR, 0);
   assert.equal(freeToBeginner.isDifferentialUpgrade, false);
 
-  // Beginner -> Advanced monthly pays ₹699 - ₹299 = ₹400
+  // Beginner -> Advanced monthly pays ₹599 - ₹249 = ₹350
   const begToAdvMonthly = getUpgradeAmountQuote({
     targetTier: 'advanced',
     billingCycle: 'monthly',
     currentTier: 'beginner',
     plans: SUBSCRIPTION_PLANS,
   });
-  assert.equal(begToAdvMonthly.fullPriceINR, 699);
-  assert.equal(begToAdvMonthly.creditAppliedINR, 299);
-  assert.equal(begToAdvMonthly.payableINR, 400);
+  assert.equal(begToAdvMonthly.fullPriceINR, 599);
+  assert.equal(begToAdvMonthly.creditAppliedINR, 249);
+  assert.equal(begToAdvMonthly.payableINR, 350);
   assert.equal(begToAdvMonthly.isDifferentialUpgrade, true);
 
-  // Beginner -> Advanced yearly pays ₹6,699 - ₹2,899 = ₹3,800
+  // Beginner -> Advanced quarterly pays ₹1,499 - ₹649 = ₹850
+  const begToAdvQuarterly = getUpgradeAmountQuote({
+    targetTier: 'advanced',
+    billingCycle: 'quarterly',
+    currentTier: 'beginner',
+    plans: SUBSCRIPTION_PLANS,
+  });
+  assert.equal(begToAdvQuarterly.fullPriceINR, 1499);
+  assert.equal(begToAdvQuarterly.creditAppliedINR, 649);
+  assert.equal(begToAdvQuarterly.payableINR, 850);
+  assert.equal(begToAdvQuarterly.isDifferentialUpgrade, true);
+
+  // Beginner -> Advanced yearly pays ₹4,499 - ₹1,999 = ₹2,500
   const begToAdvYearly = getUpgradeAmountQuote({
     targetTier: 'advanced',
     billingCycle: 'yearly',
     currentTier: 'beginner',
     plans: SUBSCRIPTION_PLANS,
   });
-  assert.equal(begToAdvYearly.fullPriceINR, 6699);
-  assert.equal(begToAdvYearly.creditAppliedINR, 2899);
-  assert.equal(begToAdvYearly.payableINR, 3800);
+  assert.equal(begToAdvYearly.fullPriceINR, 4499);
+  assert.equal(begToAdvYearly.creditAppliedINR, 1999);
+  assert.equal(begToAdvYearly.payableINR, 2500);
   assert.equal(begToAdvYearly.isDifferentialUpgrade, true);
 });
 

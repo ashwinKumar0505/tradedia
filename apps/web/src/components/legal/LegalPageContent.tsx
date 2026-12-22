@@ -33,7 +33,7 @@ export const LegalPageContent: React.FC<LegalPageContentProps> = ({ kind }) => {
           <section className="space-y-2">
             <h2 className="text-base font-bold text-[#15241D] dark:text-white">4. Subscriptions &amp; Payments</h2>
             <p>
-              Paid subscription tiers (Beginner and Advanced) unlock software features such as extended screener filters, historical backtesting diagnostics, interactive chart pattern lessons, higher virtual wallet limits, and detailed simulated brokerage breakdowns. Subscriptions renew automatically on a monthly or yearly basis via Razorpay in INR until cancelled.
+              Paid subscription tiers (Beginner and Advanced) unlock software features such as extended screener filters, historical backtesting diagnostics, interactive chart pattern lessons, higher virtual wallet limits, and detailed simulated brokerage breakdowns. Subscriptions renew automatically on a monthly, quarterly, or yearly basis via Razorpay in INR until cancelled. Eligible first-time Free accounts may activate a 7-day Advanced trial for ₹9, which automatically renews at ₹599/month after 7 days unless cancelled before the trial ends.
             </p>
           </section>
           <section className="space-y-2">
@@ -99,7 +99,7 @@ export const LegalPageContent: React.FC<LegalPageContentProps> = ({ kind }) => {
           <section className="space-y-2">
             <h2 className="text-base font-bold text-[#15241D] dark:text-white">1. Subscription Cancellations</h2>
             <p>
-              You can cancel your recurring monthly or yearly Tradedia subscription at any time. Upon cancellation, your premium software features will remain active until the end of your current billing cycle, and you will not be charged for the subsequent period.
+              You can cancel your recurring monthly, quarterly, yearly, or 7-day trial Tradedia subscription at any time from your Profile page. Upon cancellation, auto-renewal stops immediately, your premium features remain active until the end of your current billing period or 7-day trial, and you will not be charged for the subsequent period.
             </p>
           </section>
           <section className="space-y-2">

@@ -2,20 +2,34 @@ import React, { useState } from 'react';
 import { useTrading } from '../context/TradingContext';
 import { SUBSCRIPTION_PLANS } from '../lib/subscription';
 import { PLAN_CARDS } from '../features/pricing/pricingConfig';
-import { formatINR, getPlanPriceView, getUpgradeAmountQuote } from '../utils/pricing';
+import {
+  formatINR,
+  getMaxQuarterlySavingsPercent,
+  getMaxYearlySavingsPercent,
+  getPlanPriceView,
+  getUpgradeAmountQuote,
+  isClientTrialEligible,
+  type PaidBillingCycle,
+} from '../utils/pricing';
 import { navigate } from '../lib/navigation';
 import { Lock, ShieldCheck, X } from 'lucide-react';
 import { UpgradePlanCard } from './upgrade/UpgradePlanCard';
 
+const ALL_PLANS = Object.values(SUBSCRIPTION_PLANS);
+const MAX_YEARLY_SAVINGS = getMaxYearlySavingsPercent(ALL_PLANS);
+const MAX_QUARTERLY_SAVINGS = getMaxQuarterlySavingsPercent(ALL_PLANS);
+
 export const UpgradeModal: React.FC = () => {
   const {
+    user,
     subscriptionTier,
     upgradeModalState,
     closeUpgradeModal,
     openRazorpayCheckout,
+    queuePostAuthCheckout,
   } = useTrading();
 
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
+  const [billingCycle, setBillingCycle] = useState<PaidBillingCycle>('monthly');
 
   if (!upgradeModalState.isOpen) return null;
 
@@ -32,6 +46,23 @@ export const UpgradeModal: React.FC = () => {
     currentTier: subscriptionTier,
     plans: SUBSCRIPTION_PLANS,
   });
+  const trialEligible = isClientTrialEligible({
+    isLoggedIn: Boolean(user),
+    subscriptionTier,
+    trialUsedAt: user?.trialUsedAt,
+    trialStartedAt: user?.trialStartedAt,
+    trialConvertedAt: user?.trialConvertedAt,
+    razorpaySubscriptionId: user?.razorpaySubscriptionId,
+  });
+
+  const startCheckout = (tier: 'beginner' | 'advanced', startTrial = false) => {
+    closeUpgradeModal();
+    if (!user) {
+      queuePostAuthCheckout(tier, startTrial ? 'monthly' : billingCycle, { startTrial });
+      return;
+    }
+    openRazorpayCheckout(tier, startTrial ? 'monthly' : billingCycle, { startTrial });
+  };
 
   return (
     <div
@@ -86,38 +117,36 @@ export const UpgradeModal: React.FC = () => {
               </span>
             </div>
 
-            <div className="inline-flex items-center rounded-full bg-[#111C17] p-1 border border-[#1E2F28]">
-              <button
-                type="button"
-                onClick={() => setBillingCycle('monthly')}
-                className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                  billingCycle === 'monthly'
-                    ? 'bg-[#00D09C] text-[#06241B]'
-                    : 'text-[#9AB0A5] hover:text-white'
-                }`}
-              >
-                Monthly
-              </button>
-              <button
-                type="button"
-                onClick={() => setBillingCycle('yearly')}
-                className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
-                  billingCycle === 'yearly'
-                    ? 'bg-[#00D09C] text-[#06241B]'
-                    : 'text-[#9AB0A5] hover:text-white'
-                }`}
-              >
-                <span>Yearly</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                    billingCycle === 'yearly'
-                      ? 'bg-[#06241B]/20 text-[#06241B]'
-                      : 'bg-[#00D09C]/15 text-[#00D09C]'
+            <div className="inline-flex items-center rounded-full bg-[#111C17] p-1 border border-[#1E2F28] gap-0.5">
+              {([
+                { id: 'monthly', label: 'Monthly', badge: null },
+                { id: 'quarterly', label: 'Quarterly', badge: MAX_QUARTERLY_SAVINGS > 0 ? `-${MAX_QUARTERLY_SAVINGS}%` : null },
+                { id: 'yearly', label: 'Yearly', badge: MAX_YEARLY_SAVINGS > 0 ? `Save ${MAX_YEARLY_SAVINGS}%` : null },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setBillingCycle(opt.id)}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer ${
+                    billingCycle === opt.id
+                      ? 'bg-[#00D09C] text-[#06241B]'
+                      : 'text-[#9AB0A5] hover:text-white'
                   }`}
                 >
-                  Save 20%
-                </span>
-              </button>
+                  <span>{opt.label}</span>
+                  {opt.badge && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                        billingCycle === opt.id
+                          ? 'bg-[#06241B]/20 text-[#06241B]'
+                          : 'bg-[#00D09C]/15 text-[#00D09C]'
+                      }`}
+                    >
+                      {opt.badge}
+                    </span>
+                  )}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -130,10 +159,7 @@ export const UpgradeModal: React.FC = () => {
               priceView={beginnerPrice}
               billingCycle={billingCycle}
               subscriptionTier={subscriptionTier}
-              onSelect={() => {
-                closeUpgradeModal();
-                openRazorpayCheckout('beginner', billingCycle);
-              }}
+              onSelect={() => startCheckout('beginner', false)}
             />
 
             <UpgradePlanCard
@@ -144,10 +170,9 @@ export const UpgradeModal: React.FC = () => {
               quote={advancedQuote}
               billingCycle={billingCycle}
               subscriptionTier={subscriptionTier}
-              onSelect={() => {
-                closeUpgradeModal();
-                openRazorpayCheckout('advanced', billingCycle);
-              }}
+              showTrialCta={trialEligible}
+              onStartTrial={() => startCheckout('advanced', true)}
+              onSelect={() => startCheckout('advanced', false)}
             />
           </div>
 
@@ -155,7 +180,7 @@ export const UpgradeModal: React.FC = () => {
           <div className="pt-1 flex flex-wrap items-center justify-between gap-3 text-xs text-[#9AB0A5]">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-[#00D09C]" />
-              <span>UPI AutoPay supported · Instant activation · Automatic monthly capital resets</span>
+              <span>₹9 7-day Advanced trial · UPI AutoPay · Cancel anytime from Profile</span>
             </span>
 
             <button

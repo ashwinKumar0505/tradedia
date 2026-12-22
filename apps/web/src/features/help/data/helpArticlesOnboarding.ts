@@ -115,7 +115,7 @@ export const HELP_ARTICLES_ONBOARDING: readonly HelpArticle[] = [
           `${formatINR(SUBSCRIPTION_PLANS.free.defaultStartingCash)} virtual capital with automatic monthly reset.`,
           'Delivery (CNC) Market orders during NSE hours plus After-Market Orders (AMO) when markets are closed.',
           'Top 3 daily Swing Screener previews + 3 Simple-Mode NIFTY 500 Stock Analyses per day.',
-          '8 foundational interactive chart patterns in Learn + 5 Guess the Chart practice questions per day.',
+          'All 21 interactive chart patterns in Learn + 5 Guess the Chart practice questions per day.',
         ],
       },
       {
@@ -125,8 +125,8 @@ export const HELP_ARTICLES_ONBOARDING: readonly HelpArticle[] = [
           'Paid packages are optional upgrades for active learners who want higher virtual capital caps, intraday leverage, deeper NIFTY 500 screening, and full pattern libraries:',
         ],
         bullets: [
-          `Beginner (${formatINR(SUBSCRIPTION_PLANS.beginner.monthlyPrice)}/mo): ${formatINR(SUBSCRIPTION_PLANS.beginner.defaultStartingCash)} capital, unlimited top-ups & resets, 5x Intraday (MIS) & MTF 5.00x, Limit orders, Top 15 Swing setups, Top 5 15-min Intraday signals, 15 Stock Analyses/day with financials, and all 21 chart patterns.`,
-          `Advanced (${formatINR(SUBSCRIPTION_PLANS.advanced.monthlyPrice)}/mo): ${formatINR(SUBSCRIPTION_PLANS.advanced.defaultStartingCash)} capital, Stop-Loss (SL & SL-M) orders, full NIFTY 500 Swing setups, all Top 100 liquid 15-min Intraday signals with 5-min auto-refresh, and unlimited Advanced Mode Stock Analysis with 2-year historical backtests.`,
+          `Beginner (${formatINR(SUBSCRIPTION_PLANS.beginner.monthlyPrice)}/mo): ${formatINR(SUBSCRIPTION_PLANS.beginner.defaultStartingCash)} capital, unlimited top-ups & resets, 5x Intraday (MIS) & MTF 5.00x, Limit, SL & SL-M orders, Top 15 Swing setups, Top 5 15-min Intraday signals, and 15 Stock Analyses/day with financials.`,
+          `Advanced (${formatINR(SUBSCRIPTION_PLANS.advanced.monthlyPrice)}/mo · 7-day trial at ₹9): ${formatINR(SUBSCRIPTION_PLANS.advanced.defaultStartingCash)} capital, full NIFTY 500 Swing setups, all Top 100 liquid 15-min Intraday signals with 15-min auto-refresh, and unlimited Advanced Mode Stock Analysis with 2-year historical backtests.`,
         ],
       },
       {
@@ -140,11 +140,11 @@ export const HELP_ARTICLES_ONBOARDING: readonly HelpArticle[] = [
     comparison: {
       heading: 'Free Starter vs Beginner vs Advanced Snapshot',
       leftHeader: 'Free Starter (₹0)',
-      rightHeader: 'Beginner (₹299/mo) & Advanced (₹699/mo)',
+      rightHeader: 'Beginner (₹249/mo) & Advanced (₹599/mo)',
       rows: [
         { feature: 'Virtual Capital', left: '₹1,00,000 (Auto monthly reset)', right: '₹10L (Beginner) / ₹50L (Advanced) + free top-ups' },
         { feature: 'Product Modes', left: 'Delivery (CNC)', right: 'Delivery + 5x Intraday (MIS) + MTF 5.00x' },
-        { feature: 'Order Types', left: 'Market & AMO', right: 'Adds Limit (Beginner) and SL / SL-M (Advanced)' },
+        { feature: 'Order Types', left: 'Market & AMO', right: 'Adds Limit, SL & SL-M (Beginner & Advanced)' },
         { feature: 'Stock Screener', left: 'Top 3 Swing previews + 3 analyses/day', right: 'Top 15 / Full NIFTY 500 Swing + 15-Min Intraday + 2Y Backtests (Advanced)' },
       ],
     },

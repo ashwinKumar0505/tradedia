@@ -4,6 +4,7 @@ export const DEFAULT_ADMIN_USERS_FILTERS: AdminUsersFiltersState = {
   q: '',
   packageFilter: 'all',
   statusFilter: 'all',
+  trialFilter: 'all',
   registeredRange: 'all',
   activeRange: 'all',
   tradingFilter: 'all',
@@ -17,6 +18,7 @@ export function readUsersFiltersFromSearch(search: string): AdminUsersFiltersSta
   const sp = new URLSearchParams(search);
   const pkg = sp.get('package');
   const status = sp.get('status');
+  const trial = sp.get('trialFilter');
   const reg = sp.get('registeredRange');
   const act = sp.get('activeRange');
   const trade = sp.get('tradingFilter');
@@ -28,11 +30,19 @@ export function readUsersFiltersFromSearch(search: string): AdminUsersFiltersSta
     packageFilter: pkg === 'free' || pkg === 'beginner' || pkg === 'advanced' ? pkg : 'all',
     statusFilter:
       status === 'active' ||
+      status === 'trialing' ||
       status === 'cancelled' ||
       status === 'expired' ||
       status === 'past_due' ||
       status === 'halted'
         ? status
+        : 'all',
+    trialFilter:
+      trial === 'active_trial' ||
+      trial === 'any_trial' ||
+      trial === 'converted' ||
+      trial === 'expired_trial'
+        ? trial
         : 'all',
     registeredRange: reg === 'today' || reg === '7d' || reg === '30d' ? reg : 'all',
     activeRange: act === 'today' || act === '7d' || act === '30d' ? act : 'all',

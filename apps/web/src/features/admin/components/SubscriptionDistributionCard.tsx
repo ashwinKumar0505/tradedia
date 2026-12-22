@@ -10,9 +10,11 @@ interface SubscriptionDistributionCardProps {
 export const SubscriptionDistributionCard: React.FC<SubscriptionDistributionCardProps> = ({
   subscriptions,
 }) => {
+  const paidAdvanced = subscriptions.paidAdvancedUsers ?? Math.max(0, subscriptions.advancedUsers - (subscriptions.trialUsers ?? 0));
+  const trialUsers = subscriptions.trialUsers ?? 0;
   const total = Math.max(
     0,
-    subscriptions.freeUsers + subscriptions.beginnerUsers + subscriptions.advancedUsers
+    subscriptions.freeUsers + subscriptions.beginnerUsers + paidAdvanced + trialUsers
   );
   const pct = (n: number) => (total > 0 ? Math.round((n / total) * 1000) / 10 : 0);
 
@@ -34,9 +36,17 @@ export const SubscriptionDistributionCard: React.FC<SubscriptionDistributionCard
       href: '/admin/users?package=beginner',
     },
     {
-      label: 'Advanced',
-      count: subscriptions.advancedUsers,
-      percent: pct(subscriptions.advancedUsers),
+      label: 'Advanced (7-Day Trial)',
+      count: trialUsers,
+      percent: pct(trialUsers),
+      barClass: 'bg-violet-500 dark:bg-violet-400',
+      dotClass: 'bg-violet-500 dark:bg-violet-400',
+      href: '/admin/users?trialFilter=active_trial',
+    },
+    {
+      label: 'Advanced (Paid)',
+      count: paidAdvanced,
+      percent: pct(paidAdvanced),
       barClass: 'bg-amber-500 dark:bg-amber-400',
       dotClass: 'bg-amber-500 dark:bg-amber-400',
       href: '/admin/users?package=advanced',

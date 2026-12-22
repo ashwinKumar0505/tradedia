@@ -61,6 +61,9 @@ function buildDesiredDocs(state: StoreSchema, now = Date.now()): Map<string, Doc
     if (exp > now) activeRevoked[jti] = exp;
   }
   if (Object.keys(activeRevoked).length > 0) add(COLS.serverState, 'revoked_tokens', { tokens: activeRevoked });
+  if (Object.keys(state.trialUsedEmails || {}).length > 0) {
+    add(COLS.serverState, 'trial_used_emails', { emails: state.trialUsedEmails });
+  }
   if (state.auditLog.length > 0) add(COLS.serverState, 'audit_log', { entries: state.auditLog.slice(-MAX_AUDIT) });
   return docs;
 }
@@ -76,6 +79,14 @@ function hydrateUser(uid: string, d: Record<string, unknown>): DurableUserAccoun
     subscriptionBillingCycle: (d.subscriptionBillingCycle as DurableUserAccount['subscriptionBillingCycle']) || 'free',
     subscriptionStatus: (d.subscriptionStatus as DurableUserAccount['subscriptionStatus']) || 'active',
     subscriptionAutoPay: Boolean(d.subscriptionAutoPay),
+    trialStartedAt: typeof d.trialStartedAt === 'number' ? d.trialStartedAt : undefined,
+    trialEndsAt: typeof d.trialEndsAt === 'number' ? d.trialEndsAt : undefined,
+    trialUsedAt: typeof d.trialUsedAt === 'number' ? d.trialUsedAt : undefined,
+    trialConvertedAt: typeof d.trialConvertedAt === 'number' ? d.trialConvertedAt : undefined,
+    trialPortfolioResetPending:
+      typeof d.trialPortfolioResetPending === 'boolean' ? d.trialPortfolioResetPending : undefined,
+    trialUpfrontAmountINR:
+      typeof d.trialUpfrontAmountINR === 'number' ? d.trialUpfrontAmountINR : undefined,
     paidTopUpCredit: typeof d.paidTopUpCredit === 'number' ? d.paidTopUpCredit : 0,
     signupConversionId: typeof d.signupConversionId === 'string' ? d.signupConversionId : undefined,
     signupConversionClaimedAt:
@@ -206,6 +217,11 @@ export class FirestoreStoreAdapter {
         for (const [jti, exp] of Object.entries(d.tokens as Record<string, unknown>)) {
           const expNum = Number(exp);
           if (Number.isFinite(expNum) && expNum > now) state.revokedTokens[jti] = expNum;
+        }
+      } else if (id === 'trial_used_emails' && d.emails && typeof d.emails === 'object') {
+        for (const [emailKey, ts] of Object.entries(d.emails as Record<string, unknown>)) {
+          const tsNum = Number(ts);
+          if (emailKey && Number.isFinite(tsNum) && tsNum > 0) state.trialUsedEmails[emailKey] = tsNum;
         }
       } else if (id === 'audit_log' && Array.isArray(d.entries)) {
         state.auditLog = d.entries as DurableAuditEntry[];

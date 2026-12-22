@@ -16,6 +16,7 @@ export {
 export {
   addFreeTierVirtualCash,
   resetAuthoritativePortfolio,
+  resolveTrialExpiryToFreePortfolio,
 } from './ledgerWalletAndQueue';
 
 export {

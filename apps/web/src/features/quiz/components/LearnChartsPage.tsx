@@ -111,7 +111,7 @@ export function LearnChartsPage({ onStartQuiz }: Props) {
             <LockedFeatureCard
               requiredTier="beginner"
               featureName={`Unlock "${shortName(pattern.name)}" & Full 21-Pattern Interactive Library`}
-              description="Free Starter accounts include the 8 foundational beginner patterns. Upgrade to Beginner (₹299/mo) or Advanced (₹699/mo) to unlock all 21 Reversal, Continuation, Bilateral & Candlestick patterns with Entry, Stop-Loss, and Target rules."
+              description="Free Starter accounts include the 8 foundational beginner patterns. Upgrade to Beginner (₹249/mo) or Advanced (₹599/mo · 7-day trial at ₹9) to unlock all 21 Reversal, Continuation, Bilateral & Candlestick patterns with Entry, Stop-Loss, and Target rules."
               bullets={[
                 'All 21 Interactive Chart Patterns (Reversal, Continuation, Bilateral & Special)',
                 'Full Entry Trigger, Stop-Loss Invalidation & Profit Target Playbook Rules',

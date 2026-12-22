@@ -32,7 +32,7 @@ export function OrderProductSelector({ holdings, planConfig, openUpgradeModal, p
                     requiredTier: 'beginner',
                     featureName: 'Intraday (MIS) 5x Leverage Trading',
                     featureDescription:
-                      'Free Starter accounts include Delivery (CNC) trading only. Upgrade to Beginner (₹299/mo) or Advanced (₹699/mo) to unlock Intraday (MIS) 5x margin leverage & short selling.',
+                      'Free Starter accounts include Delivery (CNC) trading only. Upgrade to Beginner (₹249/mo) or Advanced (₹599/mo · 7-day trial at ₹9) to unlock Intraday (MIS) 5x margin leverage & short selling.',
                   });
                   return;
                 }
@@ -57,7 +57,7 @@ export function OrderProductSelector({ holdings, planConfig, openUpgradeModal, p
                     requiredTier: 'beginner',
                     featureName: 'MTF 5.00x Delivery Leverage',
                     featureDescription:
-                      'MTF 5.00x (Pay 20% margin, carry forward delivery holdings) is unlocked on the Beginner (₹299/mo) and Advanced (₹699/mo) packages.',
+                      'MTF 5.00x (Pay 20% margin, carry forward delivery holdings) is unlocked on the Beginner (₹249/mo) and Advanced (₹599/mo · 7-day trial at ₹9) packages.',
                   });
                   return;
                 }

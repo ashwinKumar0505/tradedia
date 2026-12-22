@@ -62,7 +62,7 @@ export function PatternDemonstration({ symbol, setSymbol, setVariation, showOutc
                         requiredTier: 'beginner',
                         featureName: 'Unlimited Chart Pattern Example Variations',
                         featureDescription:
-                          'Generating unlimited randomized NSE stock chart variations for any pattern is unlocked on the Beginner (₹299/mo) and Advanced (₹699/mo) packages.',
+                          'Generating unlimited randomized NSE stock chart variations for any pattern is unlocked on the Beginner (₹249/mo) and Advanced (₹599/mo) packages.',
                       });
                       return;
                     }
@@ -117,7 +117,7 @@ export function PatternDemonstration({ symbol, setSymbol, setVariation, showOutc
                     requiredTier: 'beginner',
                     featureName: 'SMA 50 & RSI Indicator Overlays',
                     featureDescription:
-                      'Adding 50-Day SMA and Relative Strength Index (RSI) momentum sub-charts is unlocked on the Beginner (₹299/mo) and Advanced (₹699/mo) packages.',
+                      'Adding 50-Day SMA and Relative Strength Index (RSI) momentum sub-charts is unlocked on the Beginner (₹249/mo) and Advanced (₹599/mo) packages.',
                   });
                   return;
                 }

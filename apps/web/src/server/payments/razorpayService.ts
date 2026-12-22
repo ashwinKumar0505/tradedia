@@ -10,3 +10,10 @@ export {
 } from './razorpayConfig';
 export { verifyAndActivatePayment } from './razorpayVerification';
 export { processRazorpayWebhook } from './razorpayWebhook';
+export {
+  activateUserTrial,
+  isUserEligibleForTrial,
+  reconcileTrialExpiryIfNeeded,
+  resolveTrialConfig,
+  type TrialConfig,
+} from './trialLifecycle';

@@ -90,6 +90,7 @@ export const AdminUsersPage: React.FC = () => {
     searchInput.trim() ||
       filters.packageFilter !== 'all' ||
       filters.statusFilter !== 'all' ||
+      filters.trialFilter !== 'all' ||
       filters.registeredRange !== 'all' ||
       filters.activeRange !== 'all' ||
       filters.tradingFilter !== 'all'
@@ -123,7 +124,9 @@ export const AdminUsersPage: React.FC = () => {
         <UsersSummaryCards
           summary={data.summary}
           activePackage={filters.packageFilter}
-          onSelectPackage={(pkg) => updateFilters({ packageFilter: pkg, page: 1 })}
+          activeTrialFilter={filters.trialFilter}
+          onSelectPackage={(pkg) => updateFilters({ packageFilter: pkg, trialFilter: 'all', page: 1 })}
+          onSelectTrialing={() => updateFilters({ packageFilter: 'all', trialFilter: 'active_trial', page: 1 })}
         />
       )}
 

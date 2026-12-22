@@ -1,7 +1,8 @@
+import type { SubscriptionTier } from '../../lib/subscription';
 import { normalizeEmailAddress } from '../auth/authService';
 import { resolveAuthoritativeUserTier } from '../entitlements/entitlementService';
 import type { DurableStore, DurableUserAccount } from '../storage/durableStore';
-import type { CanonicalUserSummary, SubscriptionStatusValue } from './adminTypes';
+import type { AdminTrialStatus, CanonicalUserSummary, SubscriptionStatusValue } from './adminTypes';
 
 const TIER_RANK: Record<string, number> = { free: 0, beginner: 1, advanced: 2 };
 
@@ -67,12 +68,33 @@ export function resolveCanonicalUserAccounts(
   return Array.from(byEmail.values());
 }
 
+export function resolveUserTrialStatus(
+  user: DurableUserAccount,
+  effectivePackage: SubscriptionTier,
+  now = Date.now()
+): { isOnTrial: boolean; trialStatus: AdminTrialStatus } {
+  const hasTrial = Boolean(user.trialStartedAt || user.trialUsedAt);
+  if (!hasTrial) return { isOnTrial: false, trialStatus: 'none' };
+  if (user.trialConvertedAt) return { isOnTrial: false, trialStatus: 'trial_converted' };
+
+  const trialEnd = user.trialEndsAt ?? user.subscriptionExpiresAt ?? 0;
+  const trialUnexpired = effectivePackage === 'advanced' && trialEnd > now;
+  if (trialUnexpired) {
+    return {
+      isOnTrial: true,
+      trialStatus: user.subscriptionStatus === 'cancelled' ? 'trial_cancelled' : 'active_trial',
+    };
+  }
+  return { isOnTrial: false, trialStatus: 'trial_expired' };
+}
+
 export function toCanonicalUserSummary(
   user: DurableUserAccount,
   now = Date.now()
 ): CanonicalUserSummary {
   const { tier: effectivePackage } = resolveAuthoritativeUserTier(user, now);
   const subscriptionStatus = resolveEffectiveSubscriptionStatus(user, now);
+  const { isOnTrial, trialStatus } = resolveUserTrialStatus(user, effectivePackage, now);
   const createdAt =
     typeof user.createdAt === 'number' && Number.isFinite(user.createdAt) ? user.createdAt : 0;
 
@@ -89,6 +111,25 @@ export function toCanonicalUserSummary(
         ? user.subscriptionExpiresAt
         : null,
     subscriptionAutoPay: Boolean(user.subscriptionAutoPay),
+    isOnTrial,
+    trialStatus,
+    trialStartedAt:
+      typeof user.trialStartedAt === 'number' && Number.isFinite(user.trialStartedAt)
+        ? user.trialStartedAt
+        : null,
+    trialEndsAt:
+      typeof user.trialEndsAt === 'number' && Number.isFinite(user.trialEndsAt)
+        ? user.trialEndsAt
+        : null,
+    trialConvertedAt:
+      typeof user.trialConvertedAt === 'number' && Number.isFinite(user.trialConvertedAt)
+        ? user.trialConvertedAt
+        : null,
+    trialUpfrontAmountINR:
+      typeof user.trialUpfrontAmountINR === 'number' && Number.isFinite(user.trialUpfrontAmountINR)
+        ? user.trialUpfrontAmountINR
+        : null,
+    trialPortfolioResetPending: Boolean(user.trialPortfolioResetPending),
     authProvider: user.authProvider === 'google' ? 'google' : 'email',
     createdAt,
     lastActiveAt:

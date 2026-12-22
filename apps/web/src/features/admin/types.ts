@@ -7,6 +7,8 @@ import type {
   AdminScannerHealth,
   AdminSortDir,
   AdminTradingFilter,
+  AdminTrialFilter,
+  AdminTrialStatus,
   AdminUserDetailResponse,
   AdminUserSortBy,
   AdminUsersListItem,
@@ -22,6 +24,8 @@ export type {
   AdminScannerHealth,
   AdminSortDir,
   AdminTradingFilter,
+  AdminTrialFilter,
+  AdminTrialStatus,
   AdminUserDetailResponse,
   AdminUserSortBy,
   AdminUsersListItem,
@@ -39,6 +43,7 @@ export interface AdminUsersFiltersState {
   q: string;
   packageFilter: 'all' | SubscriptionTier;
   statusFilter: 'all' | SubscriptionStatusValue;
+  trialFilter: AdminTrialFilter;
   registeredRange: AdminDateRange;
   activeRange: AdminDateRange;
   tradingFilter: AdminTradingFilter;

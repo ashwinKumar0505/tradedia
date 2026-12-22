@@ -100,13 +100,13 @@ export const SWING_SCREENER_CONTENT: FeatureLandingContent = {
         'Preview the Top 3 daily EOD swing setups with setup scores, reasoning notes, and 1-click handoff to ₹1,00,000 Delivery (CNC) paper trading.',
     },
     {
-      title: 'Beginner Package (₹299/mo)',
+      title: 'Beginner Package (₹249/mo)',
       badge: 'Top 15 Setups',
       description:
         'Unlocks Top 15 daily swing setups alongside 15 stock analyses/day with company financials and ₹10,00,000 virtual capital.',
     },
     {
-      title: 'Advanced Package (₹699/mo)',
+      title: 'Advanced Package (₹599/mo · 7-Day Trial ₹9)',
       badge: 'Full NIFTY 500',
       description:
         'Unlocks all matching NIFTY 500 EOD swing setups, manual scan refresh, and unlimited Advanced Mode stock analysis with 2-year backtests.',

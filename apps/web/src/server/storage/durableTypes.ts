@@ -1,4 +1,4 @@
-import type { BillingCycle, SubscriptionTier, UserUsageQuota } from '../../lib/subscription';
+import type { BillingCycle, SubscriptionStatus, SubscriptionTier, UserUsageQuota } from '../../lib/subscription';
 import type {
   Holding,
   IntradayPosition,
@@ -16,7 +16,7 @@ export interface DurableUserAccount {
   authProvider: 'google' | 'email';
   subscriptionTier: SubscriptionTier;
   subscriptionBillingCycle: BillingCycle;
-  subscriptionStatus: 'active' | 'expired' | 'cancelled' | 'past_due' | 'halted';
+  subscriptionStatus: SubscriptionStatus;
   subscriptionUpdatedAt: number;
   subscriptionExpiresAt: number | null;
   subscriptionAutoPay: boolean;
@@ -25,6 +25,12 @@ export interface DurableUserAccount {
   razorpayOrderId?: string;
   razorpaySubscriptionId?: string;
   lastSubscriptionEventTs?: number;
+  trialStartedAt?: number;
+  trialEndsAt?: number;
+  trialUsedAt?: number;
+  trialConvertedAt?: number;
+  trialPortfolioResetPending?: boolean;
+  trialUpfrontAmountINR?: number;
   paidTopUpCredit: number;
   usageQuota: UserUsageQuota;
   signupConversionId?: string;
@@ -54,13 +60,16 @@ export interface DurablePaymentIntent {
   userId: string;
   userEmail: string;
   tier: 'beginner' | 'advanced';
-  billingCycle: 'monthly' | 'yearly';
+  billingCycle: 'monthly' | 'quarterly' | 'yearly';
   paymentType: 'subscription' | 'order';
   expectedAmountPaise: number;
   fullPriceINR: number;
   creditAppliedINR: number;
   currency: string;
   status: 'created' | 'verified' | 'failed' | 'refunded';
+  isTrial?: boolean;
+  trialDays?: number;
+  trialEndsAt?: number;
   razorpayPaymentId?: string;
   previousSubscriptionId?: string;
   createdAt: number;
@@ -158,6 +167,7 @@ export interface DurableAuditEntry {
 export interface StoreSchema {
   users: Record<string, DurableUserAccount>;
   emailIndex: Record<string, string>;
+  trialUsedEmails: Record<string, number>;
   otpRecords: Record<string, DurableOtpRecord>;
   revokedTokens: Record<string, number>;
   paymentIntents: Record<string, DurablePaymentIntent>;
@@ -173,6 +183,7 @@ export function createEmptyStore(): StoreSchema {
   return {
     users: {},
     emailIndex: {},
+    trialUsedEmails: {},
     otpRecords: {},
     revokedTokens: {},
     paymentIntents: {},

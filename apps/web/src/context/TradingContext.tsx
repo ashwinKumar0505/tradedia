@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef } from 'react';
 import { useAccountSync } from '../features/virtual-trading/hooks/useAccountSync';
 import {
   shouldFetchTradingMarketData,
@@ -85,6 +85,19 @@ export const TradingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const orderModal = useOrderModalState(state);
   const portfolioSummary = usePortfolioSummary(state.holdings, state.intradayPositions, state.orders, state.stocks, state.balance, state.initialBalance);
 
+  useEffect(() => {
+    if (!state.user?.uid || !state.pendingCheckoutIntent) return;
+    const intent = state.pendingCheckoutIntent;
+    state.setPendingCheckoutIntent(null);
+    const canStartTrial =
+      Boolean(intent.startTrial) &&
+      state.subscriptionTier === 'free' &&
+      !state.user.trialUsedAt &&
+      !state.user.trialStartedAt &&
+      !state.user.razorpaySubscriptionId;
+    state.openRazorpayCheckout(intent.tier, intent.billingCycle, { startTrial: canStartTrial });
+  }, [state.user?.uid, state.pendingCheckoutIntent, state.subscriptionTier, state.user?.trialUsedAt, state.user?.trialStartedAt, state.user?.razorpaySubscriptionId, state.openRazorpayCheckout, state.setPendingCheckoutIntent]);
+
   return (
     <TradingContext.Provider value={{
       stocks: state.stocks,
@@ -123,7 +136,11 @@ export const TradingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       closeUpgradeModal: state.closeUpgradeModal,
       razorpayModalState: state.razorpayModalState,
       openRazorpayCheckout: state.openRazorpayCheckout,
+      queuePostAuthCheckout: state.queuePostAuthCheckout,
       closeRazorpayCheckout: state.closeRazorpayCheckout,
+      isWelcomeTrialModalOpen: state.isWelcomeTrialModalOpen,
+      openWelcomeTrialModal: state.openWelcomeTrialModal,
+      closeWelcomeTrialModal: state.closeWelcomeTrialModal,
       toasts: state.toasts,
       isDarkMode: state.isDarkMode,
       ...publicMarket,

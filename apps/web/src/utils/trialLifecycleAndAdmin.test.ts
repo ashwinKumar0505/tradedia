@@ -1,0 +1,391 @@
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import test from 'node:test';
+import { buildUsersCsvExport } from '../server/admin/adminCsvExport';
+import { buildAdminDashboardMetrics } from '../server/admin/adminDashboardService';
+import { getAdminUserDetail } from '../server/admin/adminUserDetailService';
+import {
+  filterAndSortCanonicalUsers,
+  parseAdminUsersQuery,
+  queryAdminUsersPage,
+} from '../server/admin/adminUsersService';
+import { resolveOrCreateCanonicalUser } from '../server/auth/authService';
+import {
+  resolveAuthoritativeUserTier,
+  validateTradingOrderEntitlement,
+} from '../server/entitlements/entitlementService';
+import {
+  cancelUserSubscription,
+  computeAuthoritativePrice,
+  isUserEligibleForTrial,
+  processRazorpayWebhook,
+  reconcileTrialExpiryIfNeeded,
+  resolveTrialConfig,
+  verifyAndActivatePayment,
+} from '../server/payments/razorpayService';
+import { DurableStore } from '../server/storage/durableStore';
+import {
+  getOrCreateTradingLedger,
+  resolveTrialExpiryToFreePortfolio,
+  submitAuthoritativeOrder,
+} from '../server/trading/tradingLedger';
+import { makeSampleStock } from './adminTestHelpers';
+import { getSubscriptionStatusDisplay } from './profileBilling';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const TEST_ENV = {
+  NODE_ENV: 'development',
+  RAZORPAY_KEY_ID: 'rzp_test_ValidTestKey123',
+  RAZORPAY_KEY_SECRET: 'test_razorpay_secret_key_for_unit_tests',
+  RAZORPAY_WEBHOOK_SECRET: 'test_razorpay_webhook_secret_unit_tests',
+};
+
+function signSubPayment(paymentId: string, subId: string, secret = TEST_ENV.RAZORPAY_KEY_SECRET): string {
+  return crypto.createHmac('sha256', secret).update(`${paymentId}|${subId}`).digest('hex');
+}
+
+function signWebhook(rawBody: Buffer, secret = TEST_ENV.RAZORPAY_WEBHOOK_SECRET): string {
+  return crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
+}
+
+test('7-day ₹9 Advanced trial config, eligibility, verification, ₹50L capital boost, and Day-7 auto-conversion', async () => {
+  const cfgDefault = resolveTrialConfig({});
+  assert.equal(cfgDefault.upfrontINR, 9);
+  assert.equal(cfgDefault.upfrontPaise, 900);
+  assert.equal(cfgDefault.durationDays, 7);
+  assert.equal(cfgDefault.targetTier, 'advanced');
+  assert.equal(cfgDefault.renewalCycle, 'monthly');
+  assert.equal(cfgDefault.renewalAmountINR, 599);
+
+  const cfgCustom = resolveTrialConfig({ TRIAL_UPFRONT_INR: '19', TRIAL_DURATION_DAYS: '14' });
+  assert.equal(cfgCustom.upfrontINR, 19);
+  assert.equal(cfgCustom.durationDays, 14);
+
+  const store = new DurableStore({ inMemoryOnly: true });
+  const t0 = Date.UTC(2026, 11, 1, 5, 0, 0);
+  const user = resolveOrCreateCanonicalUser(
+    { preferredUid: 'u_trial_1', email: 'trial.trader@example.com', name: 'Trial Trader', authProvider: 'google' },
+    store,
+    t0
+  );
+
+  assert.equal(isUserEligibleForTrial(user, store, t0).eligible, true);
+
+  const quote = computeAuthoritativePrice({
+    targetTier: 'advanced',
+    billingCycle: 'monthly',
+    userAccount: user,
+    isTrial: true,
+    store,
+    now: t0,
+  });
+  assert.equal(quote.isTrial, true);
+  assert.equal(quote.payableINR, 9);
+  assert.equal(quote.amountInPaise, 900);
+  assert.equal(quote.fullPriceINR, 599);
+  assert.equal(quote.trialEndsAt, t0 + 7 * DAY_MS);
+
+  const subId = 'sub_trial_adv_001';
+  store.getState().paymentIntents[subId] = {
+    intentId: subId, userId: user.uid, userEmail: user.email,
+    tier: 'advanced', billingCycle: 'monthly', paymentType: 'subscription',
+    expectedAmountPaise: 900, fullPriceINR: 599, creditAppliedINR: 0,
+    currency: 'INR', status: 'created', isTrial: true, trialDays: 7, trialEndsAt: quote.trialEndsAt,
+    createdAt: t0,
+  };
+
+  const verifyRes = await verifyAndActivatePayment({
+    authenticatedUserId: user.uid,
+    razorpaySubscriptionId: subId,
+    razorpayPaymentId: 'pay_trial_001',
+    razorpaySignature: signSubPayment('pay_trial_001', subId),
+    reportedAmountPaise: 900,
+    reportedCurrency: 'INR',
+    store,
+    env: TEST_ENV,
+    now: t0,
+  });
+  assert.equal(verifyRes.status, 200);
+  assert.equal(verifyRes.verified, true);
+  assert.equal(user.subscriptionTier, 'advanced');
+  assert.equal(user.subscriptionStatus, 'trialing');
+  assert.equal(user.subscriptionExpiresAt, t0 + 7 * DAY_MS);
+  assert.equal(user.trialUpfrontAmountINR, 9);
+  assert.equal(user.trialPortfolioResetPending, false);
+  assert.equal(getOrCreateTradingLedger(user.uid, store, t0).balance, 5_000_000);
+  assert.equal(store.getState().billingHistory[user.uid]?.[0]?.amountINR, 9);
+
+  // One-time trial enforcement across same account/email
+  assert.equal(isUserEligibleForTrial(user, store, t0 + DAY_MS).eligible, false);
+  assert.equal(resolveAuthoritativeUserTier(user, t0 + 3 * DAY_MS).tier, 'advanced');
+
+  // Profile status display shows 7-Day Trial
+  const profileDisplay = getSubscriptionStatusDisplay({
+    tier: 'advanced',
+    status: 'trialing',
+    billingCycle: 'monthly',
+    expiresAt: user.subscriptionExpiresAt,
+  });
+  assert.equal(profileDisplay.badgeLabel, '7-Day Trial');
+  assert.equal(profileDisplay.tone, 'violet');
+
+  // Day 7: Razorpay subscription.charged converts trial -> active Advanced Monthly (₹599)
+  const day7 = t0 + 7 * DAY_MS;
+  const nextMonthEndSec = Math.floor((day7 + 30 * DAY_MS) / 1000);
+  const chargedPayload = {
+    event: 'subscription.charged',
+    created_at: Math.floor(day7 / 1000),
+    payload: {
+      subscription: { entity: { id: subId, current_end: nextMonthEndSec, notes: { userId: user.uid, tier: 'advanced' } } },
+      payment: { entity: { id: 'pay_renewal_day7', subscription_id: subId, amount: 59900 } },
+    },
+  };
+  const rawCharged = Buffer.from(JSON.stringify(chargedPayload), 'utf8');
+  const whRes = await processRazorpayWebhook({
+    rawBody: rawCharged,
+    signature: signWebhook(rawCharged),
+    eventIdHeader: 'evt_trial_charged_day7',
+    payload: chargedPayload,
+    store,
+    env: TEST_ENV,
+    now: day7,
+  });
+  assert.equal(whRes.status, 200);
+  assert.equal(user.subscriptionStatus, 'active');
+  assert.equal(user.subscriptionTier, 'advanced');
+  assert.equal(user.trialConvertedAt, day7);
+  assert.equal(user.trialPortfolioResetPending, false);
+  assert.equal(store.getState().billingHistory[user.uid]?.[0]?.amountINR, 599);
+});
+
+test('Cancelled trial stops Day-7 debit with cancel_at_cycle_end=0, gates trading after Day 7, and resets portfolio to ₹1L when choosing Free', async () => {
+  const store = new DurableStore({ inMemoryOnly: true });
+  const t0 = Date.UTC(2026, 11, 8, 5, 0, 0); // Tue 10:30 IST (market open)
+  const user = resolveOrCreateCanonicalUser(
+    { preferredUid: 'u_trial_cancel', email: 'cancel.trial@example.com', name: 'Cancel Trial', authProvider: 'email' },
+    store,
+    t0
+  );
+
+  // Activate via subscription.authenticated webhook
+  const subId = 'sub_trial_cancel_001';
+  const trialEndsAt = t0 + 7 * DAY_MS;
+  store.getState().paymentIntents[subId] = {
+    intentId: subId, userId: user.uid, userEmail: user.email,
+    tier: 'advanced', billingCycle: 'monthly', paymentType: 'subscription',
+    expectedAmountPaise: 900, fullPriceINR: 599, creditAppliedINR: 0,
+    currency: 'INR', status: 'created', isTrial: true, trialDays: 7, trialEndsAt,
+    createdAt: t0,
+  };
+  const authPayload = {
+    event: 'subscription.authenticated',
+    created_at: Math.floor(t0 / 1000),
+    payload: {
+      subscription: {
+        entity: { id: subId, start_at: Math.floor(trialEndsAt / 1000), notes: { userId: user.uid, tier: 'advanced', isTrial: 'true' } },
+      },
+    },
+  };
+  const rawAuth = Buffer.from(JSON.stringify(authPayload), 'utf8');
+  await processRazorpayWebhook({
+    rawBody: rawAuth, signature: signWebhook(rawAuth), eventIdHeader: 'evt_trial_auth_1',
+    payload: authPayload, store, env: TEST_ENV, now: t0,
+  });
+  assert.equal(user.subscriptionStatus, 'trialing');
+  assert.equal(getOrCreateTradingLedger(user.uid, store, t0).balance, 5_000_000);
+
+  // Place a ₹50L-sized delivery trade during trial
+  const stock = makeSampleStock('RELIANCE', 1500, t0 + 1000);
+  const tradeDuringTrial = await submitAuthoritativeOrder({
+    userId: user.uid,
+    orderInput: { symbol: 'RELIANCE', stockName: 'Reliance', action: 'BUY', product: 'DELIVERY', orderType: 'MARKET', exchange: 'NSE', quantity: 500 },
+    quoteResolver: async () => stock,
+    store,
+    now: t0 + 1000,
+  });
+  assert.equal(tradeDuringTrial.success, true);
+  assert.equal(getOrCreateTradingLedger(user.uid, store, t0 + 1000).holdings.length, 1);
+
+  // Cancel on Day 3: must send cancel_at_cycle_end: 0 to Razorpay while preserving access through Day 7
+  let sentCancelBody: Record<string, unknown> | null = null;
+  const cancelRes = await cancelUserSubscription({
+    userId: user.uid,
+    store,
+    env: TEST_ENV,
+    now: t0 + 3 * DAY_MS,
+    fetchFn: async (_url, init) => {
+      sentCancelBody = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+      return new Response(JSON.stringify({ id: subId, status: 'cancelled' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    },
+  });
+  assert.equal(cancelRes.success, true);
+  assert.equal((sentCancelBody as Record<string, unknown> | null)?.cancel_at_cycle_end, 0);
+  assert.equal(user.subscriptionStatus, 'cancelled');
+  assert.equal(user.subscriptionExpiresAt, trialEndsAt);
+  assert.equal(resolveAuthoritativeUserTier(user, t0 + 5 * DAY_MS).tier, 'advanced');
+
+  // After Day 7 ends: reconcile flags trialPortfolioResetPending and blocks new orders until user subscribes or resets to ₹1L
+  const afterTrial = trialEndsAt + 60_000;
+  const reconciled = reconcileTrialExpiryIfNeeded(user, store, afterTrial);
+  assert.equal(reconciled, true);
+  assert.equal(user.subscriptionTier, 'free');
+  assert.equal(user.trialPortfolioResetPending, true);
+
+  const blockedOrder = validateTradingOrderEntitlement({
+    user, product: 'DELIVERY', orderType: 'MARKET', isMarketOpen: true, now: afterTrial,
+  });
+  assert.equal(blockedOrder.allowed, false);
+  if (!blockedOrder.allowed) assert.equal(blockedOrder.code, 'TRIAL_PORTFOLIO_RESET_REQUIRED');
+
+  // Choosing Free resets portfolio & holdings cleanly to ₹1,00,000 and clears the gate
+  const resetRes = await resolveTrialExpiryToFreePortfolio({ userId: user.uid, store, now: afterTrial + 1000 });
+  assert.equal(resetRes.success, true);
+  assert.equal(user.trialPortfolioResetPending, false);
+  const resetLedger = getOrCreateTradingLedger(user.uid, store, afterTrial + 1000);
+  assert.equal(resetLedger.balance, 100_000);
+  assert.equal(resetLedger.initialBalance, 100_000);
+  assert.equal(resetLedger.holdings.length, 0);
+  assert.equal(resetLedger.positions.length, 0);
+  assert.equal(
+    validateTradingOrderEntitlement({ user, product: 'DELIVERY', orderType: 'MARKET', isMarketOpen: true, now: afterTrial + 2000 }).allowed,
+    true
+  );
+});
+
+test('Subscribing to paid Advanced after trial expiry clears reset flag and preserves ₹50L holdings & profits', async () => {
+  const store = new DurableStore({ inMemoryOnly: true });
+  const t0 = Date.UTC(2026, 11, 8, 5, 0, 0);
+  const user = resolveOrCreateCanonicalUser(
+    { preferredUid: 'u_trial_keep', email: 'keep.profits@example.com', name: 'Keep Profits', authProvider: 'google' },
+    store,
+    t0
+  );
+  user.subscriptionTier = 'advanced';
+  user.subscriptionStatus = 'trialing';
+  user.trialStartedAt = t0;
+  user.trialUsedAt = t0;
+  user.trialEndsAt = t0 + 7 * DAY_MS;
+  user.subscriptionExpiresAt = t0 + 7 * DAY_MS;
+
+  const ledger = getOrCreateTradingLedger(user.uid, store, t0);
+  ledger.balance = 4_250_000;
+  ledger.holdings = [{ symbol: 'TCS', stockName: 'TCS', exchange: 'NSE', quantity: 200, averagePrice: 3750, totalInvested: 750_000 }];
+
+  const afterTrial = t0 + 8 * DAY_MS;
+  reconcileTrialExpiryIfNeeded(user, store, afterTrial);
+  assert.equal(user.trialPortfolioResetPending, true);
+
+  const paidSubId = 'sub_paid_keep_001';
+  store.getState().paymentIntents[paidSubId] = {
+    intentId: paidSubId, userId: user.uid, userEmail: user.email,
+    tier: 'advanced', billingCycle: 'monthly', paymentType: 'subscription',
+    expectedAmountPaise: 59900, fullPriceINR: 599, creditAppliedINR: 0,
+    currency: 'INR', status: 'created', isTrial: false, createdAt: afterTrial,
+  };
+  const paidRes = await verifyAndActivatePayment({
+    authenticatedUserId: user.uid,
+    razorpaySubscriptionId: paidSubId,
+    razorpayPaymentId: 'pay_keep_001',
+    razorpaySignature: signSubPayment('pay_keep_001', paidSubId),
+    store, env: TEST_ENV, now: afterTrial + 500,
+  });
+  assert.equal(paidRes.verified, true);
+  assert.equal(user.subscriptionTier, 'advanced');
+  assert.equal(user.subscriptionStatus, 'active');
+  assert.equal(user.trialPortfolioResetPending, false);
+  assert.equal(user.trialConvertedAt, afterTrial + 500);
+  // Holdings & cash balance preserved untouched
+  assert.equal(ledger.holdings.length, 1);
+  assert.equal(ledger.holdings[0].symbol, 'TCS');
+  assert.equal(ledger.balance, 4_250_000);
+});
+
+test('Admin dashboard, users filters, user detail, and CSV export accurately reflect 7-day trial subscribers', async () => {
+  const store = new DurableStore({ inMemoryOnly: true });
+  const now = Date.UTC(2026, 11, 15, 6, 30, 0);
+
+  // 1. Active 7-day trial user
+  const uTrial = resolveOrCreateCanonicalUser(
+    { preferredUid: 'u_adm_trial', email: 'active.trial@example.com', name: 'Active Trial', authProvider: 'google' },
+    store, now - 2 * DAY_MS
+  );
+  uTrial.subscriptionTier = 'advanced';
+  uTrial.subscriptionBillingCycle = 'monthly';
+  uTrial.subscriptionStatus = 'trialing';
+  uTrial.subscriptionAutoPay = true;
+  uTrial.trialStartedAt = now - 2 * DAY_MS;
+  uTrial.trialUsedAt = now - 2 * DAY_MS;
+  uTrial.trialEndsAt = now + 5 * DAY_MS;
+  uTrial.subscriptionExpiresAt = now + 5 * DAY_MS;
+  uTrial.trialUpfrontAmountINR = 9;
+
+  // 2. Trial converted to paid Advanced
+  const uConv = resolveOrCreateCanonicalUser(
+    { preferredUid: 'u_adm_conv', email: 'converted.trial@example.com', name: 'Converted Trial', authProvider: 'email' },
+    store, now - 10 * DAY_MS
+  );
+  uConv.subscriptionTier = 'advanced';
+  uConv.subscriptionBillingCycle = 'monthly';
+  uConv.subscriptionStatus = 'active';
+  uConv.subscriptionAutoPay = true;
+  uConv.trialStartedAt = now - 10 * DAY_MS;
+  uConv.trialUsedAt = now - 10 * DAY_MS;
+  uConv.trialEndsAt = now - 3 * DAY_MS;
+  uConv.trialConvertedAt = now - 3 * DAY_MS;
+  uConv.subscriptionExpiresAt = now + 27 * DAY_MS;
+
+  // 3. Expired unpaid trial (reset pending)
+  const uExp = resolveOrCreateCanonicalUser(
+    { preferredUid: 'u_adm_exp', email: 'expired.trial@example.com', name: 'Expired Trial', authProvider: 'email' },
+    store, now - 9 * DAY_MS
+  );
+  uExp.subscriptionTier = 'free';
+  uExp.subscriptionBillingCycle = 'free';
+  uExp.subscriptionStatus = 'expired';
+  uExp.trialStartedAt = now - 9 * DAY_MS;
+  uExp.trialUsedAt = now - 9 * DAY_MS;
+  uExp.trialEndsAt = now - 2 * DAY_MS;
+  uExp.trialPortfolioResetPending = true;
+
+  const dash = buildAdminDashboardMetrics(store, '30d', now);
+  assert.equal(dash.subscriptions.trialUsers, 1);
+  assert.equal(dash.subscriptions.activeTrialUsers, 1);
+  assert.equal(dash.subscriptions.paidAdvancedUsers, 1);
+  assert.equal(dash.subscriptions.advancedUsers, 2);
+  assert.equal(dash.subscriptions.trialConvertedUsers, 1);
+  assert.equal(dash.subscriptions.trialExpiredUsers, 1);
+  assert.equal(dash.subscriptions.totalTrialStarts, 3);
+
+  const activeTrialPage = queryAdminUsersPage(store, parseAdminUsersQuery({ trialFilter: 'active_trial' }), now);
+  assert.equal(activeTrialPage.summary.trialing, 1);
+  assert.equal(activeTrialPage.totalMatching, 1);
+  assert.equal(activeTrialPage.items[0].uid, 'u_adm_trial');
+  assert.equal(activeTrialPage.items[0].isOnTrial, true);
+  assert.equal(activeTrialPage.items[0].trialStatus, 'active_trial');
+
+  const statusTrialPage = queryAdminUsersPage(store, parseAdminUsersQuery({ status: 'trialing' }), now);
+  assert.equal(statusTrialPage.totalMatching, 1);
+  assert.equal(statusTrialPage.items[0].uid, 'u_adm_trial');
+
+  const convertedPage = queryAdminUsersPage(store, parseAdminUsersQuery({ trialFilter: 'converted' }), now);
+  assert.equal(convertedPage.totalMatching, 1);
+  assert.equal(convertedPage.items[0].uid, 'u_adm_conv');
+
+  const detail = await getAdminUserDetail({
+    userId: 'u_adm_trial', store, now, accountLookup: async () => null,
+  });
+  assert.ok(detail);
+  assert.equal(detail.subscription.isOnTrial, true);
+  assert.equal(detail.subscription.trialStatus, 'active_trial');
+  assert.equal(detail.subscription.trialUpfrontAmountINR, 9);
+
+  const { matched } = filterAndSortCanonicalUsers(store, parseAdminUsersQuery({}), now);
+  const csvRes = buildUsersCsvExport(matched, now, 100);
+  assert.ok(csvRes.csv.includes('Trial Status'));
+  assert.ok(csvRes.csv.includes('active_trial'));
+  assert.ok(csvRes.csv.includes('trial_converted'));
+  assert.ok(csvRes.csv.includes('trial_expired'));
+});

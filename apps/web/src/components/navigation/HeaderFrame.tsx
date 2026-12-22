@@ -99,7 +99,7 @@ export function HeaderFrame({
       aria-label={label}
       className="platform-header sticky top-0 z-40 border-b border-emerald-900/10 bg-white/95 text-[#15241D] backdrop-blur-md dark:border-[#1E352B] dark:bg-[#0B1410]/95 dark:text-[#E9F2EE]"
     >
-      <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-2 px-3 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-4 xl:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-2 px-3 sm:px-6 lg:grid lg:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] lg:items-center lg:gap-3 xl:gap-4 xl:px-8">
         <AppLink
           href="/"
           aria-label="Tradedia home"
@@ -113,7 +113,7 @@ export function HeaderFrame({
         </AppLink>
 
         {/* Always kept in DOM for SEO crawlability; shown centered on desktop (>=1024px) */}
-        <div className="hidden min-w-0 lg:flex lg:justify-self-center">{navigation}</div>
+        <div className="hidden min-w-0 lg:flex lg:justify-center lg:justify-self-center">{navigation}</div>
 
         <div className="flex min-w-0 shrink-0 items-center justify-end gap-1 sm:gap-2 lg:justify-self-end">
           {utilities}

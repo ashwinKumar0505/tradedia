@@ -23,6 +23,12 @@ service cloud.firestore {
         'razorpayPaymentId',
         'razorpayOrderId',
         'razorpaySubscriptionId',
+        'trialStartedAt',
+        'trialEndsAt',
+        'trialUsedAt',
+        'trialConvertedAt',
+        'trialPortfolioResetPending',
+        'trialUpfrontAmountINR',
         'lastTopUpPaymentId',
         'lastTopUpOrderId',
         'paidTopUpCredit',
@@ -52,6 +58,12 @@ service cloud.firestore {
         && !('razorpayPaymentId' in data)
         && !('razorpayOrderId' in data)
         && !('razorpaySubscriptionId' in data)
+        && !('trialStartedAt' in data)
+        && !('trialEndsAt' in data)
+        && !('trialUsedAt' in data)
+        && !('trialConvertedAt' in data)
+        && !('trialPortfolioResetPending' in data)
+        && !('trialUpfrontAmountINR' in data)
         && !('lastActiveAt' in data)
         && !('firstPaperTradeAt' in data)
         && !('lastPaperTradeAt' in data)

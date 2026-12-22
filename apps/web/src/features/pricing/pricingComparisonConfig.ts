@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import { BarChart3, BookOpen, ListChecks, Radar, Wallet } from 'lucide-react';
 import { isSebiRegisteredMode } from '../../lib/sebiCompliance';
 import { SUBSCRIPTION_PLANS, type SubscriptionTier } from '../../lib/subscription';
-import { formatLakhsWords } from '../../utils/pricing';
+import { formatINR, formatLakhsWords } from '../../utils/pricing';
 
 const { free: F, beginner: B, advanced: A } = SUBSCRIPTION_PLANS;
 const UNLIMITED_THRESHOLD = 999;
@@ -178,7 +178,11 @@ export const PRICING_FAQS: PricingFaqItem[] = [
     a: 'Yes. You can upgrade from Free to Beginner or Advanced, or from Beginner to Advanced, on this page. Upgrading from Beginner to Advanced applies a flat tier price differential (Advanced price minus Beginner price for the selected billing cycle) and replaces your existing Beginner plan after payment verification.',
   },
   {
+    q: 'How does the ₹9 7-day Advanced trial work?',
+    a: `First-time eligible Free accounts can try the full Advanced Package (including ₹50 Lakhs virtual capital, full Nifty 500 swing scans, and 15-min auto-refresh intraday screening) for 7 days at ₹9 via Razorpay AutoPay. After 7 days, your subscription automatically renews at ${formatINR(A.monthlyPrice)}/month unless you cancel anytime before the trial ends. If your trial ends without continuing on Advanced, you will be prompted to subscribe to keep your ₹50L portfolio & profits, or reset your portfolio to ₹1 Lakh on Free Starter.`,
+  },
+  {
     q: 'How do subscription renewals and cancellations work?',
-    a: 'Paid plans are recurring subscriptions billed automatically every month or year via Razorpay AutoPay until cancelled. You can cancel anytime from your Profile page—auto-renewal stops immediately, your paid features remain active until the end of your current billing period, and your account then moves to Free Starter.',
+    a: 'Paid plans are recurring subscriptions billed automatically every month, quarter, or year via Razorpay AutoPay until cancelled. You can cancel anytime from your Profile page—auto-renewal stops immediately, your paid features remain active until the end of your current billing period (or 7-day trial), and your account then moves to Free Starter.',
   },
 ];

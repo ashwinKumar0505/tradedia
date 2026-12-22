@@ -8,7 +8,7 @@ interface AdminMetricCardProps {
   value: string | number;
   sublabel?: string;
   href?: string;
-  accent?: 'default' | 'emerald' | 'amber' | 'rose';
+  accent?: 'default' | 'emerald' | 'amber' | 'rose' | 'violet';
 }
 
 const ACCENT_MAP = {
@@ -16,6 +16,7 @@ const ACCENT_MAP = {
   emerald: 'text-[#008F6B] dark:text-[#00D09C]',
   amber: 'text-amber-700 dark:text-amber-300',
   rose: 'text-rose-600 dark:text-rose-400',
+  violet: 'text-violet-700 dark:text-violet-300',
 } as const;
 
 export const AdminMetricCard: React.FC<AdminMetricCardProps> = ({

@@ -6,6 +6,8 @@ import { createRequireAuth, sanitizeErrorMessage, type AuthenticatedRequest } fr
 import { marketDataRegistry } from '../providers/providerRegistry';
 import type { DurableStore } from '../storage/durableStore';
 import { defaultStore } from '../storage/durableStore';
+import { toPublicUserAccount } from '../auth/authService';
+import { reconcileTrialExpiryIfNeeded } from '../payments/trialLifecycle';
 import {
   addFreeTierVirtualCash,
   cancelAuthoritativeOrder,
@@ -13,6 +15,7 @@ import {
   migrateClientPortfolioOnce,
   processAccountBackgroundQueue,
   resetAuthoritativePortfolio,
+  resolveTrialExpiryToFreePortfolio,
   submitAuthoritativeOrder,
 } from '../trading/tradingLedger';
 import { createQuizProgressRouter } from './quizProgressRoutes';
@@ -45,6 +48,7 @@ export function createPaperTradingRouter(store: DurableStore = defaultStore): Ro
     try {
       const now = Date.now();
       const userId = req.authUser!.uid;
+      reconcileTrialExpiryIfNeeded(store.getState().users[userId], store, now);
       const quotes = await resolveQuoteMapForAccount(userId, now);
       const processed = await processAccountBackgroundQueue({ userId, quotes, store, now });
       res.json({
@@ -84,6 +88,7 @@ export function createPaperTradingRouter(store: DurableStore = defaultStore): Ro
     try {
       const now = Date.now();
       const userId = req.authUser!.uid;
+      reconcileTrialExpiryIfNeeded(store.getState().users[userId], store, now);
       recordUserActivityIfNeeded(userId, store, now);
       const { order: orderInput, idempotencyKey } = req.body || {};
       const provider = marketDataRegistry.getProviderForUseCase('paper_trading');
@@ -116,6 +121,7 @@ export function createPaperTradingRouter(store: DurableStore = defaultStore): Ro
     try {
       const now = Date.now();
       const userId = req.authUser!.uid;
+      reconcileTrialExpiryIfNeeded(store.getState().users[userId], store, now);
       recordUserActivityIfNeeded(userId, store, now);
       const { orderId } = req.params;
       const result = await cancelAuthoritativeOrder({ userId, orderId, store, now });
@@ -164,6 +170,23 @@ export function createPaperTradingRouter(store: DurableStore = defaultStore): Ro
       });
     } catch (err) {
       res.status(500).json({ success: false, message: sanitizeErrorMessage(err, 'Failed to reset paper portfolio') });
+    }
+  });
+
+  router.post('/paper-trading/wallet/resolve-trial-expiry', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const userId = req.authUser!.uid;
+      recordUserActivityIfNeeded(userId, store);
+      const result = await resolveTrialExpiryToFreePortfolio({ userId, store });
+      res.status(result.status).json({
+        success: result.success,
+        code: result.code,
+        message: result.message,
+        user: result.user ? toPublicUserAccount(result.user) : undefined,
+        state: result.ledger,
+      });
+    } catch (err) {
+      res.status(500).json({ success: false, message: sanitizeErrorMessage(err, 'Failed to resolve trial expiry') });
     }
   });
 

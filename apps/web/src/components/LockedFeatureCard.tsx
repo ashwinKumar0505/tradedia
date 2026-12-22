@@ -1,7 +1,13 @@
 import React from 'react';
 import { useTrading } from '../context/TradingContext';
-import { SubscriptionTier, SUBSCRIPTION_PLANS } from '../lib/subscription';
+import {
+  DEFAULT_TRIAL_DURATION_DAYS,
+  DEFAULT_TRIAL_UPFRONT_INR,
+  SubscriptionTier,
+  SUBSCRIPTION_PLANS,
+} from '../lib/subscription';
 import { navigate } from '../lib/navigation';
+import { formatINR, isClientTrialEligible } from '../utils/pricing';
 import { ArrowRight, Crown, Lock, Sparkles } from 'lucide-react';
 
 interface LockedFeatureCardProps {
@@ -22,9 +28,27 @@ export const LockedFeatureCard: React.FC<LockedFeatureCardProps> = ({
   compact = false,
 }) => {
   const displayTitle = title || featureName || 'Premium Feature';
-  const { openUpgradeModal, openRazorpayCheckout } = useTrading();
+  const { user, subscriptionTier, openUpgradeModal, openRazorpayCheckout, queuePostAuthCheckout } = useTrading();
   const plan = SUBSCRIPTION_PLANS[requiredTier];
   const checkoutTier = requiredTier === 'advanced' ? 'advanced' : 'beginner';
+  const trialEligible = isClientTrialEligible({
+    isLoggedIn: Boolean(user),
+    subscriptionTier,
+    trialUsedAt: user?.trialUsedAt,
+    trialStartedAt: user?.trialStartedAt,
+    trialConvertedAt: user?.trialConvertedAt,
+    razorpaySubscriptionId: user?.razorpaySubscriptionId,
+  });
+
+  const handlePrimaryCheckout = () => {
+    const startTrial = trialEligible;
+    const targetTier = startTrial ? 'advanced' : checkoutTier;
+    if (!user) {
+      queuePostAuthCheckout(targetTier, 'monthly', { startTrial });
+      return;
+    }
+    openRazorpayCheckout(targetTier, 'monthly', { startTrial });
+  };
 
   if (compact) {
     return (
@@ -57,7 +81,11 @@ export const LockedFeatureCard: React.FC<LockedFeatureCardProps> = ({
             className="px-4 py-2 rounded-xl bg-[#00D09C] hover:bg-[#00B386] text-[#04261C] font-extrabold text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <Crown className="w-3.5 h-3.5" />
-            <span>Unlock (₹{plan.monthlyPrice}/mo)</span>
+            <span>
+              {trialEligible
+                ? `Try ${DEFAULT_TRIAL_DURATION_DAYS}d for ${formatINR(DEFAULT_TRIAL_UPFRONT_INR)}`
+                : `Unlock (${formatINR(plan.monthlyPrice)}/mo)`}
+            </span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -74,7 +102,9 @@ export const LockedFeatureCard: React.FC<LockedFeatureCardProps> = ({
         </span>
 
         <span className="text-xs font-mono font-bold text-[#9AB0A5]">
-          Starts at ₹{plan.monthlyPrice}/month · Instant Upgrade
+          {trialEligible
+            ? `Try Advanced ${DEFAULT_TRIAL_DURATION_DAYS} days for ${formatINR(DEFAULT_TRIAL_UPFRONT_INR)} · then ${formatINR(SUBSCRIPTION_PLANS.advanced.monthlyPrice)}/mo`
+            : `Starts at ${formatINR(plan.monthlyPrice)}/month · Instant Upgrade`}
         </span>
       </div>
 
@@ -100,12 +130,18 @@ export const LockedFeatureCard: React.FC<LockedFeatureCardProps> = ({
       <div className="pt-2 flex flex-wrap items-center gap-3">
         <button
           type="button"
-          onClick={() => openRazorpayCheckout(checkoutTier, 'monthly')}
-          className="px-5 py-3 rounded-xl bg-[#00D09C] hover:bg-[#00B386] text-[#04261C] font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all cursor-pointer shadow-md"
+          onClick={handlePrimaryCheckout}
+          className={`px-5 py-3 rounded-xl font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all cursor-pointer shadow-md ${
+            trialEligible
+              ? 'bg-amber-400 hover:bg-amber-300 text-[#1F1502]'
+              : 'bg-[#00D09C] hover:bg-[#00B386] text-[#04261C]'
+          }`}
         >
           <Crown className="w-4 h-4" />
           <span>
-            Upgrade to {plan.name} (₹{plan.monthlyPrice}/mo)
+            {trialEligible
+              ? `Start ${DEFAULT_TRIAL_DURATION_DAYS}-Day Advanced Trial (${formatINR(DEFAULT_TRIAL_UPFRONT_INR)})`
+              : `Upgrade to ${plan.name} (${formatINR(plan.monthlyPrice)}/mo)`}
           </span>
           <ArrowRight className="w-4 h-4" />
         </button>

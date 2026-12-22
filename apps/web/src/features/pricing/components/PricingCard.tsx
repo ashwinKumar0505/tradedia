@@ -1,7 +1,18 @@
 import React from 'react';
-import { ArrowRight, Check, Crown, Leaf, Loader2, Zap } from 'lucide-react';
-import type { SubscriptionPlanConfig, SubscriptionTier } from '../../../lib/subscription';
-import { formatINR, type PlanCtaState, type PlanPriceView } from '../../../utils/pricing';
+import { ArrowRight, Check, Crown, Leaf, Loader2, Sparkles, Zap } from 'lucide-react';
+import {
+  DEFAULT_TRIAL_DURATION_DAYS,
+  DEFAULT_TRIAL_UPFRONT_INR,
+  type SubscriptionPlanConfig,
+  type SubscriptionTier,
+} from '../../../lib/subscription';
+import {
+  formatBillingCycleLabel,
+  formatINR,
+  type PaidBillingCycle,
+  type PlanCtaState,
+  type PlanPriceView,
+} from '../../../utils/pricing';
 import type { PlanCardContent } from '../pricingConfig';
 import { accentText, btnGold, btnPrimary, btnSecondary, btnStatic, textMuted, textStrong } from '../pricingStyles';
 import { PricingFeatureList } from './PricingFeatureList';
@@ -10,16 +21,19 @@ interface PricingCardProps {
   plan: SubscriptionPlanConfig;
   content: PlanCardContent;
   price: PlanPriceView;
+  billingCycle: PaidBillingCycle;
   ctaState: PlanCtaState;
   /** Shown on the active card, e.g. "Yearly · valid until 14 Dec 2026". */
   activeNote?: string;
+  /** Whether to show the primary ₹9 7-day trial button on the Advanced card. */
+  showTrialCta?: boolean;
   /** Optional differential upgrade pricing when upgrading from Beginner to Advanced. */
   upgradeDifference?: {
     payableINR: number;
     creditAppliedINR: number;
   };
   isLoading: boolean;
-  onSelect: (tier: SubscriptionTier, state: PlanCtaState) => void;
+  onSelect: (tier: SubscriptionTier, state: PlanCtaState, opts?: { startTrial?: boolean }) => void;
 }
 
 const TIER_STYLE: Record<SubscriptionTier, { card: string; icon: string; Icon: typeof Leaf }> = {
@@ -71,8 +85,10 @@ export const PricingCard: React.FC<PricingCardProps> = ({
   plan,
   content,
   price,
+  billingCycle,
   ctaState,
   activeNote,
+  showTrialCta = false,
   upgradeDifference,
   isLoading,
   onSelect,
@@ -113,7 +129,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({
       </div>
 
       {/* Price — fixed min-height keeps the three cards aligned */}
-      <div className="mt-6 min-h-[88px] border-b border-[#E3ECE7] pb-5 dark:border-[#1E3128]">
+      <div className="mt-6 min-h-[96px] border-b border-[#E3ECE7] pb-5 dark:border-[#1E3128]">
         <div className="flex items-baseline gap-1.5 flex-wrap">
           {upgradeDifference ? (
             <>
@@ -143,10 +159,10 @@ export const PricingCard: React.FC<PricingCardProps> = ({
             </span>
           ) : price.monthlyEquivalent !== null ? (
             <>
-              <span>≈ {formatINR(price.monthlyEquivalent)}/month, billed yearly</span>
-              {price.yearlySavings > 0 && (
+              <span>≈ {formatINR(price.monthlyEquivalent)}/month, billed {billingCycle}</span>
+              {price.cycleSavings > 0 && (
                 <span className={`rounded-full bg-[#00D09C]/10 px-2 py-0.5 text-[11px] font-bold ${accentText}`}>
-                  Save {formatINR(price.yearlySavings)}
+                  Save {formatINR(price.cycleSavings)}
                 </span>
               )}
             </>
@@ -154,32 +170,75 @@ export const PricingCard: React.FC<PricingCardProps> = ({
             'Billed monthly'
           )}
         </p>
+        {showTrialCta && (
+          <p className="mt-2 inline-flex items-center gap-1 rounded-lg bg-amber-500/10 border border-amber-500/25 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+            <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span>
+              Try {DEFAULT_TRIAL_DURATION_DAYS} days for {formatINR(DEFAULT_TRIAL_UPFRONT_INR)} · then {formatINR(plan.monthlyPrice)}/mo
+            </span>
+          </p>
+        )}
       </div>
 
       <PricingFeatureList heading={content.inheritsFrom} features={content.features} accent={tier === 'advanced' ? 'gold' : 'green'} />
 
-      <div className="mt-auto pt-6">
-        <button
-          type="button"
-          className={`w-full ${btnClass}`}
-          disabled={isStatic || isLoading}
-          aria-disabled={isStatic || isLoading}
-          aria-busy={isLoading}
-          onClick={() => onSelect(tier, ctaState)}
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
-              Opening secure checkout…
-            </>
-          ) : (
-            <>
-              {ctaState === 'active' && <Check className="h-4 w-4" aria-hidden="true" />}
-              {ctaLabel(tier, ctaState, plan.name, upgradeDifference)}
-              {!isStatic && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
-            </>
-          )}
-        </button>
+      <div className="mt-auto pt-6 space-y-2">
+        {showTrialCta ? (
+          <>
+            <button
+              type="button"
+              className={`w-full ${btnGold}`}
+              disabled={isLoading}
+              aria-disabled={isLoading}
+              aria-busy={isLoading}
+              onClick={() => onSelect(tier, ctaState, { startTrial: true })}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
+                  Opening secure checkout…
+                </>
+              ) : (
+                <>
+                  <span>
+                    Start {DEFAULT_TRIAL_DURATION_DAYS}-Day Trial for {formatINR(DEFAULT_TRIAL_UPFRONT_INR)}
+                  </span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={() => onSelect(tier, ctaState, { startTrial: false })}
+              className={`w-full text-center text-xs font-semibold hover:underline cursor-pointer py-1 ${textMuted}`}
+            >
+              Or subscribe directly ({formatBillingCycleLabel(billingCycle)} · {formatINR(price.charged)})
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            className={`w-full ${btnClass}`}
+            disabled={isStatic || isLoading}
+            aria-disabled={isStatic || isLoading}
+            aria-busy={isLoading}
+            onClick={() => onSelect(tier, ctaState)}
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
+                Opening secure checkout…
+              </>
+            ) : (
+              <>
+                {ctaState === 'active' && <Check className="h-4 w-4" aria-hidden="true" />}
+                {ctaLabel(tier, ctaState, plan.name, upgradeDifference)}
+                {!isStatic && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+              </>
+            )}
+          </button>
+        )}
         {activeNote && <p className={`mt-2 text-center text-xs ${textMuted}`}>{activeNote}</p>}
       </div>
     </article>

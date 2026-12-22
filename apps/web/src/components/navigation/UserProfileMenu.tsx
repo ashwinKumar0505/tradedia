@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { useTrading } from '../../context/TradingContext';
-import { ChevronDown, Crown } from 'lucide-react';
+import { ChevronDown, Crown, X } from 'lucide-react';
 import { navigate } from '../../lib/navigation';
+import { DEFAULT_TRIAL_UPFRONT_INR } from '../../lib/subscription';
 import { useAdminClaimStatus } from '../../lib/useAdminClaimStatus';
+import { formatINR, isClientTrialEligible } from '../../utils/pricing';
+import { useHeaderTrialDismissed } from './headerTrialDismiss';
 import { UserProfileDropdown } from './UserProfileDropdown';
 
 export const UserProfileMenu: React.FC = () => {
@@ -13,12 +16,14 @@ export const UserProfileMenu: React.FC = () => {
     planConfig,
     openAuthModal,
     openUpgradeModal,
+    openRazorpayCheckout,
     logOutUser,
     setCurrentTab,
     setIsWalletModalOpen,
   } = useTrading();
   const [isOpen, setIsOpen] = useState(false);
   const isAdmin = useAdminClaimStatus(Boolean(user));
+  const { dismissed: headerTrialDismissed, dismiss: dismissHeaderTrial } = useHeaderTrialDismissed(user?.uid);
 
   const initials = user?.name
     ? user.name
@@ -51,16 +56,56 @@ export const UserProfileMenu: React.FC = () => {
     );
   }
 
-  const tierBadgeClass =
-    subscriptionTier === 'advanced'
+  const isTrialing = user.subscriptionStatus === 'trialing' && subscriptionTier === 'advanced';
+  const trialEligible = isClientTrialEligible({
+    isLoggedIn: true,
+    subscriptionTier,
+    trialUsedAt: user.trialUsedAt,
+    trialStartedAt: user.trialStartedAt,
+    trialConvertedAt: user.trialConvertedAt,
+    razorpaySubscriptionId: user.razorpaySubscriptionId,
+  });
+
+  const tierBadgeClass = isTrialing
+    ? 'bg-violet-500/20 text-violet-700 dark:text-violet-300 border-violet-500/40'
+    : subscriptionTier === 'advanced'
       ? 'bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-400/40'
       : subscriptionTier === 'beginner'
-      ? 'bg-[#00D09C]/20 text-[#008F6B] dark:text-[#00D09C] border-[#00D09C]/40'
-      : 'bg-slate-200 dark:bg-[#1C3027] text-slate-600 dark:text-[#9AB0A5] border-transparent';
+        ? 'bg-[#00D09C]/20 text-[#008F6B] dark:text-[#00D09C] border-[#00D09C]/40'
+        : 'bg-slate-200 dark:bg-[#1C3027] text-slate-600 dark:text-[#9AB0A5] border-transparent';
 
   return (
     <div className="relative shrink-0 flex items-center gap-1.5 sm:gap-2">
-      {subscriptionTier !== 'advanced' && (
+      {subscriptionTier !== 'advanced' && trialEligible && !headerTrialDismissed && (
+        <div className="hidden min-[360px]:inline-flex items-center rounded-full border border-amber-500/50 bg-amber-400/15 dark:border-amber-400/45 dark:bg-amber-400/12 shrink-0 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => openRazorpayCheckout('advanced', 'monthly', { startTrial: true })}
+            className="inline-flex items-center gap-1 sm:gap-1.5 pl-2.5 pr-1.5 sm:pl-3 sm:pr-2 py-1 sm:py-1.5 font-bold text-[11px] text-amber-900 hover:bg-amber-400/20 dark:text-amber-300 dark:hover:bg-amber-400/20 transition-colors cursor-pointer whitespace-nowrap"
+            title={`Start 7-Day Advanced Trial for ${formatINR(DEFAULT_TRIAL_UPFRONT_INR)}`}
+          >
+            <Crown className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+            <span className="min-[420px]:hidden">Try {formatINR(DEFAULT_TRIAL_UPFRONT_INR)}</span>
+            <span className="hidden min-[420px]:inline 2xl:hidden">
+              Try Trial · {formatINR(DEFAULT_TRIAL_UPFRONT_INR)}
+            </span>
+            <span className="hidden 2xl:inline">
+              Try 7-Day Trial · {formatINR(DEFAULT_TRIAL_UPFRONT_INR)}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={dismissHeaderTrial}
+            aria-label="Dismiss trial offer"
+            title="Dismiss"
+            className="inline-flex items-center justify-center border-l border-amber-500/30 dark:border-amber-400/25 pl-1 pr-1.5 py-1 sm:py-1.5 text-amber-800/75 hover:bg-amber-400/25 hover:text-amber-950 dark:text-amber-300/75 dark:hover:bg-amber-400/25 dark:hover:text-amber-100 transition-colors cursor-pointer"
+          >
+            <X className="w-3 h-3" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      {subscriptionTier !== 'advanced' && !trialEligible && (
         <button
           type="button"
           onClick={() =>
@@ -69,9 +114,9 @@ export const UserProfileMenu: React.FC = () => {
               featureName: 'Upgrade Your Tradedia Membership',
             })
           }
-          className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#00B386] to-[#00D09C] text-[#04261C] font-extrabold text-[11px] shadow-xs hover:opacity-95 transition-opacity cursor-pointer whitespace-nowrap"
+          className="hidden xl:inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 bg-gradient-to-r from-[#00B386] to-[#00D09C] text-[#04261C] font-extrabold text-[11px] shadow-xs hover:opacity-95 transition-opacity cursor-pointer whitespace-nowrap shrink-0"
         >
-          <Crown className="w-3.5 h-3.5" aria-hidden="true" />
+          <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>{subscriptionTier === 'free' ? 'Upgrade' : 'Get Advanced'}</span>
         </button>
       )}
@@ -94,7 +139,7 @@ export const UserProfileMenu: React.FC = () => {
               {user.name}
             </span>
             <span className={`text-[9px] font-black uppercase px-1.5 py-0.2 rounded border ${tierBadgeClass}`}>
-              {subscriptionTier}
+              {isTrialing ? 'trial' : subscriptionTier}
             </span>
           </div>
           <span className="text-[10px] font-mono font-bold text-[#00B386] dark:text-[#00D09C] whitespace-nowrap">
@@ -111,8 +156,10 @@ export const UserProfileMenu: React.FC = () => {
           planConfig={planConfig}
           subscriptionTier={subscriptionTier}
           tierBadgeClass={tierBadgeClass}
+          trialEligible={trialEligible}
           isAdmin={isAdmin}
           onClose={() => setIsOpen(false)}
+          onStartTrial={() => openRazorpayCheckout('advanced', 'monthly', { startTrial: true })}
           onOpenWallet={() => setIsWalletModalOpen(true)}
           onOpenReports={() => {
             setCurrentTab('reports');

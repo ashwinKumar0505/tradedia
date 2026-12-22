@@ -90,8 +90,8 @@ export function useQuizActions(options: Options) {
         featureName: `Guess the Chart — ${selectedMode === 'survival' ? 'Survival' : 'Cash Challenge'} Mode`,
         featureDescription:
           selectedMode === 'survival'
-            ? '3-Lives Survival Mode is unlocked on the Beginner (₹299/mo) and Advanced (₹699/mo) packages.'
-            : '10-Round Cash Challenge Tournament is exclusive to the Advanced Package (₹699/mo).',
+            ? '3-Lives Survival Mode is unlocked on the Beginner (₹249/mo) and Advanced (₹599/mo) packages.'
+            : '10-Round Cash Challenge Tournament is exclusive to the Advanced Package (₹599/mo · 7-day trial at ₹9).',
       });
       return;
     }
@@ -101,8 +101,8 @@ export function useQuizActions(options: Options) {
         featureName: `${selectedDifficulty} Chart Difficulty`,
         featureDescription:
           selectedDifficulty === 'Intermediate'
-            ? 'Intermediate chart setups require the Beginner (₹299/mo) or Advanced (₹699/mo) package.'
-            : 'Advanced & Mixed chart setups require the Advanced Package (₹699/mo).',
+            ? 'Intermediate chart setups require the Beginner (₹249/mo) or Advanced (₹599/mo) package.'
+            : 'Advanced & Mixed chart setups require the Advanced Package (₹599/mo · 7-day trial at ₹9).',
       });
       return;
     }

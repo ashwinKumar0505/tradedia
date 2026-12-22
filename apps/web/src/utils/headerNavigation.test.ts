@@ -5,8 +5,13 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MobilePageHeader } from '../components/common/MobilePageHeader';
+import { BeginnerTrialNudge } from '../components/checkout/BeginnerTrialNudge';
 import { HeaderFrame } from '../components/navigation/HeaderFrame';
 import { UserProfileDropdown } from '../components/navigation/UserProfileDropdown';
+import { WorkspaceMobileMenu } from '../components/navigation/WorkspaceMobileMenu';
+import { WelcomeTrialModalView } from '../components/WelcomeTrialModal';
+import { Dialog } from '../components/ui/dialog';
+import PremiumFeatureGate from '../features/screener/components/PremiumFeatureGate.jsx';
 import { SUBSCRIPTION_PLANS } from '../lib/subscription';
 
 const NAV_LINKS = [
@@ -48,8 +53,8 @@ test('HeaderFrame renders single-row centered desktop grid, crawlable SEO anchor
 
   // Single-row layout — no legacy second-row horizontal scroll strip
   assert.ok(!closedHtml.includes('overflow-x-auto no-scrollbar'));
-  // Centered 3-column grid on desktop (lg+)
-  assert.ok(closedHtml.includes('lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'));
+  // Centered non-overlapping 3-column grid on desktop (outer tracks never shrink below max-content)
+  assert.ok(closedHtml.includes('lg:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)]'));
   assert.ok(closedHtml.includes('lg:justify-self-center'));
   assert.ok(closedHtml.includes('lg:justify-self-end'));
   // Accessible hamburger menu button on < lg
@@ -167,4 +172,100 @@ test('MobilePageHeader renders mobile-only sticky title bars for Paper Trading a
   assert.ok(tradingWorkspace.includes('title="Paper Trading"'));
   assert.ok(tradingWorkspace.includes('overflow-x-clip'));
   assert.ok(learnPage.includes('title="Learn Chart Patterns"'));
+});
+
+test('Dismissible mobile drawer CTA, profile dropdown, welcome modal, Beginner checkout nudge, and clean screener gate render accurately', () => {
+  const mobileDrawerTrialHtml = renderToStaticMarkup(
+    React.createElement(WorkspaceMobileMenu, {
+      modes: [
+        { href: '/trade', label: 'Paper Trading', icon: () => null, active: true },
+        { href: '/pricing', label: 'Pricing', icon: () => null, active: false },
+      ],
+      isSignedIn: true,
+      trialEligible: true,
+      onClose: () => {},
+      onStartTrial: () => {},
+      onDismissTrial: () => {},
+      onOpenAuth: () => {},
+    })
+  );
+  assert.ok(mobileDrawerTrialHtml.includes('Try 7-Day Trial · ₹9'));
+  assert.ok(mobileDrawerTrialHtml.includes('Try ₹9'));
+  assert.ok(mobileDrawerTrialHtml.includes('aria-label="Dismiss trial offer"'));
+
+  const mobileDrawerPaidHtml = renderToStaticMarkup(
+    React.createElement(WorkspaceMobileMenu, {
+      modes: [{ href: '/trade', label: 'Paper Trading', icon: () => null, active: true }],
+      isSignedIn: true,
+      trialEligible: false,
+      onClose: () => {},
+      onStartTrial: () => {},
+      onOpenAuth: () => {},
+    })
+  );
+  assert.ok(!mobileDrawerPaidHtml.includes('Try 7-Day Trial'));
+
+  const dropdownTrialHtml = renderToStaticMarkup(
+    React.createElement(UserProfileDropdown, {
+      user: {
+        name: 'Aarav Sharma',
+        email: 'aarav@example.com',
+        uid: 'u1',
+        authProvider: 'email',
+        initialCash: 100000,
+        createdAt: 1700000000000,
+      },
+      balance: 100000,
+      planConfig: SUBSCRIPTION_PLANS.free,
+      subscriptionTier: 'free',
+      tierBadgeClass: 'bg-slate-200',
+      trialEligible: true,
+      onClose: () => {},
+      onStartTrial: () => {},
+      onOpenWallet: () => {},
+      onLogOut: () => {},
+    })
+  );
+  assert.ok(dropdownTrialHtml.includes('Try 7-Day Trial'));
+  assert.ok(dropdownTrialHtml.includes('₹9'));
+
+  const welcomeHtml = renderToStaticMarkup(
+    React.createElement(
+      Dialog,
+      { open: true },
+      React.createElement(WelcomeTrialModalView, {
+        userName: 'Ashwin Kumar',
+        onStartTrial: () => {},
+        onContinueFree: () => {},
+      })
+    )
+  );
+  assert.ok(welcomeHtml.includes('Welcome, Ashwin'));
+  assert.ok(welcomeHtml.includes('Start 7-Day Trial · ₹9'));
+  assert.ok(welcomeHtml.includes('Continue Free with ₹1,00,000 Starter'));
+  assert.ok(welcomeHtml.includes('₹599/mo'));
+
+  const beginnerNudgeHtml = renderToStaticMarkup(
+    React.createElement(BeginnerTrialNudge, {
+      onSwitchToTrial: () => {},
+      onDismiss: () => {},
+    })
+  );
+  assert.ok(beginnerNudgeHtml.includes('Try full Advanced for 7 days at ₹9 instead?'));
+  assert.ok(beginnerNudgeHtml.includes('Switch to 7-Day Trial · ₹9'));
+  assert.ok(beginnerNudgeHtml.includes('₹599/mo'));
+  assert.ok(beginnerNudgeHtml.includes('aria-label="Dismiss trial suggestion"'));
+
+  const GateCmp = PremiumFeatureGate as unknown as React.ComponentType<Record<string, unknown>>;
+  const screenerGateHtml = renderToStaticMarkup(
+    React.createElement(GateCmp, {
+      requiredTier: 'beginner',
+      title: 'Unlock 24 More Swing Setups',
+      description: 'Upgrade to Beginner Package for up to 15 setups.',
+      benefits: ['Up to 15 setups', '₹10,00,000 capital'],
+    })
+  );
+  assert.ok(screenerGateHtml.includes('Upgrade to Beginner'));
+  assert.ok(screenerGateHtml.includes('Beginner · ₹249/mo'));
+  assert.ok(!screenerGateHtml.includes('Try 7-Day Trial'));
 });

@@ -1,8 +1,19 @@
 import React from 'react';
-import { ArrowRight, Crown, Receipt, RefreshCw } from 'lucide-react';
-import type { SubscriptionPlanConfig, SubscriptionTier } from '../../lib/subscription';
+import { ArrowRight, Crown, Receipt, RefreshCw, Sparkles } from 'lucide-react';
+import {
+  DEFAULT_TRIAL_DURATION_DAYS,
+  DEFAULT_TRIAL_UPFRONT_INR,
+  type SubscriptionPlanConfig,
+  type SubscriptionTier,
+} from '../../lib/subscription';
 import { navigate } from '../../lib/navigation';
 import type { UserProfile } from '../../types/market';
+import {
+  formatBillingCycleLabel,
+  formatINR,
+  isClientTrialEligible,
+  type PaidBillingCycle,
+} from '../../utils/pricing';
 import { formatProfileDate, getSubscriptionStatusDisplay } from '../../utils/profileBilling';
 import { Button } from '../ui/button';
 
@@ -10,7 +21,11 @@ interface ProfileSubscriptionCardProps {
   user: UserProfile;
   subscriptionTier: SubscriptionTier;
   planConfig: SubscriptionPlanConfig;
-  onUpgradeOrRenew: (tier: 'beginner' | 'advanced', cycle: 'monthly' | 'yearly') => void;
+  onUpgradeOrRenew: (
+    tier: 'beginner' | 'advanced',
+    cycle: PaidBillingCycle,
+    opts?: { startTrial?: boolean }
+  ) => void;
   onOpenCancelModal: () => void;
   onOpenBillingHistory: () => void;
 }
@@ -24,10 +39,20 @@ export const ProfileSubscriptionCard: React.FC<ProfileSubscriptionCardProps> = (
   onOpenBillingHistory,
 }) => {
   const billingCycle = user.subscriptionBillingCycle || 'free';
-  const renewCycle = billingCycle === 'yearly' ? 'yearly' : 'monthly';
+  const renewCycle: PaidBillingCycle =
+    billingCycle === 'yearly' ? 'yearly' : billingCycle === 'quarterly' ? 'quarterly' : 'monthly';
   const isPaid = subscriptionTier !== 'free';
+  const isTrialing = user.subscriptionStatus === 'trialing' && isPaid;
   const isCancelled = user.subscriptionStatus === 'cancelled';
   const nextUpgradeTier = subscriptionTier === 'free' ? 'beginner' : 'advanced';
+  const trialEligible = isClientTrialEligible({
+    isLoggedIn: true,
+    subscriptionTier,
+    trialUsedAt: user.trialUsedAt,
+    trialStartedAt: user.trialStartedAt,
+    trialConvertedAt: user.trialConvertedAt,
+    razorpaySubscriptionId: user.razorpaySubscriptionId,
+  });
 
   const statusDisplay = getSubscriptionStatusDisplay({
     tier: subscriptionTier,
@@ -37,11 +62,13 @@ export const ProfileSubscriptionCard: React.FC<ProfileSubscriptionCardProps> = (
   });
 
   const badgeToneClass =
-    statusDisplay.tone === 'amber'
-      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
-      : statusDisplay.tone === 'muted'
-      ? 'bg-slate-500/15 text-slate-600 dark:text-slate-300'
-      : 'bg-[#10B981]/15 text-[#008F6B] dark:text-emerald-400';
+    statusDisplay.tone === 'violet'
+      ? 'bg-violet-500/15 text-violet-700 dark:text-violet-300'
+      : statusDisplay.tone === 'amber'
+        ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
+        : statusDisplay.tone === 'muted'
+          ? 'bg-slate-500/15 text-slate-600 dark:text-slate-300'
+          : 'bg-[#10B981]/15 text-[#008F6B] dark:text-emerald-400';
 
   return (
     <section className="min-w-0 rounded-2xl border border-emerald-900/15 dark:border-[#1E2F28] bg-white dark:bg-[#111C17] p-6 flex flex-col justify-between gap-6 transition-colors">
@@ -68,13 +95,23 @@ export const ProfileSubscriptionCard: React.FC<ProfileSubscriptionCardProps> = (
         <dl className="divide-y divide-emerald-900/10 dark:divide-[#1E2F28] border-t border-emerald-900/10 dark:border-[#1E2F28] text-sm">
           <div className="py-2.5 flex items-center justify-between gap-4">
             <dt className="text-[#4E655A] dark:text-[#A3B8AE] shrink-0">Billing Cycle</dt>
-            <dd className="font-medium text-[#15241D] dark:text-white capitalize">
-              {isPaid ? billingCycle : 'Free forever'}
+            <dd className="font-medium text-[#15241D] dark:text-white">
+              {isTrialing
+                ? `${DEFAULT_TRIAL_DURATION_DAYS}-Day Trial → Monthly`
+                : isPaid
+                  ? formatBillingCycleLabel(billingCycle)
+                  : 'Free forever'}
             </dd>
           </div>
           <div className="py-2.5 flex items-center justify-between gap-4">
             <dt className="text-[#4E655A] dark:text-[#A3B8AE] shrink-0">
-              {isPaid ? (isCancelled ? 'Active Until' : 'Next Renewal') : 'Validity'}
+              {isTrialing
+                ? 'Trial Ends & Auto-Renews'
+                : isPaid
+                  ? isCancelled
+                    ? 'Active Until'
+                    : 'Next Renewal'
+                  : 'Validity'}
             </dt>
             <dd className="font-medium text-[#15241D] dark:text-white">
               {isPaid ? formatProfileDate(user.subscriptionExpiresAt) : 'No expiry'}
@@ -109,6 +146,18 @@ export const ProfileSubscriptionCard: React.FC<ProfileSubscriptionCardProps> = (
             </>
           ) : (
             <>
+              {trialEligible && (
+                <button
+                  type="button"
+                  onClick={() => onUpgradeOrRenew('advanced', 'monthly', { startTrial: true })}
+                  className="w-full h-10 px-4 rounded-lg inline-flex items-center justify-center gap-2 whitespace-nowrap bg-amber-400 hover:bg-amber-300 text-[#1F1502] text-sm font-bold cursor-pointer transition-colors"
+                >
+                  <Sparkles className="w-4 h-4 shrink-0" />
+                  <span>
+                    Start {DEFAULT_TRIAL_DURATION_DAYS}-Day Advanced Trial ({formatINR(DEFAULT_TRIAL_UPFRONT_INR)})
+                  </span>
+                </button>
+              )}
               {subscriptionTier !== 'advanced' && (
                 <Button
                   type="button"
@@ -147,7 +196,7 @@ export const ProfileSubscriptionCard: React.FC<ProfileSubscriptionCardProps> = (
               onClick={onOpenCancelModal}
               className="text-xs font-medium text-rose-500/85 hover:text-rose-400 transition-colors cursor-pointer"
             >
-              Cancel Subscription
+              {isTrialing ? 'Cancel Trial' : 'Cancel Subscription'}
             </button>
           )}
         </div>

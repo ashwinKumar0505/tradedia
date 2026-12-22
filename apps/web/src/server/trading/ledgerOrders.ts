@@ -4,6 +4,7 @@ import type { PlaceOrderInput, Stock, WalletTransaction } from '../../types/mark
 import { getIndianMarketStatus, type MarketCalendarConfig } from '../../utils/marketHours';
 import { cancelOrder, migrateLegacyPaperState, submitOrder, type OrderBookState } from '../../utils/orderEngine';
 import { resolveAuthoritativeUserTier, validateTradingOrderEntitlement } from '../entitlements/entitlementService';
+import { reconcileTrialExpiryIfNeeded } from '../payments/trialLifecycle';
 import { recordCommittedPaperTradeExecution } from '../activity/paperTradeTracker';
 import type { DurableStore, DurableTradingLedger } from '../storage/durableStore';
 import { defaultStore } from '../storage/durableStore';
@@ -108,6 +109,7 @@ export async function submitAuthoritativeOrder(params: {
   const symbol = input.symbol.trim().toUpperCase();
   const marketStatus = getIndianMarketStatus(now, params.calendar);
   const user = store.getState().users[params.userId];
+  reconcileTrialExpiryIfNeeded(user, store, now);
   const entitlement = validateTradingOrderEntitlement({
     user,
     product: input.product,

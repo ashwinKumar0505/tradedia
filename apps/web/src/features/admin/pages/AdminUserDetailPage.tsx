@@ -15,8 +15,10 @@ import {
   formatIstDateTime,
   formatPackageLabel,
   formatStatusLabel,
+  formatTrialStatusLabel,
   getPackageBadgeClass,
   getSubscriptionStatusBadgeClass,
+  getTrialStatusBadgeClass,
 } from '../utils/adminFormatters';
 
 const DetailRow: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
@@ -167,6 +169,38 @@ export const AdminUserDetailPage: React.FC<AdminUserDetailPageProps> = ({ userId
                   label="Auto-Renewal"
                   value={data.subscription.autoRenew ? 'Enabled' : 'Disabled'}
                 />
+                <DetailRow
+                  label="7-Day Trial Status"
+                  value={
+                    data.subscription.trialStatus !== 'none' ? (
+                      <span
+                        className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${getTrialStatusBadgeClass(data.subscription.trialStatus)}`}
+                      >
+                        {formatTrialStatusLabel(data.subscription.trialStatus)}
+                      </span>
+                    ) : (
+                      'Not used'
+                    )
+                  }
+                />
+                {data.subscription.trialStartedAt && (
+                  <DetailRow
+                    label="Trial Window"
+                    value={`${formatIstDateTime(data.subscription.trialStartedAt)} → ${formatIstDateTime(data.subscription.trialEndsAt)}`}
+                  />
+                )}
+                {data.subscription.trialConvertedAt && (
+                  <DetailRow
+                    label="Trial Converted At"
+                    value={formatIstDateTime(data.subscription.trialConvertedAt)}
+                  />
+                )}
+                {data.subscription.trialPortfolioResetPending && (
+                  <DetailRow
+                    label="Post-Trial Portfolio Reset"
+                    value={<span className="text-amber-600 dark:text-amber-300">Pending user action (₹50L → ₹1L)</span>}
+                  />
+                )}
               </dl>
             </Card>
           </div>

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTrading } from '../../../context/TradingContext';
+import { SUBSCRIPTION_PLANS } from '../../../lib/subscription';
 import { Exchange, MarketDepthItem, OrderAction, OrderProduct, OrderType } from '../../../types/market';
 import { calculateCharges } from '../../../utils/charges';
 import { getISTParts, INTRADAY_SQUARE_OFF_MIN } from '../../../utils/marketHours';
@@ -119,14 +120,16 @@ export function useOrderTicket({
 
   const switchType = (t: OrderType) => {
     if (!planConfig.allowedOrderTypes.includes(t)) {
-      const reqTier = t === 'LIMIT' ? 'beginner' : 'advanced';
+      const reqTier = SUBSCRIPTION_PLANS.beginner.allowedOrderTypes.includes(t)
+        ? 'beginner'
+        : 'advanced';
       openUpgradeModal({
         requiredTier: reqTier,
         featureName: `${ORDER_TYPE_LABEL[t]} Order Type`,
         featureDescription:
           t === 'LIMIT'
-            ? 'Limit orders are unlocked on the Beginner Package (₹299/mo) and Advanced Package (₹699/mo).'
-            : 'Stop-Loss (SL) and Stop-Loss Market (SL-M) orders are exclusive to the Advanced Package (₹699/mo).',
+            ? 'Limit orders are unlocked on the Beginner Package (₹249/mo) and Advanced Package (₹599/mo · 7-day trial at ₹9).'
+            : 'Stop-Loss (SL) and Stop-Loss Market (SL-M) orders are unlocked on the Beginner Package (₹249/mo) and Advanced Package (₹599/mo · 7-day trial at ₹9).',
       });
       setShowTypes(false);
       return;

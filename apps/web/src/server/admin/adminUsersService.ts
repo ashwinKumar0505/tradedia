@@ -4,6 +4,7 @@ import type {
   AdminDateRange,
   AdminSortDir,
   AdminTradingFilter,
+  AdminTrialFilter,
   AdminUserSortBy,
   AdminUsersListResponse,
   CanonicalUserSummary,
@@ -16,6 +17,7 @@ export interface AdminUsersQueryParams {
   q: string;
   packageFilter: 'all' | SubscriptionTier;
   statusFilter: 'all' | SubscriptionStatusValue;
+  trialFilter: AdminTrialFilter;
   registeredRange: AdminDateRange;
   activeRange: AdminDateRange;
   tradingFilter: AdminTradingFilter;
@@ -26,7 +28,8 @@ export interface AdminUsersQueryParams {
 }
 
 const VALID_PACKAGES = new Set(['all', 'free', 'beginner', 'advanced']);
-const VALID_STATUSES = new Set(['all', 'active', 'expired', 'cancelled', 'past_due', 'halted']);
+const VALID_STATUSES = new Set(['all', 'active', 'trialing', 'expired', 'cancelled', 'past_due', 'halted']);
+const VALID_TRIAL_FILTERS = new Set(['all', 'active_trial', 'any_trial', 'converted', 'expired_trial']);
 const VALID_DATE_RANGES = new Set(['all', 'today', '7d', '30d']);
 const VALID_TRADING_FILTERS = new Set(['all', 'with_first_trade', 'traded_7d', 'traded_30d']);
 const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/g;
@@ -39,6 +42,7 @@ export function parseAdminUsersQuery(raw: Record<string, unknown>): AdminUsersQu
   const q = readStr(raw.q).slice(0, 100);
   const pkgRaw = readStr(raw.package).toLowerCase();
   const statusRaw = readStr(raw.status).toLowerCase();
+  const trialRaw = readStr(raw.trialFilter).toLowerCase();
   const regRaw = readStr(raw.registeredRange).toLowerCase();
   const actRaw = readStr(raw.activeRange).toLowerCase();
   const tradeRaw = readStr(raw.tradingFilter).toLowerCase();
@@ -51,6 +55,7 @@ export function parseAdminUsersQuery(raw: Record<string, unknown>): AdminUsersQu
     q,
     packageFilter: (VALID_PACKAGES.has(pkgRaw) ? pkgRaw : 'all') as AdminUsersQueryParams['packageFilter'],
     statusFilter: (VALID_STATUSES.has(statusRaw) ? statusRaw : 'all') as AdminUsersQueryParams['statusFilter'],
+    trialFilter: (VALID_TRIAL_FILTERS.has(trialRaw) ? trialRaw : 'all') as AdminTrialFilter,
     registeredRange: (VALID_DATE_RANGES.has(regRaw) ? regRaw : 'all') as AdminDateRange,
     activeRange: (VALID_DATE_RANGES.has(actRaw) ? actRaw : 'all') as AdminDateRange,
     tradingFilter: (VALID_TRADING_FILTERS.has(tradeRaw) ? tradeRaw : 'all') as AdminTradingFilter,
@@ -76,6 +81,18 @@ function matchesFilters(
     return false;
   }
   if (query.statusFilter !== 'all' && user.subscriptionStatus !== query.statusFilter) {
+    return false;
+  }
+  if (query.trialFilter === 'active_trial' && !user.isOnTrial) {
+    return false;
+  }
+  if (query.trialFilter === 'any_trial' && user.trialStatus === 'none') {
+    return false;
+  }
+  if (query.trialFilter === 'converted' && user.trialStatus !== 'trial_converted') {
+    return false;
+  }
+  if (query.trialFilter === 'expired_trial' && user.trialStatus !== 'trial_expired') {
     return false;
   }
   if (bounds.regStartMs !== null && user.createdAt < bounds.regStartMs) {
@@ -134,11 +151,11 @@ export function filterAndSortCanonicalUsers(
   query: AdminUsersQueryParams,
   now = Date.now()
 ): {
-  summary: { all: number; free: number; beginner: number; advanced: number };
+  summary: { all: number; free: number; beginner: number; advanced: number; trialing: number };
   matched: CanonicalUserSummary[];
 } {
   const canonicalAccounts = resolveCanonicalUserAccounts(store, now);
-  const summary = { all: 0, free: 0, beginner: 0, advanced: 0 };
+  const summary = { all: 0, free: 0, beginner: 0, advanced: 0, trialing: 0 };
   const matched: CanonicalUserSummary[] = [];
   const needleLower = query.q.toLowerCase();
   const bounds = {
@@ -151,6 +168,7 @@ export function filterAndSortCanonicalUsers(
   for (const rawAccount of canonicalAccounts) {
     const item = toCanonicalUserSummary(rawAccount, now);
     summary.all += 1;
+    if (item.isOnTrial) summary.trialing += 1;
     if (item.effectivePackage === 'advanced') summary.advanced += 1;
     else if (item.effectivePackage === 'beginner') summary.beginner += 1;
     else summary.free += 1;
@@ -190,6 +208,9 @@ export function queryAdminUsersPage(
       effectivePackage: u.effectivePackage,
       subscriptionStatus: u.subscriptionStatus,
       subscriptionExpiresAt: u.subscriptionExpiresAt,
+      isOnTrial: u.isOnTrial,
+      trialStatus: u.trialStatus,
+      trialEndsAt: u.trialEndsAt,
       createdAt: u.createdAt,
       lastActiveAt: u.lastActiveAt,
     })),

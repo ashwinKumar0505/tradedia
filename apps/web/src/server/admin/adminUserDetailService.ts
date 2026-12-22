@@ -132,6 +132,13 @@ export async function getAdminUserDetail(params: {
       billingCycle: summary.subscriptionBillingCycle,
       expiresAt: summary.subscriptionExpiresAt,
       autoRenew: summary.subscriptionAutoPay,
+      isOnTrial: summary.isOnTrial,
+      trialStatus: summary.trialStatus,
+      trialStartedAt: summary.trialStartedAt,
+      trialEndsAt: summary.trialEndsAt,
+      trialConvertedAt: summary.trialConvertedAt,
+      trialUpfrontAmountINR: summary.trialUpfrontAmountINR,
+      trialPortfolioResetPending: summary.trialPortfolioResetPending,
       billingHistory: rawBilling.map((item) => ({
         id: item.id,
         planName: item.planName,

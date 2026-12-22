@@ -14,12 +14,11 @@ export function useLandingPage() {
     stocks,
     setCurrentTab,
     openAuthModal,
-    subscriptionTier,
   } = useTrading();
 
   // FAQ Accordion State
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-  const [billingCycle, setBillingCycle] = useState<PaidBillingCycle>('yearly');
+  const [billingCycle, setBillingCycle] = useState<PaidBillingCycle>('monthly');
 
   const handleGetStarted = () => {
     if (user) {

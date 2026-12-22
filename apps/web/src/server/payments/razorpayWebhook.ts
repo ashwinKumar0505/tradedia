@@ -1,9 +1,11 @@
 import crypto from 'crypto';
-import type { BillingCycle, SubscriptionTier } from '../../lib/subscription';
+import { SUBSCRIPTION_PLANS, type BillingCycle, type SubscriptionTier } from '../../lib/subscription';
+import { getCycleDurationMs } from '../../utils/pricing';
 import type { DurableStore } from '../storage/durableStore';
 import { defaultStore } from '../storage/durableStore';
 import { creditLedgerOnPlanUpgrade } from '../trading/tradingLedger';
 import { verifyHmacSignature } from './razorpayConfig';
+import { activateUserTrial, reconcileTrialExpiryIfNeeded } from './trialLifecycle';
 
 export async function processRazorpayWebhook(params: {
   rawBody: Buffer | undefined;
@@ -94,6 +96,8 @@ export async function processRazorpayWebhook(params: {
     }
 
     const currentEndMs = typeof subEntity?.current_end === 'number' ? subEntity.current_end * 1000 : null;
+    const startAtMs = typeof subEntity?.start_at === 'number' ? subEntity.start_at * 1000 : null;
+    const isTrialSub = Boolean(intent?.isTrial || notes.isTrial === 'true');
     const targetTier =
       intent?.tier ||
       (notes.tier === 'advanced' ? 'advanced' : notes.tier === 'beginner' ? 'beginner' : user.subscriptionTier);
@@ -104,60 +108,116 @@ export async function processRazorpayWebhook(params: {
         intent.razorpayPaymentId = paymentId;
         intent.verifiedAt = now;
         state.processedPayments[paymentId] = { intentId: intent.intentId, userId, verifiedAt: now };
-        const cycleMs = intent.billingCycle === 'yearly' ? 365 * 86400000 : 30 * 86400000;
-        user.subscriptionTier = intent.tier as SubscriptionTier;
-        user.subscriptionBillingCycle = intent.billingCycle as BillingCycle;
-        user.subscriptionStatus = 'active';
-        user.subscriptionExpiresAt = currentEndMs || now + cycleMs;
-        user.subscriptionUpdatedAt = now;
-        user.razorpayPaymentId = paymentId;
-        creditLedgerOnPlanUpgrade(userId, intent.tier as SubscriptionTier, store, now);
+        if (intent.isTrial) {
+          activateUserTrial({ user, intent, subscriptionId: subId || intent.intentId, paymentId, store, now });
+        } else {
+          const cycleMs = getCycleDurationMs(intent.billingCycle);
+          if (user.trialUsedAt && !user.trialConvertedAt && intent.tier === 'advanced') {
+            user.trialConvertedAt = now;
+          }
+          user.subscriptionTier = intent.tier as SubscriptionTier;
+          user.subscriptionBillingCycle = intent.billingCycle as BillingCycle;
+          user.subscriptionStatus = 'active';
+          user.subscriptionExpiresAt = currentEndMs || now + cycleMs;
+          user.subscriptionUpdatedAt = now;
+          user.trialPortfolioResetPending = false;
+          user.razorpayPaymentId = paymentId;
+          creditLedgerOnPlanUpgrade(userId, intent.tier as SubscriptionTier, store, now);
+        }
       }
     } else if (event === 'payment.failed') {
       if (intent && intent.status === 'created') intent.status = 'failed';
+      reconcileTrialExpiryIfNeeded(user, store, now);
+    } else if (event === 'subscription.authenticated' && !isOlderSubscriptionEvent) {
+      if (isTrialSub) {
+        if (intent && intent.status === 'created') {
+          intent.status = 'verified';
+          intent.verifiedAt = now;
+          if (paymentId) intent.razorpayPaymentId = paymentId;
+        }
+        activateUserTrial({
+          user, intent, subscriptionId: subId || undefined, paymentId: paymentId || undefined,
+          trialEndsAt: intent?.trialEndsAt ?? (startAtMs && startAtMs > now ? startAtMs : undefined),
+          store, now,
+        });
+      }
     } else if (event === 'subscription.activated' && !isOlderSubscriptionEvent) {
       if (targetTier === 'beginner' || targetTier === 'advanced') {
+        if (user.subscriptionStatus === 'trialing' || (user.trialUsedAt && !user.trialConvertedAt)) {
+          user.trialConvertedAt = now;
+        }
         user.subscriptionTier = targetTier;
         user.subscriptionStatus = 'active';
         user.subscriptionAutoPay = true;
+        user.trialPortfolioResetPending = false;
         if (currentEndMs) user.subscriptionExpiresAt = currentEndMs;
         user.subscriptionUpdatedAt = now;
         creditLedgerOnPlanUpgrade(userId, targetTier, store, now);
       }
     } else if ((event === 'subscription.charged' || event === 'subscription.renewed') && !isOlderSubscriptionEvent) {
       if (targetTier === 'beginner' || targetTier === 'advanced') user.subscriptionTier = targetTier;
+      if (user.subscriptionStatus === 'trialing' || (user.trialUsedAt && !user.trialConvertedAt)) {
+        user.trialConvertedAt = now;
+      }
       user.subscriptionStatus = 'active';
-      const fallbackCycleMs = user.subscriptionBillingCycle === 'yearly' ? 365 * 86400000 : 30 * 86400000;
+      user.subscriptionAutoPay = true;
+      user.trialPortfolioResetPending = false;
+      const fallbackCycleMs = getCycleDurationMs(user.subscriptionBillingCycle || 'monthly') || 30 * 86400000;
       user.subscriptionExpiresAt = currentEndMs || Math.max(now, user.subscriptionExpiresAt || now) + fallbackCycleMs;
       user.subscriptionUpdatedAt = now;
-      if (paymentId) user.razorpayPaymentId = paymentId;
+      if (paymentId) {
+        user.razorpayPaymentId = paymentId;
+        const paidAmountPaise = typeof payEntity?.amount === 'number' ? payEntity.amount : null;
+        if (!state.billingHistory[userId]) state.billingHistory[userId] = [];
+        const hasBill = state.billingHistory[userId].some((b) => b.paymentId === paymentId || b.id === paymentId);
+        if (!hasBill && (targetTier === 'beginner' || targetTier === 'advanced')) {
+          const planName = SUBSCRIPTION_PLANS[targetTier].name;
+          const amountINR =
+            paidAmountPaise !== null
+              ? paidAmountPaise / 100
+              : SUBSCRIPTION_PLANS[targetTier].monthlyPrice;
+          state.billingHistory[userId].unshift({
+            id: paymentId, userId, paymentId, orderId: orderId || subId || null,
+            subscriptionId: subId || null, planName, tier: targetTier,
+            billingCycle: user.subscriptionBillingCycle || 'monthly',
+            amountINR, currency: 'INR', status: 'captured', createdAt: now,
+            receiptUrl: null, description: `${planName} recurring charge`,
+          });
+        }
+      }
     } else if ((event === 'subscription.pending' || event === 'subscription.halted') && !isOlderSubscriptionEvent) {
       user.subscriptionStatus = event === 'subscription.halted' ? 'halted' : 'past_due';
       user.subscriptionAutoPay = false;
       user.subscriptionUpdatedAt = now;
-      if (user.subscriptionExpiresAt && user.subscriptionExpiresAt < now) user.subscriptionTier = 'free';
+      if (!reconcileTrialExpiryIfNeeded(user, store, now) && user.subscriptionExpiresAt && user.subscriptionExpiresAt < now) {
+        user.subscriptionTier = 'free';
+      }
     } else if (event === 'subscription.cancelled' && !isOlderSubscriptionEvent) {
+      const wasTrial = user.subscriptionStatus === 'trialing' || Boolean(user.trialEndsAt && !user.trialConvertedAt);
       user.subscriptionStatus = 'cancelled';
       user.subscriptionAutoPay = false;
       if (currentEndMs) user.subscriptionExpiresAt = currentEndMs;
+      else if (wasTrial && user.trialEndsAt) user.subscriptionExpiresAt = user.trialEndsAt;
       user.subscriptionUpdatedAt = now;
-      if (user.subscriptionExpiresAt && user.subscriptionExpiresAt <= now) {
+      if (!reconcileTrialExpiryIfNeeded(user, store, now) && user.subscriptionExpiresAt && user.subscriptionExpiresAt <= now) {
         user.subscriptionTier = 'free';
         user.subscriptionBillingCycle = 'free';
         user.subscriptionStatus = 'expired';
       }
     } else if ((event === 'subscription.completed' || event === 'subscription.expired') && !isOlderSubscriptionEvent) {
-      if (!currentEndMs || currentEndMs <= now) {
-        user.subscriptionTier = 'free';
-        user.subscriptionBillingCycle = 'free';
-        user.subscriptionStatus = 'expired';
-        user.subscriptionAutoPay = false;
-      } else {
-        user.subscriptionStatus = 'cancelled';
-        user.subscriptionAutoPay = false;
-        user.subscriptionExpiresAt = currentEndMs;
+      if (!reconcileTrialExpiryIfNeeded(user, store, now)) {
+        if (!currentEndMs || currentEndMs <= now) {
+          user.subscriptionTier = 'free';
+          user.subscriptionBillingCycle = 'free';
+          user.subscriptionStatus = 'expired';
+          user.subscriptionAutoPay = false;
+        } else {
+          user.subscriptionStatus = 'cancelled';
+          user.subscriptionAutoPay = false;
+          user.subscriptionExpiresAt = currentEndMs;
+        }
+        user.subscriptionUpdatedAt = now;
       }
-      user.subscriptionUpdatedAt = now;
     } else if (event === 'refund.processed' || event === 'payment.refunded') {
       if (intent) intent.status = 'refunded';
       user.subscriptionTier = 'free';
@@ -166,6 +226,7 @@ export async function processRazorpayWebhook(params: {
       user.subscriptionAutoPay = false;
       user.subscriptionExpiresAt = now;
       user.subscriptionUpdatedAt = now;
+      if (user.trialStartedAt && !user.trialConvertedAt) user.trialPortfolioResetPending = true;
     }
 
     user.updatedAt = now;

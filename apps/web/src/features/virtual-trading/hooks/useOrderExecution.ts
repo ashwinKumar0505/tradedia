@@ -1,6 +1,7 @@
 import type { MutableRefObject, RefObject } from 'react';
 import type { ExecuteOrderParams, TradingContextType } from '../../../features/virtual-trading/types/tradingContext';
 import { trackPaperTradeActivity } from '../../../lib/analytics';
+import { SUBSCRIPTION_PLANS } from '../../../lib/subscription';
 import { Order, Stock } from '../../../types/market';
 import { getIndianMarketStatus } from '../../../utils/marketHours';
 import { cancelOrder, OrderBookState, submitOrder } from '../../../utils/orderEngine';
@@ -51,7 +52,9 @@ export function useOrderExecution({
     }
 
     if (!planConfig.allowedOrderTypes.includes(orderType)) {
-      const reqTier = orderType === 'LIMIT' ? 'beginner' : 'advanced';
+      const reqTier = SUBSCRIPTION_PLANS.beginner.allowedOrderTypes.includes(orderType)
+        ? 'beginner'
+        : 'advanced';
       openUpgradeModal({
         requiredTier: reqTier,
         featureName: `${orderType} Orders`,

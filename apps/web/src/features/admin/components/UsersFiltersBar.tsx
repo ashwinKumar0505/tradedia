@@ -99,10 +99,25 @@ export const UsersFiltersBar: React.FC<UsersFiltersBarProps> = ({
       >
         <option value="all">Status: All</option>
         <option value="active">Status: Active</option>
+        <option value="trialing">Status: Trialing</option>
         <option value="cancelled">Status: Cancelled</option>
         <option value="expired">Status: Expired</option>
         <option value="past_due">Status: Past Due</option>
         <option value="halted">Status: Halted</option>
+      </select>
+
+      <label className="sr-only" htmlFor="admin-filter-trial">Trial filter</label>
+      <select
+        id="admin-filter-trial"
+        value={filters.trialFilter}
+        onChange={(e) => onUpdateFilters({ trialFilter: e.target.value as AdminUsersFiltersState['trialFilter'], page: 1 })}
+        className={SELECT_CLASS}
+      >
+        <option value="all">Trial: All</option>
+        <option value="active_trial">Active 7-Day Trial</option>
+        <option value="any_trial">Ever Subscribed to Trial</option>
+        <option value="converted">Converted From Trial</option>
+        <option value="expired_trial">Expired Trial (Unpaid)</option>
       </select>
 
       <label className="sr-only" htmlFor="admin-filter-registered">Registered date</label>

@@ -5,6 +5,7 @@ import {
   SubscriptionTier,
 } from '../../../lib/subscription';
 import type { UserProfile } from '../../../types/market';
+import { getCyclePrice } from '../../../utils/pricing';
 import { normalizeEmail, persistUserProfileToFirestore } from '../utils/userProfileSync';
 
 export async function persistSubscriptionUpgradeToFirestore(params: {
@@ -46,7 +47,7 @@ export async function persistSubscriptionUpgradeToFirestore(params: {
       initialBalance: newBalance,
       subscriptionTier: tier,
       subscriptionBillingCycle: effectiveCycle,
-      subscriptionStatus: 'active',
+      subscriptionStatus: updatedProfile.subscriptionStatus || 'active',
       subscriptionUpdatedAt: now,
       subscriptionExpiresAt: expiresAt,
       razorpayPaymentId: paymentId || '',
@@ -66,14 +67,12 @@ export async function persistSubscriptionUpgradeToFirestore(params: {
       tier,
       planName: targetPlan.name,
       billingCycle: effectiveCycle,
-      status: 'active',
+      status: updatedProfile.subscriptionStatus || 'active',
       amountPaidINR:
         amountPaid ??
         (tier === 'free'
           ? 0
-          : effectiveCycle === 'yearly'
-            ? targetPlan.yearlyPrice
-            : targetPlan.monthlyPrice),
+          : getCyclePrice(targetPlan, effectiveCycle === 'free' ? 'monthly' : effectiveCycle)),
       currency: 'INR',
       paymentGateway: 'Razorpay',
       razorpayPaymentId: paymentId || null,

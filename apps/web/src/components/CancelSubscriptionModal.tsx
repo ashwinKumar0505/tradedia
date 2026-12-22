@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Calendar, Loader2, X } from 'lucide-react';
+import { SUBSCRIPTION_PLANS } from '../lib/subscription';
+import { formatBillingCycleLabel, formatINR, getCycleDurationMs } from '../utils/pricing';
 import { fetchRazorpaySubscriptionStatus } from './checkout/razorpayApi';
 import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
@@ -12,6 +14,7 @@ interface CancelSubscriptionModalProps {
   expiresAt?: number | null;
   updatedAt?: number;
   subscriptionId?: string;
+  isTrial?: boolean;
   onConfirmCancel: () => Promise<{ success: boolean; expiresAt?: number; message?: string }>;
 }
 
@@ -31,10 +34,15 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
   expiresAt,
   updatedAt,
   subscriptionId,
+  isTrial = false,
   onConfirmCancel,
 }) => {
   const cycleMs =
-    billingCycle === 'yearly' ? 365 * 24 * 60 * 60 * 1000 : 30 * 24 * 60 * 60 * 1000;
+    isTrial
+      ? 7 * 24 * 60 * 60 * 1000
+      : getCycleDurationMs(
+          billingCycle === 'yearly' ? 'yearly' : billingCycle === 'quarterly' ? 'quarterly' : 'monthly'
+        );
   const fallbackEndMs = expiresAt || (updatedAt ? updatedAt + cycleMs : Date.now() + cycleMs);
 
   const [lastActiveMs, setLastActiveMs] = useState<number>(fallbackEndMs);
@@ -73,7 +81,7 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
   if (!isOpen) return null;
 
   const lastDateLabel = formatDate(lastActiveMs);
-  const cycleLabel = billingCycle === 'yearly' ? 'Yearly' : 'Monthly';
+  const cycleLabel = isTrial ? '7-Day Trial' : formatBillingCycleLabel(billingCycle);
 
   const handleConfirm = async () => {
     setErrorMsg(null);
@@ -112,7 +120,7 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
             </div>
             <div>
               <DialogTitle className="text-lg font-bold text-white">
-                Cancel Subscription?
+                {isTrial ? 'Cancel 7-Day Trial?' : 'Cancel Subscription?'}
               </DialogTitle>
               <DialogDescription className="text-xs text-[#9AB0A5] mt-0.5">
                 {planName} · {cycleLabel}
@@ -147,11 +155,25 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
             </span>
           </div>
           <p className="text-xs text-[#9AB0A5] leading-relaxed border-t border-[#1E2F28] pt-2.5">
-            You will keep full {planName} access until{' '}
-            <span className="text-white font-medium">{lastDateLabel}</span>. After that date,
-            auto-renewal will stop and your account will automatically move to the{' '}
-            <span className="text-white font-medium">Free Starter</span> plan (₹1,00,000 virtual
-            capital limit).
+            {isTrial ? (
+              <>
+                Cancelling stops the{' '}
+                <span className="text-white font-medium">
+                  {formatINR(SUBSCRIPTION_PLANS.advanced.monthlyPrice)}/month
+                </span>{' '}
+                auto-debit immediately. You keep full Advanced access until{' '}
+                <span className="text-white font-medium">{lastDateLabel}</span>; after that you can
+                subscribe to keep your ₹50L portfolio &amp; profits or reset to ₹1,00,000 on Free Starter.
+              </>
+            ) : (
+              <>
+                You will keep full {planName} access until{' '}
+                <span className="text-white font-medium">{lastDateLabel}</span>. After that date,
+                auto-renewal will stop and your account will automatically move to the{' '}
+                <span className="text-white font-medium">Free Starter</span> plan (₹1,00,000 virtual
+                capital limit).
+              </>
+            )}
           </p>
         </div>
 

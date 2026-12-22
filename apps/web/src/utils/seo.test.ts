@@ -20,11 +20,11 @@ import {
   renderSitemapXml,
 } from '../server/seo/sitemapAndRobots';
 
-test('pattern catalog generates 21 unique slugs and exposes exactly 8 public free beginner patterns', () => {
+test('pattern catalog generates 21 unique slugs and exposes all 21 chart patterns as public free', () => {
   const all = getPatternCatalogEntries();
   const publicFree = getPublicPatternEntries();
   assert.equal(all.length, 21);
-  assert.equal(publicFree.length, 8);
+  assert.equal(publicFree.length, 21);
   assert.equal(new Set(all.map((p) => p.slug)).size, 21);
   for (const entry of all) {
     assert.match(entry.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -39,8 +39,8 @@ test('pattern catalog generates 21 unique slugs and exposes exactly 8 public fre
 test('dynamic sitemap includes only valid public canonical URLs and accurate lastmod values', () => {
   const entries = getSitemapEntries();
   const locs = entries.map((e) => e.loc);
-  assert.equal(entries.length, 122);
-  assert.equal(new Set(locs).size, 122);
+  assert.equal(entries.length, 135);
+  assert.equal(new Set(locs).size, 135);
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/stock-market-fundamentals`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/technical-analysis`));
@@ -91,8 +91,8 @@ test('dynamic sitemap includes only valid public canonical URLs and accurate las
     assert.ok(!loc.includes('/screener'), `Auth-gated /screener must not be in sitemap: ${loc}`);
     assert.ok(!loc.includes('/quiz'), `Auth-gated /quiz must not be in sitemap: ${loc}`);
     assert.ok(!loc.includes('/profile'), `Private /profile must not be in sitemap: ${loc}`);
-    assert.ok(!loc.includes('/learn/head-and-shoulders'), `Locked pattern must not be in sitemap`);
   }
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/learn/head-and-shoulders`), 'All 21 free patterns should be in sitemap');
 
   const pdfEntry = entries.find((e) => e.loc === `${CANONICAL_ORIGIN}/chart-patterns-pdf`);
   assert.equal(pdfEntry?.lastmod, CHART_PATTERNS_PDF_UPDATED_ISO);
@@ -122,7 +122,7 @@ test('dynamic sitemap includes only valid public canonical URLs and accurate las
   const xml = renderSitemapXml(entries);
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.ok(xml.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
-  assert.equal((xml.match(/<url>/g) || []).length, 122);
+  assert.equal((xml.match(/<url>/g) || []).length, 135);
   assert.ok(!xml.includes('TradeDia'));
 });
 
@@ -268,11 +268,11 @@ test('all public sitemap URLs have unique metadata, canonical URLs, Tradedia cas
   assert.equal((pdfLatin.match(/\/Type\s*\/Page[^s]/g) || []).length, 10);
 });
 
-test('private, paywalled, and unknown routes emit accurate noindex and 404 metadata', () => {
-  const locked = resolveRouteSeo('/learn/head-and-shoulders');
-  assert.equal(locked.statusCode, 200);
-  assert.equal(locked.indexable, false);
-  assert.equal(locked.robots, 'noindex, follow');
+test('private and unknown routes emit accurate noindex and 404 metadata while all 21 patterns stay indexable', () => {
+  const freePattern = resolveRouteSeo('/learn/head-and-shoulders');
+  assert.equal(freePattern.statusCode, 200);
+  assert.equal(freePattern.indexable, true);
+  assert.equal(freePattern.robots, 'index, follow');
 
   for (const path of ['/trade', '/trade/RELIANCE', '/screener', '/screener/intraday', '/screener/analysis', '/quiz', '/quiz/play']) {
     const seo = resolveRouteSeo(path);

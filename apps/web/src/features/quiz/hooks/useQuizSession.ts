@@ -92,7 +92,7 @@ export function useQuizSession() {
         requiredTier: 'advanced',
         featureName: 'Quiz Trade Journal & Category Edge Analytics',
         featureDescription:
-          'Unlock the full Quiz Performance Journal, pattern-category win-rate analytics, and trade log on the Advanced Package (₹699/mo).',
+          'Unlock the full Quiz Performance Journal, pattern-category win-rate analytics, and trade log on the Advanced Package (₹599/mo · 7-day trial at ₹9).',
       });
       return;
     }

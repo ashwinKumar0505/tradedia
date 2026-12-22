@@ -145,7 +145,7 @@ export const GUESS_CHART_CONTENT: FeatureLandingContent = {
   faqs: [
     {
       q: 'Can I try this stock market chart quiz before creating an account?',
-      a: 'Yes. You can try up to 2 interactive synthetic chart challenges right on this page without signing in, and you can also study 8 foundational beginner chart patterns for free in Learn Charts or download the free Chart Patterns PDF with no login required.',
+      a: 'Yes. You can try up to 2 interactive synthetic chart challenges right on this page without signing in, and you can study all 21 interactive chart patterns for free in Learn Charts or download the free Chart Patterns PDF with no login required.',
     },
     {
       q: 'Are Guess the Chart scenarios real historical stock charts?',
@@ -153,7 +153,7 @@ export const GUESS_CHART_CONTENT: FeatureLandingContent = {
     },
     {
       q: 'What quiz limits apply on Free, Beginner, and Advanced plans?',
-      a: 'Free Starter includes Practice Mode (Beginner difficulty, 5 questions/day). Beginner (₹299/mo) unlocks unlimited Practice, 3-Life Survival Mode, and Intermediate setups. Advanced (₹699/mo) adds the 10-Round Cash Challenge, Advanced & Mixed difficulties, and the Quiz Performance Journal.',
+      a: 'Free Starter includes Practice Mode (Beginner difficulty, 5 questions/day). Beginner (₹249/mo) unlocks unlimited Practice, 3-Life Survival Mode, and Intermediate setups. Advanced (₹599/mo · 7-day trial at ₹9) adds the 10-Round Cash Challenge, Advanced & Mixed difficulties, and the Quiz Performance Journal.',
     },
     {
       q: 'Does Challenge Cash in the 10-Round Quiz affect my Paper Trading wallet?',

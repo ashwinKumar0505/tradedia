@@ -1,6 +1,8 @@
 import crypto from 'crypto';
 import { SUBSCRIPTION_PLANS } from '../../lib/subscription';
-import type { DurableUserAccount } from '../storage/durableStore';
+import { getCyclePrice, type PaidBillingCycle } from '../../utils/pricing';
+import type { DurableStore, DurableUserAccount } from '../storage/durableStore';
+import { resolveTrialConfig } from './trialLifecycle';
 
 export interface RazorpayCredentials {
   keyId: string;
@@ -70,8 +72,11 @@ export function resolveRazorpayCredentials(
 
 export function computeAuthoritativePrice(params: {
   targetTier: 'beginner' | 'advanced';
-  billingCycle: 'monthly' | 'yearly';
+  billingCycle: PaidBillingCycle;
   userAccount: DurableUserAccount;
+  isTrial?: boolean;
+  store?: DurableStore;
+  env?: Record<string, string | undefined>;
   now?: number;
 }): {
   fullPriceINR: number;
@@ -79,12 +84,29 @@ export function computeAuthoritativePrice(params: {
   payableINR: number;
   amountInPaise: number;
   isDifferentialUpgrade: boolean;
+  isTrial: boolean;
+  trialDays?: number;
+  trialEndsAt?: number;
   previousSubscriptionId?: string;
 } {
   const now = params.now ?? Date.now();
   const targetPlan = SUBSCRIPTION_PLANS[params.targetTier];
-  const fullPriceINR =
-    params.billingCycle === 'yearly' ? targetPlan.yearlyPrice : targetPlan.monthlyPrice;
+
+  if (params.isTrial) {
+    const trialCfg = resolveTrialConfig(params.env);
+    return {
+      fullPriceINR: trialCfg.renewalAmountINR,
+      creditAppliedINR: 0,
+      payableINR: trialCfg.upfrontINR,
+      amountInPaise: trialCfg.upfrontPaise,
+      isDifferentialUpgrade: false,
+      isTrial: true,
+      trialDays: trialCfg.durationDays,
+      trialEndsAt: now + trialCfg.durationMs,
+    };
+  }
+
+  const fullPriceINR = getCyclePrice(targetPlan, params.billingCycle);
 
   const hasActiveBeginner =
     params.userAccount.subscriptionTier === 'beginner' &&
@@ -93,10 +115,7 @@ export function computeAuthoritativePrice(params: {
     params.userAccount.subscriptionBillingCycle === params.billingCycle;
 
   const isDifferentialUpgrade = params.targetTier === 'advanced' && hasActiveBeginner;
-  const beginnerPriceINR =
-    params.billingCycle === 'yearly'
-      ? SUBSCRIPTION_PLANS.beginner.yearlyPrice
-      : SUBSCRIPTION_PLANS.beginner.monthlyPrice;
+  const beginnerPriceINR = getCyclePrice(SUBSCRIPTION_PLANS.beginner, params.billingCycle);
 
   const creditAppliedINR = isDifferentialUpgrade ? beginnerPriceINR : 0;
   const payableINR = Math.max(1, fullPriceINR - creditAppliedINR);
@@ -107,6 +126,7 @@ export function computeAuthoritativePrice(params: {
     payableINR,
     amountInPaise: payableINR * 100,
     isDifferentialUpgrade,
+    isTrial: false,
     previousSubscriptionId: isDifferentialUpgrade
       ? params.userAccount.razorpaySubscriptionId
       : undefined,

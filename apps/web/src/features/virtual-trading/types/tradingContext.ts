@@ -25,6 +25,7 @@ SubscriptionTier,
 UserUsageQuota
 } from '../../../lib/subscription';
 
+import type { PaidBillingCycle } from '../../../utils/pricing';
 import type { ChartPoint,Timeframe } from '../../../types/market';
 export interface ExecuteOrderParams {
   symbol: string;
@@ -76,6 +77,7 @@ export interface TradingContextType {
     authProvider?: 'google' | 'email';
     avatar?: string;
     initialCash: number;
+    isNewAccount?: boolean;
   }) => Promise<void>;
   signInUser: (data: {
     uid?: string;
@@ -83,6 +85,7 @@ export interface TradingContextType {
     name?: string;
     authProvider?: 'google' | 'email';
     avatar?: string;
+    isNewAccount?: boolean;
   }) => Promise<boolean>;
   logOutUser: () => void;
 
@@ -147,8 +150,11 @@ export interface TradingContextType {
     amountPaid?: number;
     subscriptionAutoPay?: boolean;
     subscriptionUpiMandateId?: string;
+    isTrial?: boolean;
+    trialEndsAt?: number | null;
   }) => Promise<void>;
   cancelSubscription: () => Promise<{ success: boolean; expiresAt?: number; message?: string }>;
+  resolveTrialExpiryToFree: () => Promise<boolean>;
   upgradeModalState: {
     isOpen: boolean;
     requiredTier: SubscriptionTier;
@@ -164,10 +170,23 @@ export interface TradingContextType {
   razorpayModalState: {
     isOpen: boolean;
     tier: 'beginner' | 'advanced';
-    billingCycle: 'monthly' | 'yearly';
+    billingCycle: PaidBillingCycle;
+    startTrial?: boolean;
   };
-  openRazorpayCheckout: (tier: 'beginner' | 'advanced', billingCycle?: 'monthly' | 'yearly') => void;
+  openRazorpayCheckout: (
+    tier: 'beginner' | 'advanced',
+    billingCycle?: PaidBillingCycle,
+    opts?: { startTrial?: boolean }
+  ) => void;
+  queuePostAuthCheckout: (
+    tier: 'beginner' | 'advanced',
+    billingCycle?: PaidBillingCycle,
+    opts?: { startTrial?: boolean }
+  ) => void;
   closeRazorpayCheckout: () => void;
+  isWelcomeTrialModalOpen: boolean;
+  openWelcomeTrialModal: () => void;
+  closeWelcomeTrialModal: () => void;
   consumeAnalysisSearch: (symbol?: string) => boolean;
   consumeQuizQuestion: () => boolean;
 

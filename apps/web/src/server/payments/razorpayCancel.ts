@@ -52,7 +52,14 @@ export async function cancelUserSubscription(params: {
     };
   }
 
-  let currentEndMs: number | undefined = user?.subscriptionExpiresAt ?? undefined;
+  const isTrialCancel = Boolean(
+    user &&
+      (user.subscriptionStatus === 'trialing' ||
+        (user.trialEndsAt && user.trialEndsAt > now && !user.trialConvertedAt))
+  );
+  let currentEndMs: number | undefined = isTrialCancel
+    ? user?.trialEndsAt ?? user?.subscriptionExpiresAt ?? undefined
+    : user?.subscriptionExpiresAt ?? undefined;
   let endedAtMs: number | undefined;
   let mode: 'razorpay_api' | 'local' = 'local';
 
@@ -76,7 +83,7 @@ export async function cancelUserSubscription(params: {
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Basic ${authHeader}` },
-          body: JSON.stringify({ cancel_at_cycle_end: 1 }),
+          body: JSON.stringify({ cancel_at_cycle_end: isTrialCancel ? 0 : 1 }),
         }
       );
     } catch {
@@ -93,7 +100,7 @@ export async function cancelUserSubscription(params: {
     if (rzpRes.ok) {
       const subData = (await rzpRes.json()) as Record<string, unknown>;
       mode = 'razorpay_api';
-      if (typeof subData.current_end === 'number') currentEndMs = subData.current_end * 1000;
+      if (!isTrialCancel && typeof subData.current_end === 'number') currentEndMs = subData.current_end * 1000;
       if (typeof subData.ended_at === 'number') endedAtMs = subData.ended_at * 1000;
     } else {
       const errText = await rzpRes.text().catch(() => '');

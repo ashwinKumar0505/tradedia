@@ -1,7 +1,14 @@
 import { Router, type Response } from 'express';
+import { TRIAL_RENEWAL_CYCLE, TRIAL_TARGET_TIER } from '../../lib/subscription';
+import { getCycleDurationMs, type PaidBillingCycle } from '../../utils/pricing';
 import { resolveOrCreateCanonicalUser } from '../auth/authService';
 import { createRateLimiter, createRequireAuth, sanitizeErrorMessage, type AuthenticatedRequest } from '../middleware/security';
-import { computeAuthoritativePrice, resolveRazorpayCredentials } from '../payments/razorpayService';
+import {
+  computeAuthoritativePrice,
+  isUserEligibleForTrial,
+  resolveRazorpayCredentials,
+  resolveTrialConfig,
+} from '../payments/razorpayService';
 import type { DurableStore } from '../storage/durableStore';
 import { defaultStore } from '../storage/durableStore';
 
@@ -10,7 +17,7 @@ const razorpayPlanCache = new Map<string, string>();
 async function getOrCreateRazorpayPlan(
   authHeader: string,
   tier: 'beginner' | 'advanced',
-  billingCycle: 'monthly' | 'yearly',
+  billingCycle: PaidBillingCycle,
   amountInPaise: number
 ): Promise<string> {
   const cacheKey = `${tier}_${billingCycle}_${amountInPaise}`;
@@ -25,13 +32,15 @@ async function getOrCreateRazorpayPlan(
   }
 
   const planLabel = tier === 'advanced' ? 'Advanced Pro' : 'Beginner';
-  const cycleLabel = billingCycle === 'yearly' ? 'Yearly' : 'Monthly';
+  const cycleLabel = billingCycle === 'yearly' ? 'Yearly' : billingCycle === 'quarterly' ? 'Quarterly' : 'Monthly';
+  const rzpPeriod = billingCycle === 'yearly' ? 'yearly' : 'monthly';
+  const rzpInterval = billingCycle === 'quarterly' ? 3 : 1;
   const planRes = await fetch('https://api.razorpay.com/v1/plans', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Basic ${authHeader}` },
     body: JSON.stringify({
-      period: billingCycle,
-      interval: 1,
+      period: rzpPeriod,
+      interval: rzpInterval,
       item: {
         name: `Tradedia ${planLabel} (${cycleLabel})`,
         amount: amountInPaise,
@@ -42,8 +51,15 @@ async function getOrCreateRazorpayPlan(
   });
 
   if (!planRes.ok) {
-    const errBody = await planRes.text();
-    throw new Error(`Razorpay plan creation failed (${planRes.status}): ${errBody}`);
+    const errBody = await planRes.text().catch(() => '');
+    console.error(`Razorpay plan creation failed (${planRes.status}): ${errBody}`);
+    const err = new Error(
+      planRes.status === 401 || planRes.status === 403
+        ? 'Payment gateway authentication failed. Please verify Razorpay API keys on the server.'
+        : 'Unable to initialize subscription plan with Razorpay. Please try again.'
+    );
+    (err as Error & { statusCode?: number }).statusCode = planRes.status === 401 || planRes.status === 403 ? 503 : 502;
+    throw err;
   }
 
   const planData = (await planRes.json()) as { id: string };
@@ -65,7 +81,8 @@ export function createPaymentOrderRouter(store: DurableStore = defaultStore): Ro
         return;
       }
 
-      const { tier, billingCycle, upiId } = req.body || {};
+      const { tier, billingCycle, upiId, startTrial } = req.body || {};
+      const isTrialRequest = startTrial === true;
       if (tier !== 'beginner' && tier !== 'advanced') {
         res.status(400).json({
           success: false,
@@ -74,32 +91,89 @@ export function createPaymentOrderRouter(store: DurableStore = defaultStore): Ro
         });
         return;
       }
-      const validTier: 'beginner' | 'advanced' = tier;
-      const validCycle: 'monthly' | 'yearly' = billingCycle === 'yearly' ? 'yearly' : 'monthly';
+      const validTier: 'beginner' | 'advanced' = isTrialRequest ? TRIAL_TARGET_TIER : tier;
+      const validCycle: PaidBillingCycle = isTrialRequest
+        ? TRIAL_RENEWAL_CYCLE
+        : billingCycle === 'yearly'
+          ? 'yearly'
+          : billingCycle === 'quarterly'
+            ? 'quarterly'
+            : 'monthly';
 
+      const now = Date.now();
       const userAccount = resolveOrCreateCanonicalUser(
         { preferredUid: authUser.uid, email: authUser.email, name: authUser.name, authProvider: authUser.authProvider },
-        store
+        store,
+        now
       );
-      const priceQuote = computeAuthoritativePrice({ targetTier: validTier, billingCycle: validCycle, userAccount });
+
+      if (isTrialRequest) {
+        if (tier !== TRIAL_TARGET_TIER) {
+          res.status(400).json({
+            success: false,
+            code: 'TRIAL_TIER_NOT_SUPPORTED',
+            message: 'The 7-day trial is available exclusively for the Advanced Package.',
+          });
+          return;
+        }
+        const eligibility = isUserEligibleForTrial(userAccount, store, now);
+        if (!eligibility.eligible) {
+          res.status(403).json({
+            success: false,
+            code: 'TRIAL_INELIGIBLE',
+            message: eligibility.reason || 'This account is not eligible for the 7-day Advanced trial.',
+          });
+          return;
+        }
+      }
+
+      const priceQuote = computeAuthoritativePrice({
+        targetTier: validTier,
+        billingCycle: validCycle,
+        userAccount,
+        isTrial: isTrialRequest,
+        store,
+        now,
+      });
+      const trialCfg = isTrialRequest ? resolveTrialConfig() : null;
 
       const { keyId, keySecret } = credsRes.creds;
       const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
-      const receipt = `rcpt_${validTier}_${Date.now()}`;
-      const now = Date.now();
+      const receipt = `rcpt_${isTrialRequest ? 'trial_' : ''}${validTier}_${now}`;
 
       const planAmountInPaise = priceQuote.fullPriceINR * 100;
       const planId = await getOrCreateRazorpayPlan(authHeader, validTier, validCycle, planAmountInPaise);
-      const cycleDurationSec = validCycle === 'yearly' ? 365 * 24 * 60 * 60 : 30 * 24 * 60 * 60;
+      const totalCount = validCycle === 'yearly' ? 10 : validCycle === 'quarterly' ? 40 : 120;
       const subscriptionPayload: Record<string, unknown> = {
         plan_id: planId,
-        total_count: validCycle === 'yearly' ? 10 : 120,
+        total_count: totalCount,
         quantity: 1,
         customer_notify: 1,
-        notes: { tier: validTier, billingCycle: validCycle, userId: userAccount.uid, email: userAccount.email, name: userAccount.name },
+        notes: {
+          tier: validTier,
+          billingCycle: validCycle,
+          userId: userAccount.uid,
+          email: userAccount.email,
+          name: userAccount.name,
+          ...(isTrialRequest
+            ? { isTrial: 'true', trialDays: String(trialCfg?.durationDays ?? 7) }
+            : {}),
+        },
       };
 
-      if (priceQuote.isDifferentialUpgrade) {
+      if (isTrialRequest && priceQuote.trialEndsAt) {
+        subscriptionPayload.start_at = Math.floor(priceQuote.trialEndsAt / 1000);
+        if (priceQuote.amountInPaise > 0) {
+          subscriptionPayload.addons = [{
+            item: {
+              name: `Tradedia Advanced ${priceQuote.trialDays ?? 7}-Day Trial Pass`,
+              amount: priceQuote.amountInPaise,
+              currency: 'INR',
+            },
+          }];
+        }
+      } else if (priceQuote.isDifferentialUpgrade) {
+        const cycleDurationSec = Math.floor(getCycleDurationMs(validCycle) / 1000);
         subscriptionPayload.start_at = Math.floor(now / 1000) + cycleDurationSec;
         subscriptionPayload.addons = [{
           item: {
@@ -116,7 +190,15 @@ export function createPaymentOrderRouter(store: DurableStore = defaultStore): Ro
         body: JSON.stringify(subscriptionPayload),
       });
       if (!subRes.ok) {
-        res.status(502).json({ success: false, message: 'Unable to create Razorpay subscription. Please try again.' });
+        const subErrBody = await subRes.text().catch(() => '');
+        console.error(`Razorpay subscription creation failed (${subRes.status}): ${subErrBody}`);
+        res.status(subRes.status === 401 || subRes.status === 403 ? 503 : 502).json({
+          success: false,
+          message:
+            subRes.status === 401 || subRes.status === 403
+              ? 'Payment gateway authentication failed. Please verify Razorpay API keys on the server.'
+              : 'Unable to create Razorpay subscription right now. Please try again.',
+        });
         return;
       }
       const subData = (await subRes.json()) as { id: string };
@@ -126,6 +208,7 @@ export function createPaymentOrderRouter(store: DurableStore = defaultStore): Ro
         tier: validTier, billingCycle: validCycle, paymentType: 'subscription',
         expectedAmountPaise: priceQuote.amountInPaise, fullPriceINR: priceQuote.fullPriceINR,
         creditAppliedINR: priceQuote.creditAppliedINR, currency: 'INR', status: 'created',
+        isTrial: isTrialRequest, trialDays: priceQuote.trialDays, trialEndsAt: priceQuote.trialEndsAt,
         previousSubscriptionId: priceQuote.previousSubscriptionId, createdAt: now,
       };
       await store.flush();
@@ -135,11 +218,17 @@ export function createPaymentOrderRouter(store: DurableStore = defaultStore): Ro
         subscriptionId: subData.id, planId, orderId: subData.id,
         amount: priceQuote.amountInPaise, amountInINR: priceQuote.payableINR,
         fullPriceINR: priceQuote.fullPriceINR, creditAppliedINR: priceQuote.creditAppliedINR,
+        isTrial: isTrialRequest, trialDays: priceQuote.trialDays, trialEndsAt: priceQuote.trialEndsAt,
+        renewalAmountINR: priceQuote.fullPriceINR, renewalCycle: validCycle,
         autoPayEnabled: true, upiId: typeof upiId === 'string' ? upiId : undefined,
         currency: 'INR', tier: validTier, billingCycle: validCycle, receipt,
       });
     } catch (err) {
-      res.status(500).json({ success: false, message: sanitizeErrorMessage(err, 'Failed to create Razorpay order') });
+      const statusCode = (err as { statusCode?: number })?.statusCode;
+      res.status(typeof statusCode === 'number' ? statusCode : 500).json({
+        success: false,
+        message: sanitizeErrorMessage(err, 'Failed to initialize Razorpay checkout. Please try again.'),
+      });
     }
   });
 

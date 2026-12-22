@@ -1,8 +1,10 @@
 import { SUBSCRIPTION_PLANS, type BillingCycle, type SubscriptionTier } from '../../lib/subscription';
+import { getCycleDurationMs } from '../../utils/pricing';
 import type { DurablePaymentIntent, DurableStore, DurableUserAccount } from '../storage/durableStore';
 import { defaultStore } from '../storage/durableStore';
 import { creditLedgerOnPlanUpgrade } from '../trading/tradingLedger';
 import { resolveRazorpayCredentials, verifyHmacSignature } from './razorpayConfig';
+import { activateUserTrial } from './trialLifecycle';
 
 function buildReplayResponse(
   intent: DurablePaymentIntent,
@@ -22,7 +24,9 @@ function buildReplayResponse(
       userId: intent.userId,
       tier: intent.tier,
       billingCycle: intent.billingCycle,
-      status: userAcc?.subscriptionStatus || 'active',
+      status: userAcc?.subscriptionStatus || (intent.isTrial ? 'trialing' : 'active'),
+      isTrial: Boolean(intent.isTrial),
+      trialEndsAt: intent.trialEndsAt ?? userAcc?.trialEndsAt ?? null,
       razorpayOrderId: intentId,
       razorpaySubscriptionId: isSubscription ? subId : undefined,
       razorpayPaymentId: paymentId,
@@ -126,7 +130,36 @@ export async function verifyAndActivatePayment(params: {
     intent.verifiedAt = now;
     state.processedPayments[paymentId] = { intentId, userId: intent.userId, verifiedAt: now };
 
-    const durationMs = intent.billingCycle === 'yearly' ? 365 * 86_400_000 : 30 * 86_400_000;
+    if (intent.isTrial) {
+      const { trialEndsAt, upfrontAmountINR } = activateUserTrial({
+        user: userAcc,
+        intent,
+        subscriptionId: isSubscription ? subId : undefined,
+        paymentId,
+        store,
+        now,
+      });
+      store.appendAudit({
+        userId: intent.userId,
+        category: 'PAYMENT',
+        action: 'TRIAL_SUBSCRIPTION_VERIFIED',
+        details: { intentId, paymentId, tier: intent.tier, upfrontAmountINR, trialEndsAt },
+        timestamp: now,
+      });
+      return {
+        status: 200,
+        success: true,
+        verified: true,
+        subscription: {
+          userId: intent.userId, tier: intent.tier, billingCycle: intent.billingCycle, status: 'trialing',
+          isTrial: true, trialEndsAt, renewalAmountINR: intent.fullPriceINR,
+          razorpayOrderId: intentId, razorpaySubscriptionId: isSubscription ? subId : undefined,
+          razorpayPaymentId: paymentId, activatedAt: now, expiresAt: trialEndsAt,
+        },
+      };
+    }
+
+    const durationMs = getCycleDurationMs(intent.billingCycle);
     const expiresAt = now + durationMs;
 
     if (intent.previousSubscriptionId && intent.previousSubscriptionId !== subId) {
@@ -139,12 +172,16 @@ export async function verifyAndActivatePayment(params: {
         timestamp: now,
       });
     }
+    if (userAcc.trialUsedAt && !userAcc.trialConvertedAt && intent.tier === 'advanced') {
+      userAcc.trialConvertedAt = now;
+    }
     userAcc.subscriptionTier = intent.tier as SubscriptionTier;
     userAcc.subscriptionBillingCycle = intent.billingCycle as BillingCycle;
     userAcc.subscriptionStatus = 'active';
     userAcc.subscriptionUpdatedAt = now;
     userAcc.subscriptionExpiresAt = expiresAt;
     userAcc.subscriptionAutoPay = isSubscription;
+    userAcc.trialPortfolioResetPending = false;
     userAcc.razorpayPaymentId = paymentId;
     userAcc.razorpayOrderId = intentId;
     userAcc.razorpaySubscriptionId = isSubscription ? subId : userAcc.razorpaySubscriptionId;
@@ -174,7 +211,7 @@ export async function verifyAndActivatePayment(params: {
       verified: true,
       subscription: {
         userId: intent.userId, tier: intent.tier, billingCycle: intent.billingCycle, status: 'active',
-        razorpayOrderId: intentId, razorpaySubscriptionId: isSubscription ? subId : undefined,
+        isTrial: false, razorpayOrderId: intentId, razorpaySubscriptionId: isSubscription ? subId : undefined,
         razorpayPaymentId: paymentId, activatedAt: now, expiresAt,
       },
     };

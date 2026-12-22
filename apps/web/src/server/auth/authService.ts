@@ -112,6 +112,14 @@ export function resolveOrCreateCanonicalUser(
       existing.subscriptionExpiresAt &&
       existing.subscriptionExpiresAt < now
     ) {
+      if (
+        existing.trialStartedAt &&
+        existing.trialEndsAt &&
+        !existing.trialConvertedAt &&
+        existing.trialEndsAt <= now
+      ) {
+        existing.trialPortfolioResetPending = true;
+      }
       existing.subscriptionTier = 'free';
       existing.subscriptionBillingCycle = 'free';
       existing.subscriptionStatus = 'expired';

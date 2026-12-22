@@ -22,7 +22,7 @@ export const WalletFreeTierPrompt: React.FC<WalletFreeTierPromptProps> = ({
           Unlock ₹10L–₹50L Capital &amp; Free Refills
         </h4>
         <p className="text-xs text-[#9AB0A5] leading-relaxed">
-          Free Starter includes ₹1,00,000 virtual capital with an automatic monthly reset. Upgrade to Beginner or Advanced for free virtual refills up to your plan cap, unlimited portfolio resets, 5x Intraday &amp; MTF, backtested screeners, and all 21 chart patterns.
+          Free Starter includes ₹1,00,000 virtual capital with an automatic monthly reset. Upgrade to Beginner or Advanced for free virtual refills up to your plan cap, unlimited portfolio resets, 5x Intraday &amp; MTF, Limit/SL/SL-M orders, and backtested screeners.
         </p>
       </div>
 

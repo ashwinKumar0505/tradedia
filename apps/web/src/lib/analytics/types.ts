@@ -208,7 +208,7 @@ export interface QuizCompletionPayload {
 
 export interface SubscriptionCompletedPayload {
   planTier: 'beginner' | 'advanced';
-  billingCycle: 'monthly' | 'yearly';
+  billingCycle: 'monthly' | 'quarterly' | 'yearly';
   paymentType?: 'subscription' | 'order';
   previousTier?: 'free' | 'beginner' | 'advanced';
 }

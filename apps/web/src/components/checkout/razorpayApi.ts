@@ -1,10 +1,12 @@
 import { buildAuthenticatedHeaders } from '../../lib/authSession';
+import type { PaidBillingCycle } from '../../utils/pricing';
 
 export interface CreateOrderParams {
   tier: string;
-  billingCycle: 'monthly' | 'yearly';
+  billingCycle: PaidBillingCycle;
   currentTier: string;
   enableAutoPay: boolean;
+  startTrial?: boolean;
   upiId?: string;
   userId: string;
   email: string;
@@ -23,6 +25,11 @@ export interface CreateOrderResponse {
   amountInINR: number;
   fullPriceINR?: number;
   creditAppliedINR?: number;
+  isTrial?: boolean;
+  trialDays?: number;
+  trialEndsAt?: number;
+  renewalAmountINR?: number;
+  renewalCycle?: PaidBillingCycle;
   autoPayEnabled?: boolean;
   upiMandateId?: string | null;
   currency?: string;
@@ -36,7 +43,7 @@ export interface VerifyPaymentParams {
   razorpay_payment_id: string;
   razorpay_signature: string;
   tier: string;
-  billingCycle: 'monthly' | 'yearly';
+  billingCycle: PaidBillingCycle;
   autoPayEnabled: boolean;
   upiMandateId?: string;
   upiId?: string;

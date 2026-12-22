@@ -103,6 +103,7 @@ export const ProfilePage: React.FC = () => {
         expiresAt={user.subscriptionExpiresAt}
         updatedAt={user.subscriptionUpdatedAt}
         subscriptionId={razorpaySubscriptionId}
+        isTrial={user.subscriptionStatus === 'trialing'}
         onConfirmCancel={cancelSubscription}
       />
 

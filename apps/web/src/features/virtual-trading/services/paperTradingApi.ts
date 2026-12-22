@@ -1,5 +1,5 @@
 import { buildAuthenticatedHeaders, getActiveBearerToken, setStoredSessionToken } from '../../../lib/authSession';
-import type { BillingCycle, SubscriptionTier } from '../../../lib/subscription';
+import type { BillingCycle, SubscriptionStatus, SubscriptionTier } from '../../../lib/subscription';
 import type {
   Holding, IntradayPosition, Order, PlaceOrderInput, WalletTransaction, Watchlist,
 } from '../../../types/market';
@@ -27,7 +27,7 @@ export interface ServerUserAccount {
   authProvider?: 'google' | 'email';
   subscriptionTier?: SubscriptionTier;
   subscriptionBillingCycle?: BillingCycle;
-  subscriptionStatus?: 'active' | 'expired' | 'cancelled' | 'past_due' | 'halted';
+  subscriptionStatus?: SubscriptionStatus;
   subscriptionUpdatedAt?: number;
   subscriptionExpiresAt?: number | null;
   subscriptionAutoPay?: boolean;
@@ -35,6 +35,12 @@ export interface ServerUserAccount {
   razorpayPaymentId?: string;
   razorpayOrderId?: string;
   razorpaySubscriptionId?: string;
+  trialStartedAt?: number;
+  trialEndsAt?: number;
+  trialUsedAt?: number;
+  trialConvertedAt?: number;
+  trialPortfolioResetPending?: boolean;
+  trialUpfrontAmountINR?: number;
   paidTopUpCredit?: number;
   usageQuota?: unknown;
   createdAt?: number;
@@ -147,6 +153,43 @@ export function postAuthoritativeWalletReset(params: {
     { startingCash: params.startingCash },
     'Unable to reach server to reset your paper portfolio. Please try again.'
   );
+}
+
+export async function postResolveTrialExpiryToFree(): Promise<{
+  ok: boolean;
+  status: number;
+  message?: string;
+  user?: ServerUserAccount;
+  state?: ServerTradingLedgerState;
+}> {
+  try {
+    const res = await fetchWithAuthRetry(
+      '/api/paper-trading/wallet/resolve-trial-expiry',
+      { method: 'POST', body: JSON.stringify({}) }
+    );
+    if (!res) {
+      return { ok: false, status: 401, message: 'Session expired. Please sign in again.' };
+    }
+    const data = (await res.json().catch(() => ({}))) as {
+      success?: boolean;
+      message?: string;
+      user?: ServerUserAccount;
+      state?: ServerTradingLedgerState;
+    };
+    return {
+      ok: Boolean(res.ok && data.success),
+      status: res.status,
+      message: data.message,
+      user: data.user,
+      state: data.state,
+    };
+  } catch {
+    return {
+      ok: false,
+      status: 0,
+      message: 'Unable to reach server to reset your trial portfolio. Please try again.',
+    };
+  }
 }
 
 export interface OrderMutationResult {

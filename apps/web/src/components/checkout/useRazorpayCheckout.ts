@@ -2,8 +2,16 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { useTrading } from '../../context/TradingContext';
 import { trackSubscriptionCompleted } from '../../lib/analytics';
-import { SUBSCRIPTION_PLANS } from '../../lib/subscription';
-import { getUpgradeAmountQuote } from '../../utils/pricing';
+import {
+  DEFAULT_TRIAL_DURATION_DAYS,
+  DEFAULT_TRIAL_UPFRONT_INR,
+  SUBSCRIPTION_PLANS,
+} from '../../lib/subscription';
+import {
+  getUpgradeAmountQuote,
+  isClientTrialEligible,
+  type PaidBillingCycle,
+} from '../../utils/pricing';
 import { createRazorpayOrder, verifyRazorpayPayment } from './razorpayApi';
 import { launchRazorpayCheckout } from './razorpaySdk';
 
@@ -14,6 +22,10 @@ export interface PaymentSuccessInfo {
   amount: number;
   newWalletLimit: number;
   isRecurring: boolean;
+  isTrial?: boolean;
+  trialDays?: number;
+  trialEndsAt?: number;
+  renewalAmountINR?: number;
 }
 
 interface OrderInfoState {
@@ -25,48 +37,74 @@ interface OrderInfoState {
   amountInINR: number;
   fullPriceINR?: number;
   creditAppliedINR?: number;
+  isTrial?: boolean;
+  trialDays?: number;
+  trialEndsAt?: number;
+  renewalAmountINR?: number;
   mode: 'razorpay_api';
 }
 
 export function useRazorpayCheckout() {
   const {
     user, subscriptionTier, razorpayModalState,
-    closeRazorpayCheckout, upgradeSubscription, openAuthModal,
+    openRazorpayCheckout, closeRazorpayCheckout, upgradeSubscription, openAuthModal,
   } = useTrading();
 
-  const { isOpen, tier, billingCycle: initialCycle } = razorpayModalState;
-  const resolvedInitialCycle = initialCycle || 'yearly';
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>(resolvedInitialCycle);
+  const { isOpen, tier, billingCycle: initialCycle, startTrial: initialStartTrial } = razorpayModalState;
+  const resolvedInitialCycle: PaidBillingCycle = initialCycle || 'monthly';
+  const [billingCycle, setBillingCycle] = useState<PaidBillingCycle>(resolvedInitialCycle);
+  const [isTrialMode, setIsTrialMode] = useState<boolean>(Boolean(initialStartTrial));
   const [orderInfo, setOrderInfo] = useState<OrderInfoState | null>(null);
   const [isCreatingOrder, setIsCreatingOrder] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [paymentSuccess, setPaymentSuccess] = useState<PaymentSuccessInfo | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
   const wasOpenRef = useRef(false);
 
   const plan = SUBSCRIPTION_PLANS[tier];
+  const userTrialEligible = isClientTrialEligible({
+    isLoggedIn: Boolean(user),
+    subscriptionTier,
+    trialUsedAt: user?.trialUsedAt,
+    trialStartedAt: user?.trialStartedAt,
+    trialConvertedAt: user?.trialConvertedAt,
+    razorpaySubscriptionId: user?.razorpaySubscriptionId,
+  });
+  const trialEligible = tier === 'advanced' && userTrialEligible;
+  const canSwitchBeginnerToTrial = tier === 'beginner' && userTrialEligible;
+  const activeTrialMode = Boolean(isTrialMode && trialEligible);
+  const effectiveCycle: PaidBillingCycle = activeTrialMode ? 'monthly' : billingCycle;
+
   const upgradeQuote = getUpgradeAmountQuote({
     targetTier: tier,
-    billingCycle,
+    billingCycle: effectiveCycle,
     currentTier: subscriptionTier,
     plans: SUBSCRIPTION_PLANS,
   });
-  const amountINR = orderInfo?.amountInINR ?? upgradeQuote.payableINR;
+  const trialDays = orderInfo?.trialDays ?? DEFAULT_TRIAL_DURATION_DAYS;
+  const trialEndsAt = orderInfo?.trialEndsAt ?? Date.now() + trialDays * 86_400_000;
+  const amountINR = activeTrialMode
+    ? (orderInfo?.amountInINR ?? DEFAULT_TRIAL_UPFRONT_INR)
+    : (orderInfo?.amountInINR ?? upgradeQuote.payableINR);
 
   useEffect(() => {
     if (isOpen) {
-      setBillingCycle(resolvedInitialCycle);
+      setBillingCycle(initialStartTrial ? 'monthly' : resolvedInitialCycle);
+      setIsTrialMode(Boolean(initialStartTrial));
       setPaymentSuccess(null);
       setCheckoutError(null);
       setIsProcessing(false);
     }
-  }, [isOpen, resolvedInitialCycle, tier]);
+  }, [isOpen, resolvedInitialCycle, initialStartTrial, tier]);
 
   useEffect(() => {
     const wasOpen = wasOpenRef.current;
     wasOpenRef.current = isOpen;
     if (!isOpen) return;
-    if (!wasOpen && billingCycle !== resolvedInitialCycle) return;
+    const expectedCycle: PaidBillingCycle = initialStartTrial ? 'monthly' : resolvedInitialCycle;
+    const expectedTrial = Boolean(initialStartTrial);
+    if (!wasOpen && (billingCycle !== expectedCycle || isTrialMode !== expectedTrial)) return;
     if (!user?.uid) {
       setOrderInfo(null);
       setCheckoutError('Please sign in to your account before initiating a payment.');
@@ -78,8 +116,9 @@ export function useRazorpayCheckout() {
     setCheckoutError(null);
 
     createRazorpayOrder({
-      tier, billingCycle, currentTier: subscriptionTier,
-      enableAutoPay: true, userId: user.uid, email: user.email, name: user.name,
+      tier, billingCycle: effectiveCycle, currentTier: subscriptionTier,
+      enableAutoPay: true, startTrial: activeTrialMode,
+      userId: user.uid, email: user.email, name: user.name,
     })
       .then((data) => {
         if (!active) return;
@@ -93,32 +132,48 @@ export function useRazorpayCheckout() {
             amountInINR: data.amountInINR,
             fullPriceINR: data.fullPriceINR,
             creditAppliedINR: data.creditAppliedINR,
+            isTrial: Boolean(data.isTrial),
+            trialDays: data.trialDays,
+            trialEndsAt: data.trialEndsAt,
+            renewalAmountINR: data.renewalAmountINR ?? data.fullPriceINR,
             mode: 'razorpay_api',
           });
         } else {
-          setCheckoutError(data.message || 'Payment gateway is not configured on this server. Paid checkout is currently unavailable.');
+          setCheckoutError(data.message || 'Payment gateway is currently unavailable. Please try again.');
         }
       })
       .catch(() => { if (active) setCheckoutError('Unable to reach payment server. Please try again.'); })
       .finally(() => { if (active) setIsCreatingOrder(false); });
 
     return () => { active = false; };
-  }, [isOpen, tier, billingCycle, resolvedInitialCycle, subscriptionTier, user?.uid, user?.email, user?.name]);
+  }, [isOpen, tier, effectiveCycle, billingCycle, resolvedInitialCycle, initialStartTrial, isTrialMode, activeTrialMode, subscriptionTier, user?.uid, user?.email, user?.name, retryNonce]);
+
+  const retryCreateOrder = useCallback(() => {
+    setRetryNonce((n) => n + 1);
+  }, []);
+
+  const switchToAdvancedTrial = useCallback(() => {
+    setBillingCycle('monthly');
+    setIsTrialMode(true);
+    openRazorpayCheckout('advanced', 'monthly', { startTrial: true });
+  }, [openRazorpayCheckout]);
 
   const finalizeSuccessfulPayment = useCallback(
     async (paymentId: string, orderId: string, isReplay?: boolean) => {
       if (!isReplay) {
         await upgradeSubscription({
           tier,
-          billingCycle,
+          billingCycle: effectiveCycle,
           razorpayPaymentId: paymentId,
           razorpayOrderId: orderId,
           amountPaid: amountINR,
           subscriptionAutoPay: true,
+          isTrial: activeTrialMode,
+          trialEndsAt: activeTrialMode ? trialEndsAt : undefined,
         });
         trackSubscriptionCompleted({
           planTier: tier,
-          billingCycle,
+          billingCycle: effectiveCycle,
           paymentType: orderInfo?.paymentType || 'subscription',
           previousTier: subscriptionTier,
         });
@@ -131,9 +186,13 @@ export function useRazorpayCheckout() {
         amount: amountINR,
         newWalletLimit: plan.maxWalletLimit,
         isRecurring: true,
+        isTrial: activeTrialMode,
+        trialDays: activeTrialMode ? trialDays : undefined,
+        trialEndsAt: activeTrialMode ? trialEndsAt : undefined,
+        renewalAmountINR: activeTrialMode ? (orderInfo?.renewalAmountINR ?? plan.monthlyPrice) : undefined,
       });
     },
-    [upgradeSubscription, tier, billingCycle, amountINR, plan.name, plan.maxWalletLimit, orderInfo?.paymentType, subscriptionTier]
+    [upgradeSubscription, tier, effectiveCycle, amountINR, activeTrialMode, trialDays, trialEndsAt, plan.name, plan.maxWalletLimit, plan.monthlyPrice, orderInfo?.paymentType, orderInfo?.renewalAmountINR, subscriptionTier]
   );
 
   const handleStartPayment = async (e: React.FormEvent) => {
@@ -154,9 +213,16 @@ export function useRazorpayCheckout() {
     await launchRazorpayCheckout({
       keyId: orderInfo.keyId, paymentType: orderInfo.paymentType, amount: orderInfo.amount,
       orderId: orderInfo.orderId, subscriptionId: orderInfo.subscriptionId,
-      description: `${plan.name} (${billingCycle})`,
+      description: activeTrialMode
+        ? `${plan.name} · ${trialDays}-Day Trial (₹${amountINR} today, then ₹${plan.monthlyPrice}/mo)`
+        : `${plan.name} (${effectiveCycle})`,
       userName: user.name, userEmail: user.email,
-      notes: { tier, billingCycle, userId: user.uid },
+      notes: {
+        tier,
+        billingCycle: effectiveCycle,
+        userId: user.uid,
+        ...(activeTrialMode ? { isTrial: 'true', trialDays: String(trialDays) } : {}),
+      },
       onDismiss: () => setIsProcessing(false),
       onFailure: (message) => { setCheckoutError(message); setIsProcessing(false); },
       onSuccess: async (response) => {
@@ -166,7 +232,7 @@ export function useRazorpayCheckout() {
             razorpay_subscription_id: response.razorpay_subscription_id,
             razorpay_payment_id: response.razorpay_payment_id,
             razorpay_signature: response.razorpay_signature,
-            tier, billingCycle,
+            tier, billingCycle: effectiveCycle,
             autoPayEnabled: true, userId: user.uid!,
           });
           if (!verification.success || !verification.verified) {
@@ -188,8 +254,10 @@ export function useRazorpayCheckout() {
   };
 
   return {
-    isOpen, plan, billingCycle, setBillingCycle, orderInfo,
-    isCreatingOrder, isProcessing, checkoutError, paymentSuccess,
-    upgradeQuote, amountINR, handleStartPayment, closeRazorpayCheckout,
+    isOpen, plan, billingCycle: effectiveCycle, setBillingCycle,
+    isTrialMode: activeTrialMode, setIsTrialMode, trialEligible, canSwitchBeginnerToTrial,
+    switchToAdvancedTrial, trialDays, trialEndsAt,
+    orderInfo, isCreatingOrder, isProcessing, checkoutError, paymentSuccess,
+    upgradeQuote, amountINR, handleStartPayment, retryCreateOrder, closeRazorpayCheckout,
   };
 }

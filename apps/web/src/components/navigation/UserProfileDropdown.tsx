@@ -1,8 +1,14 @@
 import React, { useEffect } from 'react';
 import { BarChart3, Crown, LogOut, ShieldCheck, User, Wallet } from 'lucide-react';
-import type { SubscriptionPlanConfig, SubscriptionTier } from '../../lib/subscription';
+import {
+  DEFAULT_TRIAL_DURATION_DAYS,
+  DEFAULT_TRIAL_UPFRONT_INR,
+  type SubscriptionPlanConfig,
+  type SubscriptionTier,
+} from '../../lib/subscription';
 import { navigate } from '../../lib/navigation';
 import type { UserProfile } from '../../types/market';
+import { formatINR } from '../../utils/pricing';
 
 interface UserProfileDropdownProps {
   user: UserProfile;
@@ -10,8 +16,10 @@ interface UserProfileDropdownProps {
   planConfig: SubscriptionPlanConfig;
   subscriptionTier: SubscriptionTier;
   tierBadgeClass: string;
+  trialEligible?: boolean;
   isAdmin?: boolean;
   onClose: () => void;
+  onStartTrial?: () => void;
   onOpenWallet: () => void;
   onOpenReports?: () => void;
   onLogOut: () => void;
@@ -23,8 +31,10 @@ export const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
   planConfig,
   subscriptionTier,
   tierBadgeClass,
+  trialEligible = false,
   isAdmin = false,
   onClose,
+  onStartTrial,
   onOpenWallet,
   onOpenReports,
   onLogOut,
@@ -59,7 +69,9 @@ export const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
               {user.name || 'Tradedia Trader'}
             </span>
             <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border shrink-0 ${tierBadgeClass}`}>
-              {subscriptionTier}
+              {user.subscriptionStatus === 'trialing' && subscriptionTier === 'advanced'
+                ? 'trial'
+                : subscriptionTier}
             </span>
           </div>
           <div className="text-xs text-[#5B7066] dark:text-[#9AB0A5] truncate">
@@ -87,17 +99,36 @@ export const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
             <span>My Profile</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              navigate(subscriptionTier === 'advanced' ? '/profile' : '/pricing');
-            }}
-            className="w-full px-3 py-2 text-sm font-medium text-[#15241D] dark:text-[#E9F2EE] hover:bg-[#EEF5F1] dark:hover:bg-[#16241E] rounded-xl transition-colors flex items-center gap-2.5 cursor-pointer"
-          >
-            <Crown className="w-4 h-4 text-[#10B981]" />
-            <span>{upgradeLabel}</span>
-          </button>
+          {trialEligible && onStartTrial ? (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onStartTrial();
+              }}
+              className="w-full px-3 py-2 text-sm font-semibold text-amber-900 dark:text-amber-300 bg-amber-400/15 dark:bg-amber-400/12 hover:bg-amber-400/25 dark:hover:bg-amber-400/20 rounded-xl transition-colors flex items-center justify-between gap-2 cursor-pointer"
+            >
+              <span className="flex items-center gap-2.5">
+                <Crown className="w-4 h-4 shrink-0" />
+                <span>Try {DEFAULT_TRIAL_DURATION_DAYS}-Day Trial</span>
+              </span>
+              <span className="rounded-full bg-amber-400/25 border border-amber-500/40 px-2 py-0.5 text-[10px] font-extrabold text-amber-950 dark:text-amber-200">
+                {formatINR(DEFAULT_TRIAL_UPFRONT_INR)}
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                navigate(subscriptionTier === 'advanced' ? '/profile' : '/pricing');
+              }}
+              className="w-full px-3 py-2 text-sm font-medium text-[#15241D] dark:text-[#E9F2EE] hover:bg-[#EEF5F1] dark:hover:bg-[#16241E] rounded-xl transition-colors flex items-center gap-2.5 cursor-pointer"
+            >
+              <Crown className="w-4 h-4 text-[#10B981]" />
+              <span>{upgradeLabel}</span>
+            </button>
+          )}
 
           <button
             type="button"

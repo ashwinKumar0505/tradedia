@@ -88,13 +88,13 @@ export const STOCK_ANALYSIS_CONTENT: FeatureLandingContent = {
         'Run 3 Simple-Mode technical analyses per day on any NIFTY 500 stock with plain-English outlook summaries and 1-click Paper Trading handoff.',
     },
     {
-      title: 'Beginner Package (₹299/mo)',
+      title: 'Beginner Package (₹249/mo)',
       badge: '15 / Day + Financials',
       description:
         'Unlocks 15 analyses per day plus yearly/quarterly company financials and key support/resistance price levels.',
     },
     {
-      title: 'Advanced Package (₹699/mo)',
+      title: 'Advanced Package (₹599/mo · 7-Day Trial ₹9)',
       badge: 'Unlimited + 2Y Backtests',
       description:
         'Unlocks unlimited analyses and Advanced Mode: full weighted indicator table, chart pattern detection, active strategy checklist, and 2-year historical strategy backtests.',
@@ -133,7 +133,7 @@ export const STOCK_ANALYSIS_CONTENT: FeatureLandingContent = {
     },
     {
       q: 'Which plans include the 2-year historical strategy backtest?',
-      a: 'Free Starter (3/day) and Beginner (15/day, adding financials and support/resistance levels) use Simple Mode. The stock-specific 2-year historical strategy backtest and full weighted indicator table are part of Advanced Mode on the Advanced Package (₹699/mo).',
+      a: 'Free Starter (3/day) and Beginner (15/day, adding financials and support/resistance levels) use Simple Mode. The stock-specific 2-year historical strategy backtest and full weighted indicator table are part of Advanced Mode on the Advanced Package (₹599/mo, with a ₹9 7-day trial).',
     },
     {
       q: 'Why does a backtest flag “low sample size” on some NSE stocks?',

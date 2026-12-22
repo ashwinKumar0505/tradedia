@@ -1,7 +1,7 @@
 import crypto from 'crypto';
-import { getCurrentMonthKey, normalizeUsageQuota, type SubscriptionTier } from '../../lib/subscription';
+import { getCurrentMonthKey, normalizeUsageQuota, SUBSCRIPTION_PLANS, type SubscriptionTier } from '../../lib/subscription';
 import { resolveAuthoritativeUserTier } from '../entitlements/entitlementService';
-import type { DurableStore, DurableTradingLedger } from '../storage/durableStore';
+import type { DurableStore, DurableTradingLedger, DurableUserAccount } from '../storage/durableStore';
 import { defaultStore } from '../storage/durableStore';
 import { computeCommittedCapital, getOrCreateTradingLedger } from './ledgerCapital';
 
@@ -138,5 +138,83 @@ export async function resetAuthoritativePortfolio(params: {
     });
 
     return { status: 200, success: true, message: `Reset paper portfolio with ₹${clampedCash.toLocaleString('en-IN')} virtual cash.`, ledger };
+  });
+}
+
+export async function resolveTrialExpiryToFreePortfolio(params: {
+  userId: string;
+  store?: DurableStore;
+  now?: number;
+}): Promise<{
+  status: number;
+  success: boolean;
+  code?: string;
+  message: string;
+  user?: DurableUserAccount;
+  ledger?: DurableTradingLedger;
+}> {
+  const store = params.store ?? defaultStore;
+  const now = params.now ?? Date.now();
+
+  return store.withLock(`user:${params.userId}`, () => {
+    const user = store.getState().users[params.userId];
+    if (!user) {
+      return { status: 404, success: false, code: 'USER_NOT_FOUND', message: 'User account not found.' };
+    }
+    const { tier } = resolveAuthoritativeUserTier(user, now);
+    if (tier !== 'free') {
+      user.trialPortfolioResetPending = false;
+      user.updatedAt = now;
+      return {
+        status: 200,
+        success: true,
+        message: 'Your active paid subscription keeps your full portfolio intact.',
+        user,
+        ledger: getOrCreateTradingLedger(params.userId, store, now),
+      };
+    }
+
+    const ledger = getOrCreateTradingLedger(params.userId, store, now);
+    const targetCash = r2(SUBSCRIPTION_PLANS.free.defaultStartingCash + (ledger.paidTopUpCredit || 0));
+    ledger.balance = targetCash;
+    ledger.initialBalance = targetCash;
+    ledger.holdings = [];
+    ledger.positions = [];
+    ledger.orders = [];
+    ledger.squareOffPendingSymbols = [];
+    ledger.version += 1;
+    ledger.updatedAt = now;
+    ledger.walletTransactions = [
+      {
+        id: `TX-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
+        type: 'DEPOSIT',
+        amount: targetCash,
+        description: `7-day trial ended — portfolio reset to ₹${targetCash.toLocaleString('en-IN')} (Free Starter)`,
+        timestamp: now,
+      },
+    ];
+
+    user.subscriptionTier = 'free';
+    user.subscriptionBillingCycle = 'free';
+    user.subscriptionStatus = 'expired';
+    user.subscriptionAutoPay = false;
+    user.trialPortfolioResetPending = false;
+    user.updatedAt = now;
+
+    store.appendAudit({
+      userId: params.userId,
+      category: 'WALLET',
+      action: 'TRIAL_EXPIRED_PORTFOLIO_RESET',
+      details: { targetCash },
+      timestamp: now,
+    });
+
+    return {
+      status: 200,
+      success: true,
+      message: `Portfolio reset to ₹${targetCash.toLocaleString('en-IN')} for Free Starter.`,
+      user,
+      ledger,
+    };
   });
 }

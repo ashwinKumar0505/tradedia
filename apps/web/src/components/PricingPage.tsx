@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { SUBSCRIPTION_PLANS } from '../lib/subscription';
-import { getMaxYearlySavingsPercent, type PaidBillingCycle } from '../utils/pricing';
+import {
+  getMaxQuarterlySavingsPercent,
+  getMaxYearlySavingsPercent,
+  type PaidBillingCycle,
+} from '../utils/pricing';
 import { PricingHero } from '../features/pricing/components/PricingHero';
 import { PricingCards } from '../features/pricing/components/PricingCards';
 import { ProductHighlights } from '../features/pricing/components/ProductHighlights';
@@ -10,11 +14,13 @@ import { PricingFAQ } from '../features/pricing/components/PricingFAQ';
 import { PricingCTA } from '../features/pricing/components/PricingCTA';
 import { EducationalDisclaimer } from './common/EducationalDisclaimer';
 
-const MAX_YEARLY_SAVINGS = getMaxYearlySavingsPercent(Object.values(SUBSCRIPTION_PLANS));
+const ALL_PLANS = Object.values(SUBSCRIPTION_PLANS);
+const MAX_YEARLY_SAVINGS = getMaxYearlySavingsPercent(ALL_PLANS);
+const MAX_QUARTERLY_SAVINGS = getMaxQuarterlySavingsPercent(ALL_PLANS);
 
 /** /pricing — composition only; plan data lives in lib/subscription + features/pricing/pricingConfig. */
 export const PricingPage: React.FC = () => {
-  const [billingCycle, setBillingCycle] = useState<PaidBillingCycle>('yearly');
+  const [billingCycle, setBillingCycle] = useState<PaidBillingCycle>('monthly');
 
   return (
     <div className="min-h-[calc(100dvh-var(--workspace-header-height,65px))] w-full overflow-x-hidden bg-[#F3F6F4] font-sans text-[#15241D] dark:bg-[#0B1310] dark:text-[#E9F2EE]">
@@ -24,6 +30,7 @@ export const PricingPage: React.FC = () => {
             billingCycle={billingCycle}
             onBillingCycleChange={setBillingCycle}
             savingsPercent={MAX_YEARLY_SAVINGS}
+            quarterlySavingsPercent={MAX_QUARTERLY_SAVINGS}
           />
           <PricingCards billingCycle={billingCycle} />
         </div>

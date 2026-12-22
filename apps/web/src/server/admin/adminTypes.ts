@@ -12,6 +12,8 @@ export type {
 export type AdminDateRange = 'all' | 'today' | '7d' | '30d';
 export type AdminDashboardRange = 'today' | '7d' | '30d';
 export type AdminTradingFilter = 'all' | 'with_first_trade' | 'traded_7d' | 'traded_30d';
+export type AdminTrialFilter = 'all' | 'active_trial' | 'any_trial' | 'converted' | 'expired_trial';
+export type AdminTrialStatus = 'none' | 'active_trial' | 'trial_cancelled' | 'trial_converted' | 'trial_expired';
 export type AdminUserSortBy = 'createdAt' | 'lastActiveAt';
 export type AdminSortDir = 'asc' | 'desc';
 
@@ -27,6 +29,13 @@ export interface CanonicalUserSummary {
   subscriptionBillingCycle: BillingCycle;
   subscriptionExpiresAt: number | null;
   subscriptionAutoPay: boolean;
+  isOnTrial: boolean;
+  trialStatus: AdminTrialStatus;
+  trialStartedAt: number | null;
+  trialEndsAt: number | null;
+  trialConvertedAt: number | null;
+  trialUpfrontAmountINR: number | null;
+  trialPortfolioResetPending: boolean;
   authProvider: 'google' | 'email';
   createdAt: number;
   lastActiveAt: number | null;
@@ -43,6 +52,9 @@ export interface AdminUsersListItem {
   effectivePackage: SubscriptionTier;
   subscriptionStatus: SubscriptionStatusValue;
   subscriptionExpiresAt: number | null;
+  isOnTrial: boolean;
+  trialStatus: AdminTrialStatus;
+  trialEndsAt: number | null;
   createdAt: number;
   lastActiveAt: number | null;
 }
@@ -54,6 +66,7 @@ export interface AdminUsersListResponse {
     free: number;
     beginner: number;
     advanced: number;
+    trialing: number;
   };
   totalMatching: number;
   page: number;
@@ -83,6 +96,13 @@ export interface AdminUserDetailResponse {
     billingCycle: BillingCycle;
     expiresAt: number | null;
     autoRenew: boolean;
+    isOnTrial: boolean;
+    trialStatus: AdminTrialStatus;
+    trialStartedAt: number | null;
+    trialEndsAt: number | null;
+    trialConvertedAt: number | null;
+    trialUpfrontAmountINR: number | null;
+    trialPortfolioResetPending: boolean;
     billingHistory: Array<{
       id: string;
       planName: string;
@@ -127,6 +147,12 @@ export interface AdminDashboardResponse {
     freeUsers: number;
     beginnerUsers: number;
     advancedUsers: number;
+    paidAdvancedUsers: number;
+    trialUsers: number;
+    activeTrialUsers: number;
+    trialConvertedUsers: number;
+    trialExpiredUsers: number;
+    totalTrialStarts: number;
     activePaidAccessUsers: number;
     expiredSubscriptions: number;
     cancelledWithActiveAccess: number;

@@ -21,6 +21,7 @@ UserProfile,
 WalletTransaction,
 Watchlist
 } from '../../../types/market';
+import type { PaidBillingCycle } from '../../../utils/pricing';
 import {
   DEFAULT_WATCHLISTS,
   getUsageQuotaStorageKey,
@@ -86,12 +87,28 @@ export function useTradingState(){
   const [razorpayModalState, setRazorpayModalState] = useState<{
     isOpen: boolean;
     tier: 'beginner' | 'advanced';
-    billingCycle: 'monthly' | 'yearly';
+    billingCycle: PaidBillingCycle;
+    startTrial?: boolean;
   }>({
     isOpen: false,
     tier: 'beginner',
     billingCycle: 'monthly',
+    startTrial: false,
   });
+  const [pendingCheckoutIntent, setPendingCheckoutIntent] = useState<{
+    tier: 'beginner' | 'advanced';
+    billingCycle: PaidBillingCycle;
+    startTrial?: boolean;
+  } | null>(null);
+  const [isWelcomeTrialModalOpen, setIsWelcomeTrialModalOpen] = useState<boolean>(false);
+
+  const openWelcomeTrialModal = useCallback(() => {
+    setIsWelcomeTrialModalOpen(true);
+  }, []);
+
+  const closeWelcomeTrialModal = useCallback(() => {
+    setIsWelcomeTrialModalOpen(false);
+  }, []);
 
   const openUpgradeModal = useCallback(
     (opts?: { requiredTier?: SubscriptionTier; featureName?: string; featureDescription?: string }) => {
@@ -110,19 +127,43 @@ export function useTradingState(){
   }, []);
 
   const openRazorpayCheckout = useCallback(
-    (tier: 'beginner' | 'advanced', billingCycle: 'monthly' | 'yearly' = 'monthly') => {
+    (
+      tier: 'beginner' | 'advanced',
+      billingCycle: PaidBillingCycle = 'monthly',
+      opts?: { startTrial?: boolean }
+    ) => {
       setUpgradeModalState((prev) => ({ ...prev, isOpen: false }));
+      setIsWelcomeTrialModalOpen(false);
       setRazorpayModalState({
         isOpen: true,
         tier,
-        billingCycle,
+        billingCycle: opts?.startTrial ? 'monthly' : billingCycle,
+        startTrial: Boolean(opts?.startTrial),
       });
     },
     []
   );
 
+  const queuePostAuthCheckout = useCallback(
+    (
+      tier: 'beginner' | 'advanced',
+      billingCycle: PaidBillingCycle = 'monthly',
+      opts?: { startTrial?: boolean }
+    ) => {
+      setPendingCheckoutIntent({
+        tier,
+        billingCycle: opts?.startTrial ? 'monthly' : billingCycle,
+        startTrial: Boolean(opts?.startTrial),
+      });
+      setIsWelcomeTrialModalOpen(false);
+      setAuthModalMode('signup');
+      setIsAuthModalOpen(true);
+    },
+    []
+  );
+
   const closeRazorpayCheckout = useCallback(() => {
-    setRazorpayModalState((prev) => ({ ...prev, isOpen: false }));
+    setRazorpayModalState((prev) => ({ ...prev, isOpen: false, startTrial: false }));
   }, []);
 
   const openAuthModal = (mode: 'signin' | 'signup' = 'signup') => {
@@ -189,6 +230,6 @@ export function useTradingState(){
     }
   });
   const [executedOrderKeys, setExecutedOrderKeys] = useState<string[]>([]);
-  return { stocks, setStocks, indices, setIndices, selectedStock, setSelectedStockState, currentTab, setCurrentTab, pathname, showLandingPage, setShowLandingPage, user, setUser, isAuthModalOpen, setIsAuthModalOpen, authModalMode, setAuthModalMode, subscriptionTier, planConfig, usageQuota, setUsageQuota, upgradeModalState, setUpgradeModalState, razorpayModalState, setRazorpayModalState, openUpgradeModal, closeUpgradeModal, openRazorpayCheckout, closeRazorpayCheckout, openAuthModal, closeAuthModal, balance, setBalance, initialBalance, setInitialBalance, isWalletModalOpen, setIsWalletModalOpen, walletTransactions, setWalletTransactions, holdings, setHoldings, intradayPositions, setIntradayPositions, orders, setOrders, watchlists, setWatchlists, activeWatchlistId, setActiveWatchlistId, orderModalState, setOrderModalState, lastExecutedOrder, setLastExecutedOrder, toasts, setToasts, isDarkMode, setIsDarkMode, executedOrderKeys, setExecutedOrderKeys };
+  return { stocks, setStocks, indices, setIndices, selectedStock, setSelectedStockState, currentTab, setCurrentTab, pathname, showLandingPage, setShowLandingPage, user, setUser, isAuthModalOpen, setIsAuthModalOpen, authModalMode, setAuthModalMode, subscriptionTier, planConfig, usageQuota, setUsageQuota, upgradeModalState, setUpgradeModalState, razorpayModalState, setRazorpayModalState, pendingCheckoutIntent, setPendingCheckoutIntent, isWelcomeTrialModalOpen, openWelcomeTrialModal, closeWelcomeTrialModal, openUpgradeModal, closeUpgradeModal, openRazorpayCheckout, queuePostAuthCheckout, closeRazorpayCheckout, openAuthModal, closeAuthModal, balance, setBalance, initialBalance, setInitialBalance, isWalletModalOpen, setIsWalletModalOpen, walletTransactions, setWalletTransactions, holdings, setHoldings, intradayPositions, setIntradayPositions, orders, setOrders, watchlists, setWatchlists, activeWatchlistId, setActiveWatchlistId, orderModalState, setOrderModalState, lastExecutedOrder, setLastExecutedOrder, toasts, setToasts, isDarkMode, setIsDarkMode, executedOrderKeys, setExecutedOrderKeys };
 }
 export type TradingState = ReturnType<typeof useTradingState>;

@@ -4,9 +4,11 @@ import { useTrading } from '../../../context/TradingContext';
 import { AppLink, navigate } from '../../../lib/navigation';
 import { SUBSCRIPTION_PLANS, type SubscriptionTier } from '../../../lib/subscription';
 import {
+  formatBillingCycleLabel,
   getPlanCtaState,
   getPlanPriceView,
   getUpgradeAmountQuote,
+  isClientTrialEligible,
   type PaidBillingCycle,
   type PlanCtaState,
 } from '../../../utils/pricing';
@@ -34,11 +36,37 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
   compareHref = '#compare-plans',
   compareLabel = 'Compare all features',
 }) => {
-  const { user, subscriptionTier, openAuthModal, openRazorpayCheckout, razorpayModalState } = useTrading();
+  const {
+    user,
+    subscriptionTier,
+    openAuthModal,
+    openRazorpayCheckout,
+    queuePostAuthCheckout,
+    razorpayModalState,
+  } = useTrading();
 
-  const handleSelect = (tier: SubscriptionTier, state: PlanCtaState) => {
+  const trialEligible = isClientTrialEligible({
+    isLoggedIn: Boolean(user),
+    subscriptionTier,
+    trialUsedAt: user?.trialUsedAt,
+    trialStartedAt: user?.trialStartedAt,
+    trialConvertedAt: user?.trialConvertedAt,
+    razorpaySubscriptionId: user?.razorpaySubscriptionId,
+  });
+
+  const handleSelect = (
+    tier: SubscriptionTier,
+    state: PlanCtaState,
+    opts?: { startTrial?: boolean }
+  ) => {
     if (state === 'signup') {
-      openAuthModal('signup');
+      if (tier === 'free') {
+        openAuthModal('signup');
+      } else {
+        queuePostAuthCheckout(tier, opts?.startTrial ? 'monthly' : billingCycle, {
+          startTrial: Boolean(opts?.startTrial),
+        });
+      }
       return;
     }
     if (state === 'open-desk') {
@@ -46,14 +74,21 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
       return;
     }
     if ((state === 'upgrade' || state === 'renew') && tier !== 'free') {
-      openRazorpayCheckout(tier, billingCycle);
+      openRazorpayCheckout(tier, opts?.startTrial ? 'monthly' : billingCycle, {
+        startTrial: Boolean(opts?.startTrial),
+      });
     }
   };
 
   const activeNoteFor = (tier: SubscriptionTier, state: PlanCtaState): string | undefined => {
     if (!user || tier !== subscriptionTier || tier === 'free') return undefined;
-    const cycle = user.subscriptionBillingCycle === 'yearly' ? 'Yearly' : 'Monthly';
+    const cycle = formatBillingCycleLabel(user.subscriptionBillingCycle || 'monthly');
     const expiresAt = user.subscriptionExpiresAt;
+    if (user.subscriptionStatus === 'trialing') {
+      return expiresAt
+        ? `7-day trial · auto-renews ${dateFmt.format(expiresAt)}`
+        : '7-day trial active';
+    }
     if (!expiresAt) return `${cycle} plan`;
     if (user.subscriptionStatus === 'cancelled') {
       return `${cycle} plan cancelled · active until ${dateFmt.format(expiresAt)}`;
@@ -86,14 +121,21 @@ export const PricingCards: React.FC<PricingCardsProps> = ({
                   plans: SUBSCRIPTION_PLANS,
                 })
               : null;
+          const showTrialCta =
+            tier === 'advanced' &&
+            trialEligible &&
+            (state === 'signup' || state === 'upgrade');
+
           return (
             <div key={tier} className={tier === 'advanced' ? 'md:col-span-2 md:mx-auto md:w-full md:max-w-md lg:col-span-1 lg:max-w-none' : ''}>
               <PricingCard
                 plan={SUBSCRIPTION_PLANS[tier]}
                 content={PLAN_CARDS[tier]}
                 price={getPlanPriceView(SUBSCRIPTION_PLANS[tier], billingCycle)}
+                billingCycle={billingCycle}
                 ctaState={state}
                 activeNote={activeNoteFor(tier, state)}
+                showTrialCta={showTrialCta}
                 upgradeDifference={
                   quote?.isDifferentialUpgrade
                     ? { payableINR: quote.payableINR, creditAppliedINR: quote.creditAppliedINR }

@@ -183,7 +183,7 @@ test('/study route parser, SEO metadata, structured data, future-tier helpers, s
   assert.equal(isStudyChapterPublicFree(simulatedPaidBook, simulatedPaidBook.chapters[1]), false);
   const paidBookSchema = buildStudyBookSchema(simulatedPaidBook);
   assert.equal(paidBookSchema.isAccessibleForFree, false);
-  assert.ok(JSON.stringify(paidBookSchema).includes('"price":"299"'));
+  assert.ok(JSON.stringify(paidBookSchema).includes('"price":"249"'));
   assert.equal(
     buildStudyChapterSchema(simulatedPaidBook, simulatedPaidBook.chapters[0]).isAccessibleForFree,
     true

@@ -99,8 +99,8 @@ export interface UserProfile {
   paidTopUpCredit?: number;
   createdAt: number;
   subscriptionTier?: 'free' | 'beginner' | 'advanced';
-  subscriptionBillingCycle?: 'free' | 'monthly' | 'yearly';
-  subscriptionStatus?: 'active' | 'expired' | 'cancelled' | 'past_due' | 'halted';
+  subscriptionBillingCycle?: 'free' | 'monthly' | 'quarterly' | 'yearly';
+  subscriptionStatus?: 'active' | 'trialing' | 'expired' | 'cancelled' | 'past_due' | 'halted';
   subscriptionUpdatedAt?: number;
   subscriptionExpiresAt?: number | null;
   subscriptionAutoPay?: boolean;
@@ -108,6 +108,12 @@ export interface UserProfile {
   razorpayPaymentId?: string;
   razorpayOrderId?: string;
   razorpaySubscriptionId?: string;
+  trialStartedAt?: number | null;
+  trialEndsAt?: number | null;
+  trialUsedAt?: number | null;
+  trialConvertedAt?: number | null;
+  trialPortfolioResetPending?: boolean;
+  trialUpfrontAmountINR?: number | null;
 }
 
 export interface WalletTransaction {

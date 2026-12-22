@@ -107,6 +107,7 @@ export function buildUsersQueryString(filters: AdminUsersFiltersState, includePa
   if (filters.q.trim()) qs.set('q', filters.q.trim());
   if (filters.packageFilter !== 'all') qs.set('package', filters.packageFilter);
   if (filters.statusFilter !== 'all') qs.set('status', filters.statusFilter);
+  if (filters.trialFilter !== 'all') qs.set('trialFilter', filters.trialFilter);
   if (filters.registeredRange !== 'all') qs.set('registeredRange', filters.registeredRange);
   if (filters.activeRange !== 'all') qs.set('activeRange', filters.activeRange);
   if (filters.tradingFilter !== 'all') qs.set('tradingFilter', filters.tradingFilter);

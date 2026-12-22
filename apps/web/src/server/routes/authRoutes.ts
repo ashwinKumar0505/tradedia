@@ -19,6 +19,7 @@ import {
   sanitizeErrorMessage,
   type AuthenticatedRequest,
 } from '../middleware/security';
+import { reconcileTrialExpiryIfNeeded } from '../payments/trialLifecycle';
 import type { DurableStore } from '../storage/durableStore';
 import { defaultStore } from '../storage/durableStore';
 import { getOrCreateTradingLedger } from '../trading/tradingLedger';
@@ -145,13 +146,16 @@ export function createAuthRouter(store: DurableStore = defaultStore): Router {
 
   router.get('/account/profile', requireAuth, (req: AuthenticatedRequest, res: Response) => {
     const authUser = req.authUser!;
+    const now = Date.now();
     const userAccount = resolveOrCreateCanonicalUser(
       { preferredUid: authUser.uid, email: authUser.email, name: authUser.name, authProvider: authUser.authProvider },
-      store
+      store,
+      now
     );
-    const { tier, plan } = resolveAuthoritativeUserTier(userAccount);
-    const ledger = getOrCreateTradingLedger(userAccount.uid, store);
-    recordUserActivityIfNeeded(userAccount.uid, store);
+    reconcileTrialExpiryIfNeeded(userAccount, store, now);
+    const { tier, plan } = resolveAuthoritativeUserTier(userAccount, now);
+    const ledger = getOrCreateTradingLedger(userAccount.uid, store, now);
+    recordUserActivityIfNeeded(userAccount.uid, store, now);
     res.json({
       success: true,
       user: { ...toPublicUserAccount(userAccount), subscriptionTier: tier },

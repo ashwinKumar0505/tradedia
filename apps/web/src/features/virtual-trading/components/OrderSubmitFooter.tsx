@@ -27,7 +27,7 @@ export function OrderSubmitFooter({ balance, setIsWalletModalOpen, planConfig, o
                   requiredTier: 'beginner',
                   featureName: 'Full Statutory Charges Breakdown',
                   featureDescription:
-                    'Inspecting exact Estimated Brokerage, STT, Exchange Txn, SEBI, Stamp Duty, GST & DP charges is unlocked on the Beginner (₹299/mo) and Advanced (₹699/mo) packages.',
+                    'Inspecting exact Estimated Brokerage, STT, Exchange Txn, SEBI, Stamp Duty, GST & DP charges is unlocked on the Beginner (₹249/mo) and Advanced (₹599/mo · 7-day trial at ₹9) packages.',
                 });
                 return;
               }

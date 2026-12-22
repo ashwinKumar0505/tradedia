@@ -1,15 +1,30 @@
 import React from 'react';
-import { Check, Crown, Zap } from 'lucide-react';
-import { formatINR } from '../../utils/pricing';
+import { Check, Crown, Sparkles, Zap } from 'lucide-react';
+import {
+  DEFAULT_TRIAL_DURATION_DAYS,
+  DEFAULT_TRIAL_UPFRONT_INR,
+  type SubscriptionPlanConfig,
+  type SubscriptionTier,
+} from '../../lib/subscription';
+import type { PlanCardContent } from '../../features/pricing/pricingConfig';
+import {
+  formatBillingCycleLabel,
+  formatINR,
+  type PaidBillingCycle,
+  type PlanPriceView,
+  type UpgradeAmountQuote,
+} from '../../utils/pricing';
 
 interface PlanCardProps {
   tierKey: 'beginner' | 'advanced';
-  plan: any;
-  planCardData: any;
-  priceView: any;
-  quote?: any;
-  billingCycle: 'monthly' | 'yearly';
-  subscriptionTier: string;
+  plan: SubscriptionPlanConfig;
+  planCardData: PlanCardContent;
+  priceView: PlanPriceView;
+  quote?: UpgradeAmountQuote;
+  billingCycle: PaidBillingCycle;
+  subscriptionTier: SubscriptionTier;
+  showTrialCta?: boolean;
+  onStartTrial?: () => void;
   onSelect: () => void;
 }
 
@@ -21,6 +36,8 @@ export const UpgradePlanCard: React.FC<PlanCardProps> = ({
   quote,
   billingCycle,
   subscriptionTier,
+  showTrialCta = false,
+  onStartTrial,
   onSelect,
 }) => {
   const isBeginner = tierKey === 'beginner';
@@ -61,9 +78,9 @@ export const UpgradePlanCard: React.FC<PlanCardProps> = ({
               <span className="text-xs text-[#9AB0A5]">{priceView.periodLabel}</span>
             </div>
             <p className="mt-1 text-[11px] text-[#6B8578] font-mono tabular-nums">
-              {billingCycle === 'yearly' && priceView.monthlyEquivalent !== null
-                ? `= ${formatINR(priceView.monthlyEquivalent)} / month · billed annually`
-                : `Or ${formatINR(plan.yearlyPrice)} / year (save 20%)`}
+              {priceView.monthlyEquivalent !== null
+                ? `= ${formatINR(priceView.monthlyEquivalent)} / month · billed ${billingCycle}`
+                : `Or ${formatINR(plan.yearlyPrice)} / year (save ${priceView.yearlySavingsPercent}%)`}
             </p>
           </div>
 
@@ -72,7 +89,7 @@ export const UpgradePlanCard: React.FC<PlanCardProps> = ({
           </p>
 
           <ul className="mt-2.5 space-y-2 text-xs text-[#D6E6DE]">
-            {planCardData.features.map((f: any) => (
+            {planCardData.features.map((f) => (
               <li key={f.text} className="flex items-start gap-2">
                 <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#00D09C]/15 text-[#00D09C]">
                   <Check className="h-2.5 w-2.5" strokeWidth={2.75} />
@@ -94,7 +111,7 @@ export const UpgradePlanCard: React.FC<PlanCardProps> = ({
               onClick={onSelect}
               className="w-full py-2.5 px-4 rounded-xl bg-[#00D09C] hover:bg-[#00B386] text-[#06241B] font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
             >
-              Upgrade to Beginner
+              Upgrade to Beginner ({formatINR(priceView.charged)})
             </button>
           )}
         </div>
@@ -119,7 +136,7 @@ export const UpgradePlanCard: React.FC<PlanCardProps> = ({
             </div>
           </div>
           <span className="rounded-full bg-amber-400/15 border border-amber-400/35 px-2.5 py-0.5 text-[10px] font-semibold text-amber-300 shrink-0">
-            For Advanced Traders
+            {showTrialCta ? '7-Day Trial · ₹9' : 'Pro Trader'}
           </span>
         </div>
 
@@ -140,10 +157,10 @@ export const UpgradePlanCard: React.FC<PlanCardProps> = ({
               <span className="text-[#00D09C]">
                 Includes −{formatINR(quote.creditAppliedINR)} Beginner credit · Pay difference only
               </span>
-            ) : billingCycle === 'yearly' && priceView.monthlyEquivalent !== null ? (
-              `= ${formatINR(priceView.monthlyEquivalent)} / month · billed annually`
+            ) : priceView.monthlyEquivalent !== null ? (
+              `= ${formatINR(priceView.monthlyEquivalent)} / month · billed ${billingCycle}`
             ) : (
-              `Or ${formatINR(plan.yearlyPrice)} / year (save 20%)`
+              `Or ${formatINR(plan.yearlyPrice)} / year (save ${priceView.yearlySavingsPercent}%)`
             )}
           </p>
         </div>
@@ -153,7 +170,7 @@ export const UpgradePlanCard: React.FC<PlanCardProps> = ({
         </p>
 
         <ul className="mt-2.5 space-y-2 text-xs text-[#D6E6DE]">
-          {planCardData.features.map((f: any) => (
+          {planCardData.features.map((f) => (
             <li key={f.text} className="flex items-start gap-2">
               <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-amber-300">
                 <Check className="h-2.5 w-2.5" strokeWidth={2.75} />
@@ -164,11 +181,31 @@ export const UpgradePlanCard: React.FC<PlanCardProps> = ({
         </ul>
       </div>
 
-      <div className="mt-5 pt-4 border-t border-[#1E2F28]">
+      <div className="mt-5 pt-4 border-t border-[#1E2F28] space-y-2">
         {isCurrent ? (
           <div className="w-full py-2.5 text-center rounded-xl bg-[#16241E] border border-[#1E2F28] text-xs font-semibold text-[#9AB0A5]">
             Current Active Plan
           </div>
+        ) : showTrialCta && onStartTrial ? (
+          <>
+            <button
+              type="button"
+              onClick={onStartTrial}
+              className="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1F1502] font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>
+                Start {DEFAULT_TRIAL_DURATION_DAYS}-Day Trial for {formatINR(DEFAULT_TRIAL_UPFRONT_INR)}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onSelect}
+              className="w-full text-center text-[11px] font-semibold text-[#9AB0A5] hover:text-white cursor-pointer py-0.5"
+            >
+              Or subscribe directly ({formatBillingCycleLabel(billingCycle)} · {formatINR(priceView.charged)})
+            </button>
+          </>
         ) : (
           <button
             type="button"

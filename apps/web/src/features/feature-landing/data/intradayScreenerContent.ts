@@ -97,13 +97,13 @@ export const INTRADAY_SCREENER_CONTENT: FeatureLandingContent = {
         'Free Starter focuses on Delivery (CNC) paper trading and Top 3 EOD Swing previews so new learners master daily structure before adding intraday speed.',
     },
     {
-      title: 'Beginner Package (₹299/mo)',
+      title: 'Beginner Package (₹249/mo)',
       badge: 'Top 5 Intraday Signals',
       description:
         'Unlocks Top 5 15-minute intraday scan results per session plus 5x MIS paper trading with ₹10,00,000 virtual capital and Limit orders.',
     },
     {
-      title: 'Advanced Package (₹699/mo)',
+      title: 'Advanced Package (₹599/mo · 7-Day Trial ₹9)',
       badge: 'Full Top 100 + Auto-Refresh',
       description:
         'Unlocks the full Top 100 liquid NSE intraday list, 5-minute automatic refresh during NSE hours, 1-click intraday paper trade handoff, and SL/SL-M orders.',

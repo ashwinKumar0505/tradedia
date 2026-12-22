@@ -26,17 +26,21 @@ export function toPatternSlug(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-const FREE_BEGINNER_NAMES = new Set(
-  PATTERN_TEMPLATES.filter((p) => p.difficulty === 'Beginner')
-    .slice(0, SUBSCRIPTION_PLANS.free.patternLibraryMaxFreePatterns)
-    .map((p) => p.name)
+const FREE_PATTERN_NAMES = new Set(
+  (SUBSCRIPTION_PLANS.free.patternLibraryMaxFreePatterns >= PATTERN_TEMPLATES.length
+    ? PATTERN_TEMPLATES
+    : PATTERN_TEMPLATES.filter((p) => p.difficulty === 'Beginner').slice(
+        0,
+        SUBSCRIPTION_PLANS.free.patternLibraryMaxFreePatterns
+      )
+  ).map((p) => p.name)
 );
 
 const CATALOG_ENTRIES: PatternCatalogEntry[] = PATTERN_TEMPLATES.map((template) => ({
   template,
   slug: toPatternSlug(template.name),
   shortTitle: shortName(template.name),
-  isPublicFree: FREE_BEGINNER_NAMES.has(template.name),
+  isPublicFree: FREE_PATTERN_NAMES.has(template.name),
 }));
 
 const ENTRY_BY_SLUG = new Map<string, PatternCatalogEntry>(

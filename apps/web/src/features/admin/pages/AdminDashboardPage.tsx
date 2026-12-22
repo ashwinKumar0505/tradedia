@@ -117,13 +117,36 @@ export const AdminDashboardPage: React.FC = () => {
           {/* Subscription Overview */}
           <section aria-labelledby="section-subs" className="space-y-3">
             <h2 id="section-subs" className="text-sm font-bold uppercase tracking-wider text-[#5B7066] dark:text-[#9AB0A5]">
-              Subscription Overview
+              Subscription &amp; 7-Day Trial Overview
             </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
               <AdminMetricCard label="Free Users" value={data.subscriptions.freeUsers} href="/admin/users?package=free" />
               <AdminMetricCard label="Beginner Users" value={data.subscriptions.beginnerUsers} href="/admin/users?package=beginner" accent="emerald" />
-              <AdminMetricCard label="Advanced Users" value={data.subscriptions.advancedUsers} href="/admin/users?package=advanced" accent="amber" />
-              <AdminMetricCard label="Active Paid Access" value={data.subscriptions.activePaidAccessUsers} sublabel="Beginner + Advanced" accent="emerald" />
+              <AdminMetricCard
+                label="Active 7-Day Trials"
+                value={data.subscriptions.trialUsers}
+                sublabel={`${data.subscriptions.totalTrialStarts} total trial starts`}
+                href="/admin/users?trialFilter=active_trial"
+                accent="violet"
+              />
+              <AdminMetricCard
+                label="Advanced (Paid)"
+                value={data.subscriptions.paidAdvancedUsers}
+                sublabel={`${data.subscriptions.advancedUsers} incl. active trials`}
+                href="/admin/users?package=advanced"
+                accent="amber"
+              />
+              <AdminMetricCard
+                label="Trial Conversions"
+                value={data.subscriptions.trialConvertedUsers}
+                sublabel={
+                  data.subscriptions.totalTrialStarts > 0
+                    ? `${Math.round((data.subscriptions.trialConvertedUsers / data.subscriptions.totalTrialStarts) * 100)}% of ${data.subscriptions.totalTrialStarts} trials`
+                    : 'No trials yet'
+                }
+                href="/admin/users?trialFilter=converted"
+                accent="emerald"
+              />
               <AdminMetricCard label="Expired Subscriptions" value={data.subscriptions.expiredSubscriptions} href="/admin/users?status=expired" />
             </div>
           </section>

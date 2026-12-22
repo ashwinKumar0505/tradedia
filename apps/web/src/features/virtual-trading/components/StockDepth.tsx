@@ -29,7 +29,7 @@ export function StockDepth({ planConfig, marketDepth, marketStatus }: Props) {
         <LockedFeatureCard
           requiredTier="advanced"
           featureName="5-Level Market Depth (When Supported by Data Feed)"
-          description="Upgrade to the Advanced Package (₹699/mo) to inspect 5-level Bid/Ask order book depth when an authorized Level-2 broker or exchange feed is connected."
+          description="Upgrade to the Advanced Package (₹599/mo · 7-day trial at ₹9) to inspect 5-level Bid/Ask order book depth when an authorized Level-2 broker or exchange feed is connected."
           compact
         />
       ) : !isDepthAvailable ? (

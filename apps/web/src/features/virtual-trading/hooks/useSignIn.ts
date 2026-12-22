@@ -1,7 +1,9 @@
+import { hasSeenWelcomeTrial } from '../../../components/WelcomeTrialModal';
 import type { TradingContextType } from '../../../features/virtual-trading/types/tradingContext';
 import { trackLogin } from '../../../lib/analytics';
 import { BillingCycle, normalizeUsageQuota, SUBSCRIPTION_PLANS, SubscriptionTier } from '../../../lib/subscription';
 import { UserProfile } from '../../../types/market';
+import { isClientTrialEligible } from '../../../utils/pricing';
 import { fetchAuthoritativeAccountProfile } from '../services/paperTradingApi';
 import { buildAuthoritativeUserProfileAndPortfolio } from '../utils/accountRestore';
 import {
@@ -19,13 +21,14 @@ type Options = Pick<
   | 'setUser' | 'setBalance' | 'setInitialBalance' | 'setHoldings'
   | 'setIntradayPositions' | 'setOrders' | 'setExecutedOrderKeys' | 'setWatchlists'
   | 'setWalletTransactions' | 'setUsageQuota' | 'setIsAuthModalOpen'
-  | 'setShowLandingPage' | 'isDarkMode'
+  | 'setShowLandingPage' | 'isDarkMode' | 'pendingCheckoutIntent' | 'openWelcomeTrialModal'
 > & Pick<TradingContextType, 'addToast'>;
 
 export function useSignIn({
   setUser, setBalance, setInitialBalance, setHoldings, setIntradayPositions,
   setOrders, setExecutedOrderKeys, setWatchlists, setWalletTransactions,
-  setUsageQuota, setIsAuthModalOpen, setShowLandingPage, isDarkMode, addToast,
+  setUsageQuota, setIsAuthModalOpen, setShowLandingPage, isDarkMode,
+  pendingCheckoutIntent, openWelcomeTrialModal, addToast,
 }: Options) {
   const portfolioSetters = {
     setBalance, setInitialBalance, setHoldings, setIntradayPositions,
@@ -39,6 +42,7 @@ export function useSignIn({
     name?: string;
     authProvider?: 'google' | 'email';
     avatar?: string;
+    isNewAccount?: boolean;
   }): Promise<boolean> => {
     const normalizedEmail = normalizeEmail(data.email);
     const serverAccount = await fetchAuthoritativeAccountProfile();
@@ -59,11 +63,24 @@ export function useSignIn({
       setIsAuthModalOpen(false);
       setShowLandingPage(false);
       addToast(
-        `Welcome back, ${profile.name}!`,
-        `Signed in (${SUBSCRIPTION_PLANS[activeTier].name}). Ready to trade.`,
+        data.isNewAccount ? `Welcome, ${profile.name}!` : `Welcome back, ${profile.name}!`,
+        data.isNewAccount
+          ? `Free Starter Account activated with ₹${portfolio.balance.toLocaleString('en-IN')} virtual capital.`
+          : `Signed in (${SUBSCRIPTION_PLANS[activeTier].name}). Ready to trade.`,
         'success'
       );
       trackLogin(profile.authProvider);
+      if (!pendingCheckoutIntent && !hasSeenWelcomeTrial(profile.uid)) {
+        const eligible = isClientTrialEligible({
+          isLoggedIn: true,
+          subscriptionTier: activeTier,
+          trialUsedAt: profile.trialUsedAt,
+          trialStartedAt: profile.trialStartedAt,
+          trialConvertedAt: profile.trialConvertedAt,
+          razorpaySubscriptionId: profile.razorpaySubscriptionId,
+        });
+        if (eligible) openWelcomeTrialModal();
+      }
       return true;
     }
 

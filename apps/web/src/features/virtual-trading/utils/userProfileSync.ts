@@ -1,5 +1,5 @@
 import { db, doc, getDoc, setDoc } from '../../../lib/firebase';
-import { BillingCycle, SubscriptionTier } from '../../../lib/subscription';
+import { BillingCycle, SubscriptionStatus, SubscriptionTier } from '../../../lib/subscription';
 import type {
   Holding,
   IntradayPosition,
@@ -26,7 +26,7 @@ export interface RemoteUserRecord {
   portfolioUpdatedAt?: number;
   subscriptionTier?: SubscriptionTier;
   subscriptionBillingCycle?: BillingCycle;
-  subscriptionStatus?: 'active' | 'expired' | 'cancelled' | 'past_due' | 'halted';
+  subscriptionStatus?: SubscriptionStatus;
   subscriptionUpdatedAt?: number;
   subscriptionExpiresAt?: number | null;
   razorpayPaymentId?: string;
@@ -34,6 +34,12 @@ export interface RemoteUserRecord {
   razorpaySubscriptionId?: string;
   subscriptionAutoPay?: boolean;
   subscriptionUpiMandateId?: string;
+  trialStartedAt?: number;
+  trialEndsAt?: number;
+  trialUsedAt?: number;
+  trialConvertedAt?: number;
+  trialPortfolioResetPending?: boolean;
+  trialUpfrontAmountINR?: number;
   paidTopUpCredit?: number;
   lastTopUpPaymentId?: string;
   lastTopUpOrderId?: string;

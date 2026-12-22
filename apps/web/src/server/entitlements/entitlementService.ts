@@ -45,6 +45,17 @@ export function validateTradingOrderEntitlement(params: {
   | { allowed: false; status: number; code: string; message: string; requiredTier: SubscriptionTier } {
   const { tier, plan } = resolveAuthoritativeUserTier(params.user, params.now);
 
+  if (tier === 'free' && params.user?.trialPortfolioResetPending) {
+    return {
+      allowed: false,
+      status: 403,
+      code: 'TRIAL_PORTFOLIO_RESET_REQUIRED',
+      requiredTier: 'advanced',
+      message:
+        'Your 7-day Advanced trial has ended. Subscribe to Advanced to keep your ₹50L portfolio & profits, or reset your portfolio to ₹1,00,000 for Free Starter.',
+    };
+  }
+
   if ((params.product === 'INTRADAY' || params.product === 'MTF') && !plan.allowIntradayTrading) {
     return {
       allowed: false,
@@ -56,7 +67,11 @@ export function validateTradingOrderEntitlement(params: {
   }
 
   if (!plan.allowedOrderTypes.includes(params.orderType)) {
-    const requiredTier: SubscriptionTier = params.orderType === 'LIMIT' ? 'beginner' : 'advanced';
+    const requiredTier: SubscriptionTier = SUBSCRIPTION_PLANS.beginner.allowedOrderTypes.includes(
+      params.orderType
+    )
+      ? 'beginner'
+      : 'advanced';
     return {
       allowed: false,
       status: 403,

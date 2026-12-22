@@ -143,8 +143,8 @@ export default function SwingScannerPage({ marketStatus }) {
               nextTier === 'beginner'
                 ? [
                     `Up to ${nextPlan.swingMaxSignals} Nifty 500 swing setups per scan (vs ${planConfig.swingMaxSignals} today)`,
-                    '5x intraday paper trading & ₹10,00,000 capital',
-                    'Interactive chart pattern quiz practice',
+                    '5x intraday paper trading, SL/SL-M orders & ₹10,00,000 capital',
+                    'Unlimited Guess the Chart practice & Survival mode',
                   ]
                 : [
                     'Full Nifty 500 swing screener (all matching setups)',

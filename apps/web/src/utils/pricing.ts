@@ -1,7 +1,7 @@
-import type { SubscriptionPlanConfig, SubscriptionTier } from '../lib/subscription';
+import type { BillingCycle, SubscriptionPlanConfig, SubscriptionTier } from '../lib/subscription';
 import { tierRank } from '../lib/subscription';
 
-export type PaidBillingCycle = 'monthly' | 'yearly';
+export type PaidBillingCycle = 'monthly' | 'quarterly' | 'yearly';
 
 /** Formats a rupee amount using the Indian numbering system (e.g. ₹10,00,000). */
 export function formatINR(amount: number): string {
@@ -20,13 +20,43 @@ export function formatLakhsWords(amount: number): string {
   return `₹${formatted} ${lakhs === 1 ? 'Lakh' : 'Lakhs'}`;
 }
 
+export function getCycleDurationMs(cycle: BillingCycle): number {
+  if (cycle === 'yearly') return 365 * 86_400_000;
+  if (cycle === 'quarterly') return 90 * 86_400_000;
+  if (cycle === 'monthly') return 30 * 86_400_000;
+  return 0;
+}
+
+export function getCyclePrice(plan: SubscriptionPlanConfig, cycle: PaidBillingCycle): number {
+  if (cycle === 'yearly') return plan.yearlyPrice;
+  if (cycle === 'quarterly') return plan.quarterlyPrice;
+  return plan.monthlyPrice;
+}
+
+export function formatBillingCycleLabel(cycle: BillingCycle | string): string {
+  if (cycle === 'yearly') return 'Yearly';
+  if (cycle === 'quarterly') return 'Quarterly';
+  if (cycle === 'monthly') return 'Monthly';
+  return 'Free';
+}
+
+export function formatBillingPeriodShort(cycle: PaidBillingCycle): string {
+  if (cycle === 'yearly') return 'yr';
+  if (cycle === 'quarterly') return 'qtr';
+  return 'mo';
+}
+
 export interface PlanPriceView {
   /** Amount actually charged at checkout for the selected cycle. */
   charged: number;
   /** Billing period label for the charged amount. */
   periodLabel: string;
-  /** Per-month equivalent when billed yearly (from plan configuration). */
+  /** Per-month equivalent when billed quarterly or yearly (from plan configuration). */
   monthlyEquivalent: number | null;
+  /** Rupees saved for the selected multi-month cycle vs paying monthly. */
+  cycleSavings: number;
+  /** Whole-number saving percentage for the selected cycle (floored so it is never overstated). */
+  cycleSavingsPercent: number;
   /** Rupees saved per year by paying yearly instead of 12 × monthly. 0 when no genuine saving. */
   yearlySavings: number;
   /** Whole-number saving percentage (floored so it is never overstated). */
@@ -40,26 +70,50 @@ export function getPlanPriceView(plan: SubscriptionPlanConfig, cycle: PaidBillin
   const yearlySavingsPercent =
     fullYearAtMonthly > 0 ? Math.floor((yearlySavings / fullYearAtMonthly) * 100) : 0;
 
-  if (plan.monthlyPrice === 0 && plan.yearlyPrice === 0) {
-    return { charged: 0, periodLabel: 'forever', monthlyEquivalent: null, yearlySavings: 0, yearlySavingsPercent: 0 };
+  const fullQuarterAtMonthly = plan.monthlyPrice * 3;
+  const quarterlySavings = Math.max(0, fullQuarterAtMonthly - plan.quarterlyPrice);
+  const quarterlySavingsPercent =
+    fullQuarterAtMonthly > 0 ? Math.floor((quarterlySavings / fullQuarterAtMonthly) * 100) : 0;
+
+  if (plan.monthlyPrice === 0 && plan.quarterlyPrice === 0 && plan.yearlyPrice === 0) {
+    return {
+      charged: 0, periodLabel: 'forever', monthlyEquivalent: null,
+      cycleSavings: 0, cycleSavingsPercent: 0, yearlySavings: 0, yearlySavingsPercent: 0,
+    };
   }
 
   if (cycle === 'yearly') {
     return {
-      charged: plan.yearlyPrice,
-      periodLabel: '/ year',
+      charged: plan.yearlyPrice, periodLabel: '/ year',
       monthlyEquivalent: plan.yearlyMonthlyEquivalent,
-      yearlySavings,
-      yearlySavingsPercent,
+      cycleSavings: yearlySavings, cycleSavingsPercent: yearlySavingsPercent,
+      yearlySavings, yearlySavingsPercent,
     };
   }
 
-  return { charged: plan.monthlyPrice, periodLabel: '/ month', monthlyEquivalent: null, yearlySavings, yearlySavingsPercent };
+  if (cycle === 'quarterly') {
+    return {
+      charged: plan.quarterlyPrice, periodLabel: '/ quarter',
+      monthlyEquivalent: plan.quarterlyMonthlyEquivalent,
+      cycleSavings: quarterlySavings, cycleSavingsPercent: quarterlySavingsPercent,
+      yearlySavings, yearlySavingsPercent,
+    };
+  }
+
+  return {
+    charged: plan.monthlyPrice, periodLabel: '/ month', monthlyEquivalent: null,
+    cycleSavings: 0, cycleSavingsPercent: 0, yearlySavings, yearlySavingsPercent,
+  };
 }
 
 /** Highest genuine yearly saving across plans, used by the billing toggle badge. */
 export function getMaxYearlySavingsPercent(plans: SubscriptionPlanConfig[]): number {
   return plans.reduce((max, plan) => Math.max(max, getPlanPriceView(plan, 'yearly').yearlySavingsPercent), 0);
+}
+
+/** Highest genuine quarterly saving across plans, used by the billing toggle badge. */
+export function getMaxQuarterlySavingsPercent(plans: SubscriptionPlanConfig[]): number {
+  return plans.reduce((max, plan) => Math.max(max, getPlanPriceView(plan, 'quarterly').cycleSavingsPercent), 0);
 }
 
 export type PlanCtaState =
@@ -92,27 +146,34 @@ export function getUpgradeAmountQuote(params: {
   plans: Record<SubscriptionTier, SubscriptionPlanConfig>;
 }): UpgradeAmountQuote {
   const { targetTier, billingCycle, currentTier = 'free', plans } = params;
-  const targetPlan = plans[targetTier];
-  const fullPriceINR = billingCycle === 'yearly' ? targetPlan.yearlyPrice : targetPlan.monthlyPrice;
+  const fullPriceINR = getCyclePrice(plans[targetTier], billingCycle);
 
   if (targetTier === 'advanced' && currentTier === 'beginner') {
-    const beginnerPlan = plans.beginner;
-    const creditAppliedINR = billingCycle === 'yearly' ? beginnerPlan.yearlyPrice : beginnerPlan.monthlyPrice;
+    const creditAppliedINR = getCyclePrice(plans.beginner, billingCycle);
     const payableINR = Math.max(0, fullPriceINR - creditAppliedINR);
-    return {
-      payableINR,
-      fullPriceINR,
-      creditAppliedINR,
-      isDifferentialUpgrade: true,
-    };
+    return { payableINR, fullPriceINR, creditAppliedINR, isDifferentialUpgrade: true };
   }
 
-  return {
-    payableINR: fullPriceINR,
-    fullPriceINR,
-    creditAppliedINR: 0,
-    isDifferentialUpgrade: false,
-  };
+  return { payableINR: fullPriceINR, fullPriceINR, creditAppliedINR: 0, isDifferentialUpgrade: false };
+}
+
+/**
+ * Decides whether a user can be offered the one-time ₹9 7-day Advanced trial.
+ * Server-side /api/payments/create-order remains the authoritative eligibility gate.
+ */
+export function isClientTrialEligible(params: {
+  isLoggedIn: boolean;
+  subscriptionTier: SubscriptionTier;
+  trialUsedAt?: number | null;
+  trialStartedAt?: number | null;
+  trialConvertedAt?: number | null;
+  razorpaySubscriptionId?: string | null;
+}): boolean {
+  if (!params.isLoggedIn) return true;
+  if (params.subscriptionTier !== 'free') return false;
+  if (params.trialUsedAt || params.trialStartedAt || params.trialConvertedAt) return false;
+  if (params.razorpaySubscriptionId) return false;
+  return true;
 }
 
 /**

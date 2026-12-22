@@ -132,10 +132,10 @@ test('Beginner-to-Advanced upgrade computes flat tier differential and cancels s
 
   const quote = computeAuthoritativePrice({ targetTier: 'advanced', billingCycle: 'monthly', userAccount: user, now });
   assert.equal(quote.isDifferentialUpgrade, true);
-  assert.equal(quote.fullPriceINR, 699);
-  assert.equal(quote.creditAppliedINR, 299);
-  assert.equal(quote.payableINR, 400);
-  assert.equal(quote.amountInPaise, 40000);
+  assert.equal(quote.fullPriceINR, 599);
+  assert.equal(quote.creditAppliedINR, 249);
+  assert.equal(quote.payableINR, 350);
+  assert.equal(quote.amountInPaise, 35000);
   assert.equal(quote.previousSubscriptionId, 'sub_old_beginner_111');
 
   const upgradeOrderId = 'order_upgrade_adv_001';

@@ -96,7 +96,7 @@ function renderHomeBody(): string {
     `<section><h2>3. Learn Chart Patterns &amp; Guess the Chart</h2><p>Study 21 reversal, continuation, bilateral, and candlestick patterns with entry, stop-loss, and target rules, download our <a href="/chart-patterns-pdf">Free Trading Chart Patterns PDF</a>, or test your skills in <a href="/guess-the-chart">Guess the Chart</a>.</p><ul>${publicPatterns}</ul><p><a href="/learn">Explore the Chart Pattern Library</a></p></section>`,
     `<section><h2>4. Free Indian Stock Market Course &amp; Study Library</h2><p>Read ${STUDY_LIBRARY_TOTALS.books} interactive workbooks across ${STUDY_LIBRARY_TOTALS.chapters} chapters and ${STUDY_LIBRARY_TOTALS.pages} pages covering Core Basics, Practical Trading Playbooks, and Advanced strategy design.</p><ul>${featuredStudy}</ul><p><a href="/study">Explore All ${STUDY_LIBRARY_TOTALS.books} Study Workbooks</a></p></section>`,
     `<section><h2>Learn the Stock Market with Tradedia</h2><p>Explore practical guides, trading concepts and educational resources designed for Indian stock market learners.</p><ul>${recentPosts}</ul><p><a href="/blog">View All Articles</a></p></section>`,
-    '<section><h2>Simple, Transparent Plans</h2><p>Start free with ₹1,00,000 virtual capital or upgrade to Beginner (₹299/month) or Advanced (₹699/month). <a href="/pricing">Compare all Tradedia plans</a>.</p></section>',
+    '<section><h2>Simple, Transparent Plans</h2><p>Start free with ₹1,00,000 virtual capital, upgrade to Beginner (₹249/month), or try Advanced for 7 days at ₹9 (then ₹599/month). <a href="/pricing">Compare all Tradedia plans</a>.</p></section>',
     '</main>',
   ].join('');
 }
@@ -125,7 +125,7 @@ function renderLearnHubBody(): string {
     `<h1>${escapeHtml(LEARN_CHARTS_SEO_INTRO.h1)}</h1>`,
     `<p>${escapeHtml(LEARN_CHARTS_SEO_INTRO.subtitle)} Master ${totalCount} reversal, continuation, bilateral, and candlestick patterns with entry, stop-loss, and target rules.</p>`,
     `<section><h2>Stock Market Chart &amp; Candlestick Pattern Categories</h2><ul>${categorySections}</ul></section>`,
-    `<section><h2>Free Beginner Chart Pattern Guides</h2><ul>${freeItems}</ul></section>`,
+    `<section><h2>Free Chart Pattern Guides</h2><ul>${freeItems}</ul></section>`,
     `<section><h2>Continue Your Chart Learning Path</h2><ul>${nextLinks}</ul></section>`,
     '</main>',
   ].join('');

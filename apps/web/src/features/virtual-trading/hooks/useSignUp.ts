@@ -1,8 +1,10 @@
+import { hasSeenWelcomeTrial } from '../../../components/WelcomeTrialModal';
 import type { TradingContextType } from '../../../features/virtual-trading/types/tradingContext';
 import { trackLogin, trackSignUp } from '../../../lib/analytics';
 import { db, doc, setDoc } from '../../../lib/firebase';
 import { normalizeUsageQuota, SUBSCRIPTION_PLANS } from '../../../lib/subscription';
 import { UserProfile, WalletTransaction } from '../../../types/market';
+import { isClientTrialEligible } from '../../../utils/pricing';
 import { fetchAuthoritativeAccountProfile } from '../services/paperTradingApi';
 import {
   buildAuthoritativeUserProfileAndPortfolio,
@@ -22,13 +24,14 @@ type Options = Pick<
   | 'setUser' | 'setBalance' | 'setInitialBalance' | 'setHoldings' | 'setIntradayPositions'
   | 'setOrders' | 'setExecutedOrderKeys' | 'setUsageQuota' | 'setWatchlists'
   | 'setActiveWatchlistId' | 'setIsAuthModalOpen' | 'setShowLandingPage'
-  | 'setWalletTransactions' | 'isDarkMode'
+  | 'setWalletTransactions' | 'isDarkMode' | 'pendingCheckoutIntent' | 'openWelcomeTrialModal'
 > & Pick<TradingContextType, 'addToast'>;
 
 export function useSignUp({
   setUser, setBalance, setInitialBalance, setHoldings, setIntradayPositions,
   setOrders, setExecutedOrderKeys, setUsageQuota, setWatchlists, setActiveWatchlistId,
-  setIsAuthModalOpen, setShowLandingPage, setWalletTransactions, isDarkMode, addToast,
+  setIsAuthModalOpen, setShowLandingPage, setWalletTransactions, isDarkMode,
+  pendingCheckoutIntent, openWelcomeTrialModal, addToast,
 }: Options) {
   const portfolioSetters = {
     setBalance, setInitialBalance, setHoldings, setIntradayPositions,
@@ -43,6 +46,7 @@ export function useSignUp({
     authProvider?: 'google' | 'email';
     avatar?: string;
     initialCash: number;
+    isNewAccount?: boolean;
   }): Promise<void> => {
     const normalizedEmail = normalizeEmail(data.email);
     const serverAccount = await fetchAuthoritativeAccountProfile();
@@ -64,10 +68,12 @@ export function useSignUp({
       setIsAuthModalOpen(false);
       setShowLandingPage(false);
       const isReturning =
-        Date.now() - profile.createdAt > 15_000 ||
-        activeTier !== 'free' ||
-        portfolio.orders.length > 0 ||
-        portfolio.walletTransactions.length > 1;
+        data.isNewAccount === true
+          ? false
+          : Date.now() - profile.createdAt > 15_000 ||
+            activeTier !== 'free' ||
+            portfolio.orders.length > 0 ||
+            portfolio.walletTransactions.length > 1;
       addToast(
         isReturning ? `Welcome back, ${profile.name}!` : `Welcome, ${profile.name}!`,
         isReturning
@@ -79,6 +85,17 @@ export function useSignUp({
         trackLogin(profile.authProvider);
       } else {
         trackSignUp(profile.authProvider);
+        const eligible = isClientTrialEligible({
+          isLoggedIn: true,
+          subscriptionTier: activeTier,
+          trialUsedAt: profile.trialUsedAt,
+          trialStartedAt: profile.trialStartedAt,
+          trialConvertedAt: profile.trialConvertedAt,
+          razorpaySubscriptionId: profile.razorpaySubscriptionId,
+        });
+        if (eligible && !pendingCheckoutIntent && !hasSeenWelcomeTrial(profile.uid)) {
+          openWelcomeTrialModal();
+        }
       }
       return;
     }
@@ -169,6 +186,9 @@ export function useSignUp({
       'success'
     );
     trackSignUp(profile.authProvider);
+    if (!pendingCheckoutIntent && !hasSeenWelcomeTrial(profile.uid)) {
+      openWelcomeTrialModal();
+    }
   };
 
   return { signUpUser };

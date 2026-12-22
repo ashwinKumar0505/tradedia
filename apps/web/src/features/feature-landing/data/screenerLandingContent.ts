@@ -136,7 +136,7 @@ export const SCREENER_LANDING_CONTENT: FeatureLandingContent = {
   faqs: [
     {
       q: 'What is included for free in the Tradedia stock screener?',
-      a: 'Free Starter accounts include Top 3 Swing Screener setup previews on daily NSE candles, 3 Simple-Mode Stock Analyses per day across NIFTY 500 stocks, and 1-click handoff into Paper Trading. Beginner (₹299/mo) unlocks Top 15 Swing setups, Top 5 intraday signals, and 15 analyses/day with company financials and support/resistance levels. Advanced (₹699/mo) unlocks full NIFTY 500 swing coverage, full Top 100 liquid intraday results with 5-minute auto-refresh, and unlimited Advanced Mode analyses with weighted indicators and 2-year historical backtests.',
+      a: 'Free Starter accounts include Top 3 Swing Screener setup previews on daily NSE candles, 3 Simple-Mode Stock Analyses per day across NIFTY 500 stocks, and 1-click handoff into Paper Trading. Beginner (₹249/mo) unlocks Top 15 Swing setups, Top 5 intraday signals, and 15 analyses/day with company financials and support/resistance levels. Advanced (₹599/mo · 7-day trial at ₹9) unlocks full NIFTY 500 swing coverage, full Top 100 liquid intraday results with 15-minute auto-refresh, and unlimited Advanced Mode analyses with weighted indicators and 2-year historical backtests.',
     },
     {
       q: 'Which timeframes, indicators, and chart patterns does the screener evaluate?',

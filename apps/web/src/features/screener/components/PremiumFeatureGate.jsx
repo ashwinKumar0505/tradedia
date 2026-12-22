@@ -2,7 +2,7 @@ import React from 'react';
 import { Crown, Check, ArrowRight } from 'lucide-react';
 import { SUBSCRIPTION_PLANS } from '../../../lib/subscription';
 import { navigate } from '../../../lib/navigation';
-import { useTrading } from '../../../context/TradingContext';
+import { useOptionalTrading } from '../../../context/TradingContext';
 
 export default function PremiumFeatureGate({
   requiredTier = 'beginner',
@@ -12,12 +12,12 @@ export default function PremiumFeatureGate({
   comparisonPlans = null, // optional array of { tier, label, items } for Intraday comparison
   ctaLabel,
 }) {
-  const { openUpgradeModal } = useTrading();
+  const trading = useOptionalTrading();
   const plan = SUBSCRIPTION_PLANS[requiredTier] || SUBSCRIPTION_PLANS.beginner;
   const displayCta = ctaLabel || `Upgrade to ${plan.name.replace(' Package', '')}`;
 
   const handleUpgrade = () => {
-    openUpgradeModal({
+    trading?.openUpgradeModal({
       requiredTier,
       featureName: title,
       featureDescription: description,

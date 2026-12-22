@@ -76,6 +76,7 @@ export function useAuthModal() {
     await signInUser({
       uid: session.uid, name: displayName, email: userEmail,
       authProvider: 'email', avatar: fbUser.photoURL || undefined,
+      isNewAccount: session.isNewAccount,
     });
     void dispatchVerifiedSignupConversion(session, {
       verifiedEmail: fbUser.emailVerified ? fbUser.email : null,
@@ -108,9 +109,9 @@ export function useAuthModal() {
       const displayName = fbUser.displayName || userEmail.split('@')[0];
       const avatar = fbUser.photoURL || undefined;
       if (isSignUp) {
-        await signUpUser({ uid: session.uid, name: displayName, email: userEmail, authProvider: 'google', avatar, initialCash: 100000 });
+        await signUpUser({ uid: session.uid, name: displayName, email: userEmail, authProvider: 'google', avatar, initialCash: 100000, isNewAccount: session.isNewAccount });
       } else {
-        await signInUser({ uid: session.uid, name: displayName, email: userEmail, authProvider: 'google', avatar });
+        await signInUser({ uid: session.uid, name: displayName, email: userEmail, authProvider: 'google', avatar, isNewAccount: session.isNewAccount });
       }
       void dispatchVerifiedSignupConversion(session, {
         verifiedEmail: fbUser.emailVerified === true ? fbUser.email : null,

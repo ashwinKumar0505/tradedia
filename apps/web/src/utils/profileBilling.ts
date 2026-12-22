@@ -1,4 +1,11 @@
-import type { SubscriptionPlanConfig, SubscriptionTier, UserUsageQuota } from '../lib/subscription';
+import {
+  SUBSCRIPTION_PLANS,
+  type SubscriptionPlanConfig,
+  type SubscriptionStatus,
+  type SubscriptionTier,
+  type UserUsageQuota,
+} from '../lib/subscription';
+import { formatBillingCycleLabel, formatINR } from './pricing';
 import type { Holding, IntradayPosition, Order, Stock } from '../types/market';
 import { summarizePortfolio } from './portfolio';
 
@@ -50,12 +57,12 @@ export function formatProfileDate(timestamp?: number | null): string {
 
 export function getSubscriptionStatusDisplay(params: {
   tier: SubscriptionTier;
-  status?: 'active' | 'expired' | 'cancelled' | 'past_due' | 'halted';
+  status?: SubscriptionStatus;
   billingCycle?: string;
   expiresAt?: number | null;
 }): {
   badgeLabel: string;
-  tone: 'emerald' | 'amber' | 'muted';
+  tone: 'emerald' | 'amber' | 'violet' | 'muted';
   summaryText: string;
 } {
   const { tier, status, billingCycle, expiresAt } = params;
@@ -68,6 +75,16 @@ export function getSubscriptionStatusDisplay(params: {
   }
 
   const expiryText = formatProfileDate(expiresAt);
+  if (status === 'trialing') {
+    return {
+      badgeLabel: '7-Day Trial',
+      tone: 'violet',
+      summaryText: expiresAt
+        ? `7-day Advanced trial · auto-renews at ${formatINR(SUBSCRIPTION_PLANS.advanced.monthlyPrice)}/mo on ${expiryText}`
+        : `7-day Advanced trial · auto-renews at ${formatINR(SUBSCRIPTION_PLANS.advanced.monthlyPrice)}/mo`,
+    };
+  }
+
   if (status === 'cancelled') {
     return {
       badgeLabel: 'Cancellation Scheduled',
@@ -94,7 +111,7 @@ export function getSubscriptionStatusDisplay(params: {
     };
   }
 
-  const cycleLabel = billingCycle === 'yearly' ? 'Yearly' : 'Monthly';
+  const cycleLabel = formatBillingCycleLabel(billingCycle || 'monthly');
   return {
     badgeLabel: 'Active',
     tone: 'emerald',
