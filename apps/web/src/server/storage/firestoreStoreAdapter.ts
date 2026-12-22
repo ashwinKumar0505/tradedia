@@ -6,6 +6,10 @@ import {
   type DurableUserAccount, type StoreSchema,
 } from './durableTypes';
 import type { FirestoreRestClient, FirestoreWriteOp } from './firestoreRestClient';
+import {
+  mergeNewerRemoteSubscriptionState,
+  reconcileClobberedUsersFromVerifiedIntents,
+} from './firestoreUserMerge';
 import { decodeFirestoreFields, encodeFirestoreDocId, extractDocIdFromName } from './firestoreValueCodec';
 
 const COLS = {
@@ -228,9 +232,23 @@ export class FirestoreStoreAdapter {
       }
     }
 
+    const healedUids = reconcileClobberedUsersFromVerifiedIntents(state, now);
+
     this.syncedSnapshots.clear();
     for (const [key, entry] of buildDesiredDocs(state, now)) {
       this.syncedSnapshots.set(key, hashSnapshot(entry.data));
+    }
+    if (healedUids.length > 0) {
+      await this.client
+        .commitWrites(
+          healedUids.map((uid) => ({
+            type: 'set' as const,
+            collection: COLS.users,
+            docId: encodeFirestoreDocId(uid),
+            data: { ...state.users[uid], userId: uid },
+          }))
+        )
+        .catch(() => {});
     }
     return state;
   }
@@ -255,8 +273,46 @@ export class FirestoreStoreAdapter {
     }
 
     if (ops.length === 0) return 0;
+
+    // Guard against stale server instances overwriting newer remote subscription/trial state
+    for (const op of ops) {
+      if (op.type !== 'set' || op.collection !== COLS.users) continue;
+      const uid = String(op.data.uid || op.data.userId || op.docId);
+      const localUser = state.users[uid];
+      if (!localUser) continue;
+      try {
+        const remoteDoc = await this.client.getDocument(COLS.users, op.docId);
+        if (!remoteDoc?.fields) continue;
+        const remoteUser = hydrateUser(uid, decodeFirestoreFields(remoteDoc.fields));
+        if (mergeNewerRemoteSubscriptionState(localUser, remoteUser)) {
+          op.data = { ...localUser, userId: uid };
+          nextSnapshots.set(`${COLS.users}/${op.docId}`, hashSnapshot(op.data));
+        }
+      } catch {
+        // Proceed with local write if transient remote read fails
+      }
+    }
+
     await this.client.commitWrites(ops);
     this.syncedSnapshots = nextSnapshots;
     return ops.length;
+  }
+
+  async refreshUserIfNewer(uid: string, state: StoreSchema): Promise<boolean> {
+    const localUser = state.users[uid];
+    if (!localUser) return false;
+    const docId = encodeFirestoreDocId(uid);
+    try {
+      const remoteDoc = await this.client.getDocument(COLS.users, docId);
+      if (!remoteDoc?.fields) return false;
+      const remoteUser = hydrateUser(uid, decodeFirestoreFields(remoteDoc.fields));
+      if (mergeNewerRemoteSubscriptionState(localUser, remoteUser)) {
+        this.syncedSnapshots.set(`${COLS.users}/${docId}`, hashSnapshot({ ...localUser, userId: uid }));
+        return true;
+      }
+    } catch {
+      // Fall back to in-memory state on transient Firestore read error
+    }
+    return false;
   }
 }

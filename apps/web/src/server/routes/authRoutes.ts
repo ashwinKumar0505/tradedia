@@ -144,7 +144,7 @@ export function createAuthRouter(store: DurableStore = defaultStore): Router {
     res.json({ success: true, message: 'Session invalidated.' });
   });
 
-  router.get('/account/profile', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  router.get('/account/profile', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
     const authUser = req.authUser!;
     const now = Date.now();
     const userAccount = resolveOrCreateCanonicalUser(
@@ -152,13 +152,22 @@ export function createAuthRouter(store: DurableStore = defaultStore): Router {
       store,
       now
     );
+    await store.refreshUserFromRemote(userAccount.uid);
     reconcileTrialExpiryIfNeeded(userAccount, store, now);
     const { tier, plan } = resolveAuthoritativeUserTier(userAccount, now);
     const ledger = getOrCreateTradingLedger(userAccount.uid, store, now);
     recordUserActivityIfNeeded(userAccount.uid, store, now);
+    const emailTrialUsedAt = userAccount.email
+      ? store.getState().trialUsedEmails[userAccount.email]
+      : undefined;
+    const publicUser = toPublicUserAccount(userAccount);
     res.json({
       success: true,
-      user: { ...toPublicUserAccount(userAccount), subscriptionTier: tier },
+      user: {
+        ...publicUser,
+        subscriptionTier: tier,
+        ...(emailTrialUsedAt && !publicUser.trialUsedAt ? { trialUsedAt: emailTrialUsedAt } : {}),
+      },
       entitlements: plan,
       ledger,
     });

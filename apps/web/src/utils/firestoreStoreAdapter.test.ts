@@ -52,6 +52,18 @@ function createMockFirestoreFetch() {
 
     if (init?.method === 'GET' && url.includes('/documents/')) {
       const colPath = url.split('/documents/')[1].split('?')[0];
+      if (colPath.includes('/')) {
+        const suffix = `/documents/${colPath}`;
+        for (const [name, doc] of db.entries()) {
+          if (name.endsWith(suffix)) {
+            return new Response(JSON.stringify(doc), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            });
+          }
+        }
+        return new Response('Not found', { status: 404 });
+      }
       const prefix = `/documents/${colPath}/`;
       const documents: FirestoreDocument[] = [];
       for (const [name, doc] of db.entries()) {
@@ -211,4 +223,138 @@ test('Firestore-backed DurableStore syncs only dirty documents and restores full
   assert.equal(restoredLedger.walletTransactions.length, 2);
   assert.equal(restoredLedger.walletTransactions[0].type, 'DEPOSIT');
   assert.ok(store2.getState().users[store2.getState().emailIndex['second@example.com']]);
+});
+
+test('FirestoreStoreAdapter blocks stale process from clobbering newer trial/subscription state and self-heals from verified intents', async () => {
+  const { privateKey } = crypto.generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+  });
+  const cfg = resolveFirestoreConfig({
+    FIREBASE_PROJECT_ID: 'tradedia-b6cb0',
+    FIREBASE_SERVICE_ACCOUNT_CLIENT_EMAIL: 'firebase-adminsdk@tradedia-b6cb0.iam.gserviceaccount.com',
+    FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY: privateKey.replace(/\n/g, '\\n'),
+  });
+  assert.ok(cfg);
+
+  const mock = createMockFirestoreFetch();
+  const now = Date.now();
+
+  // Process A starts while user is Free
+  const storeA = new DurableStore({
+    inMemoryOnly: true,
+    firestoreAdapter: new FirestoreStoreAdapter(new FirestoreRestClient(cfg, mock.fetchFn)),
+  });
+  await storeA.init();
+  const userA = resolveOrCreateCanonicalUser(
+    { email: 'trial.clash@example.com', name: 'Trial Trader', authProvider: 'google' },
+    storeA,
+    now - 60_000
+  );
+  await storeA.flush();
+
+  // Process B boots and activates the ₹9 7-day trial
+  const storeB = new DurableStore({
+    inMemoryOnly: true,
+    firestoreAdapter: new FirestoreStoreAdapter(new FirestoreRestClient(cfg, mock.fetchFn)),
+  });
+  await storeB.init();
+  const userB = storeB.getState().users[userA.uid];
+  userB.subscriptionTier = 'advanced';
+  userB.subscriptionBillingCycle = 'monthly';
+  userB.subscriptionStatus = 'trialing';
+  userB.subscriptionUpdatedAt = now;
+  userB.subscriptionExpiresAt = now + 7 * 86_400_000;
+  userB.trialStartedAt = now;
+  userB.trialUsedAt = now;
+  userB.trialEndsAt = now + 7 * 86_400_000;
+  userB.razorpaySubscriptionId = 'sub_trial_clash_1';
+  storeB.getState().paymentIntents.sub_trial_clash_1 = {
+    intentId: 'sub_trial_clash_1',
+    userId: userA.uid,
+    userEmail: userA.email,
+    tier: 'advanced',
+    billingCycle: 'monthly',
+    paymentType: 'subscription',
+    expectedAmountPaise: 900,
+    fullPriceINR: 599,
+    creditAppliedINR: 0,
+    currency: 'INR',
+    status: 'verified',
+    isTrial: true,
+    trialDays: 7,
+    trialEndsAt: now + 7 * 86_400_000,
+    createdAt: now - 5_000,
+    verifiedAt: now,
+  };
+  await storeB.flush();
+
+  // Process A refreshes from Firestore on read (e.g. GET /api/account/profile) and immediately sees Process B's trial
+  const refreshed = await storeA.refreshUserFromRemote(userA.uid);
+  assert.equal(refreshed, true);
+  assert.equal(userA.subscriptionTier, 'advanced');
+  assert.equal(userA.subscriptionStatus, 'trialing');
+
+  // Reset Process A back to stale free to also verify syncDiff write-time merge protection
+  userA.subscriptionTier = 'free';
+  userA.subscriptionStatus = 'active';
+  userA.subscriptionUpdatedAt = now - 60_000;
+  userA.trialUsedAt = undefined;
+  userA.lastActiveAt = now + 10_000;
+  userA.updatedAt = now + 10_000;
+  await storeA.flush();
+
+  assert.equal(userA.subscriptionTier, 'advanced');
+  assert.equal(userA.subscriptionStatus, 'trialing');
+  assert.equal(userA.trialUsedAt, now);
+
+  // Now simulate a pre-existing clobbered Free doc in Firestore alongside the verified trial intent
+  const userDocKey = Array.from(mock.db.keys()).find((k) => k.endsWith(`/documents/users/${userA.uid}`));
+  assert.ok(userDocKey);
+  mock.db.set(userDocKey, {
+    name: userDocKey,
+    fields: encodeFirestoreFields({
+      uid: userA.uid,
+      userId: userA.uid,
+      email: userA.email,
+      name: 'Trial Trader',
+      authProvider: 'google',
+      subscriptionTier: 'free',
+      subscriptionBillingCycle: 'free',
+      subscriptionStatus: 'active',
+      subscriptionUpdatedAt: now - 60_000,
+      subscriptionExpiresAt: null,
+      createdAt: now - 60_000,
+      updatedAt: now + 20_000,
+    }),
+  });
+
+  // Fresh boot self-heals the clobbered user from the verified unexpired trial intent
+  const storeC = new DurableStore({
+    inMemoryOnly: true,
+    firestoreAdapter: new FirestoreStoreAdapter(new FirestoreRestClient(cfg, mock.fetchFn)),
+  });
+  await storeC.init();
+  const healed = storeC.getState().users[userA.uid];
+  assert.equal(healed.subscriptionTier, 'advanced');
+  assert.equal(healed.subscriptionStatus, 'trialing');
+  assert.equal(healed.trialUsedAt, now);
+  assert.equal(healed.razorpaySubscriptionId, 'sub_trial_clash_1');
+});
+
+test('DurableStore skips Firestore in non-production unless ALLOW_FIRESTORE_IN_DEV=true', async () => {
+  const { privateKey } = crypto.generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+  });
+  const store = new DurableStore({ filePath: null });
+  await store.init({
+    NODE_ENV: 'development',
+    FIREBASE_PROJECT_ID: 'tradedia-b6cb0',
+    FIREBASE_SERVICE_ACCOUNT_CLIENT_EMAIL: 'firebase-adminsdk@tradedia-b6cb0.iam.gserviceaccount.com',
+    FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY: privateKey.replace(/\n/g, '\\n'),
+  });
+  assert.notEqual(store.getStorageMode(), 'firestore');
 });

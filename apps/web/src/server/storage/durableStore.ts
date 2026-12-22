@@ -62,11 +62,17 @@ export class DurableStore {
 
   async init(env: Record<string, string | undefined> = process.env): Promise<void> {
     if (this.initialized) return;
+    const isProd = (env.NODE_ENV || '').toLowerCase() === 'production';
+    const allowFirestoreInDev = env.ALLOW_FIRESTORE_IN_DEV === 'true';
     if (!this.firestoreAdapter && !this.inMemoryOnly) {
       const cfg = resolveFirestoreConfig(env);
-      if (cfg) {
+      if (cfg && (isProd || allowFirestoreInDev)) {
         this.firestoreAdapter = new FirestoreStoreAdapter(new FirestoreRestClient(cfg));
         this.filePath = null;
+      } else if (cfg && !isProd) {
+        console.log(
+          'DurableStore using local disk store in non-production mode (set ALLOW_FIRESTORE_IN_DEV=true to connect to Firestore).'
+        );
       }
     }
     if (this.firestoreAdapter) {
@@ -134,6 +140,11 @@ export class DurableStore {
 
   getState(): StoreSchema {
     return this.state;
+  }
+
+  async refreshUserFromRemote(uid: string): Promise<boolean> {
+    if (!this.firestoreAdapter) return false;
+    return this.firestoreAdapter.refreshUserIfNewer(uid, this.state);
   }
 
   resetForTests(): void {
