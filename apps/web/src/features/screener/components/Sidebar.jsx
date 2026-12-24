@@ -103,7 +103,7 @@ export default function Sidebar({ marketStatus, open, onClose }) {
         <div className={`sb-market mb-0 ${isOpen ? 'is-open' : 'is-closed'}`}>
           <div className="sb-market-row">
             <span className={`pulse-dot ${dotStateClass}`} />
-            <strong className={isOpen ? 'text-emerald-400' : isPreOpen ? 'text-amber-400' : 'text-rose-400'}>
+            <strong className={isOpen ? 'text-emerald-600 dark:text-emerald-400' : isPreOpen ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}>
               {phase}
             </strong>
           </div>
