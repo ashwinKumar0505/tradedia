@@ -112,12 +112,19 @@ export function resolveOrCreateCanonicalUser(
       existing.subscriptionExpiresAt &&
       existing.subscriptionExpiresAt < now
     ) {
-      if (
+      const ledger = state.tradingLedgers[existing.uid];
+      const freeMax =
+        100_000 + (ledger?.paidTopUpCredit || existing.paidTopUpCredit || 0);
+      const isExpiredTrial = Boolean(
         existing.trialStartedAt &&
-        existing.trialEndsAt &&
-        !existing.trialConvertedAt &&
-        existing.trialEndsAt <= now
-      ) {
+          existing.trialEndsAt &&
+          !existing.trialConvertedAt &&
+          existing.trialEndsAt <= now
+      );
+      const hasExcessCapital = Boolean(
+        ledger && (ledger.balance > freeMax || ledger.initialBalance > freeMax)
+      );
+      if (isExpiredTrial || hasExcessCapital) {
         existing.trialPortfolioResetPending = true;
       }
       existing.subscriptionTier = 'free';

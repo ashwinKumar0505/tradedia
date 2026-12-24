@@ -184,12 +184,15 @@ export async function resolveTrialExpiryToFreePortfolio(params: {
     ledger.squareOffPendingSymbols = [];
     ledger.version += 1;
     ledger.updatedAt = now;
+    const isTrialExpiry = Boolean(user.trialStartedAt && !user.trialConvertedAt);
     ledger.walletTransactions = [
       {
         id: `TX-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
         type: 'DEPOSIT',
         amount: targetCash,
-        description: `7-day trial ended — portfolio reset to ₹${targetCash.toLocaleString('en-IN')} (Free Starter)`,
+        description: isTrialExpiry
+          ? `7-day trial ended — portfolio reset to ₹${targetCash.toLocaleString('en-IN')} (Free Starter)`
+          : `Subscription expired — portfolio reset to ₹${targetCash.toLocaleString('en-IN')} (Free Starter)`,
         timestamp: now,
       },
     ];

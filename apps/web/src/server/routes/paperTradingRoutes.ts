@@ -11,6 +11,7 @@ import { reconcileTrialExpiryIfNeeded } from '../payments/trialLifecycle';
 import {
   addFreeTierVirtualCash,
   cancelAuthoritativeOrder,
+  exitAllAuthoritativePositions,
   getOrCreateTradingLedger,
   migrateClientPortfolioOnce,
   processAccountBackgroundQueue,
@@ -65,6 +66,7 @@ export function createPaperTradingRouter(store: DurableStore = defaultStore): Ro
     try {
       const now = Date.now();
       const userId = req.authUser!.uid;
+      reconcileTrialExpiryIfNeeded(store.getState().users[userId], store, now);
       const { state: clientState, migrateIfEmpty } = req.body || {};
 
       if (migrateIfEmpty && clientState && !store.getState().tradingLedgers[userId]) {
@@ -133,6 +135,52 @@ export function createPaperTradingRouter(store: DurableStore = defaultStore): Ro
       });
     } catch (err) {
       res.status(500).json({ success: false, message: sanitizeErrorMessage(err, 'Failed to cancel order') });
+    }
+  });
+
+  router.post('/paper-trading/positions/exit-all', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const now = Date.now();
+      const userId = req.authUser!.uid;
+      reconcileTrialExpiryIfNeeded(store.getState().users[userId], store, now);
+      recordUserActivityIfNeeded(userId, store, now);
+      const { idempotencyKey } = req.body || {};
+      const provider = marketDataRegistry.getProviderForUseCase('paper_trading');
+
+      const result = await exitAllAuthoritativePositions({
+        userId,
+        idempotencyKey:
+          (typeof req.headers['x-idempotency-key'] === 'string' && req.headers['x-idempotency-key']) ||
+          (typeof idempotencyKey === 'string' ? idempotencyKey : undefined),
+        quoteResolver: async (symbols, ts) => {
+          const quotes: Record<string, Stock | undefined> = {};
+          if (symbols.length === 0) return quotes;
+          const bulk = await provider.getStockQuotes(symbols, ts);
+          if (bulk.available && bulk.data) {
+            for (const stock of bulk.data) quotes[stock.symbol.toUpperCase()] = stock;
+          }
+          return quotes;
+        },
+        store,
+        now,
+      });
+
+      res.status(result.status).json({
+        success: result.success,
+        message: result.message,
+        code: result.code,
+        requiredTier: result.requiredTier,
+        totalCount: result.totalCount,
+        exitedCount: result.exitedCount,
+        scheduledCount: result.scheduledCount,
+        failedCount: result.failedCount,
+        results: result.results,
+        state: result.ledger,
+        marketStatus: getIndianMarketStatus(now),
+        timestamp: now,
+      });
+    } catch (err) {
+      res.status(500).json({ success: false, message: sanitizeErrorMessage(err, 'Failed to exit intraday positions') });
     }
   });
 

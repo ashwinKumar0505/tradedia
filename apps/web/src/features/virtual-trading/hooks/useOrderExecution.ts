@@ -1,12 +1,21 @@
 import type { MutableRefObject, RefObject } from 'react';
-import type { ExecuteOrderParams, TradingContextType } from '../../../features/virtual-trading/types/tradingContext';
+import type {
+  ExecuteOrderParams,
+  ExitAllPositionsResult,
+  TradingContextType,
+} from '../../../features/virtual-trading/types/tradingContext';
 import { trackPaperTradeActivity } from '../../../lib/analytics';
 import { SUBSCRIPTION_PLANS } from '../../../lib/subscription';
 import { Order, Stock } from '../../../types/market';
 import { getIndianMarketStatus } from '../../../utils/marketHours';
 import { cancelOrder, OrderBookState, submitOrder } from '../../../utils/orderEngine';
 import { selectBestStockQuote, upsertStockQuote } from '../../../utils/portfolioQuotes';
-import { postAuthoritativeServerCancelOrder, postAuthoritativeServerOrder } from '../services/paperTradingApi';
+import {
+  postAuthoritativeServerCancelOrder,
+  postAuthoritativeServerExitAllPositions,
+  postAuthoritativeServerOrder,
+} from '../services/paperTradingApi';
+import { applyOptimisticExitAllPositions, buildExitAllToast } from '../utils/exitAllPositions';
 import type { TradingState } from './useTradingState';
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -174,6 +183,111 @@ export function useOrderExecution({
 
   const squareOffPosition = exitPosition;
 
+  const exitAllPositions = async (): Promise<ExitAllPositionsResult> => {
+    const openPositions = engineRef.current.positions;
+    if (openPositions.length === 0) {
+      return { success: true, totalCount: 0, exitedCount: 0, scheduledCount: 0, failedCount: 0, message: 'No open intraday positions to exit.' };
+    }
+    if (!planConfig.allowIntradayTrading) {
+      openUpgradeModal({
+        requiredTier: 'beginner',
+        featureName: '5x Intraday (MIS) Leverage Trading',
+        featureDescription: 'Free accounts support Delivery (CNC) orders only. Upgrade to Beginner or Advanced to trade 5x Intraday (MIS) and MTF 5.00x setups.',
+      });
+      return { success: false, totalCount: openPositions.length, exitedCount: 0, scheduledCount: 0, failedCount: openPositions.length, message: '5x Intraday (MIS) trading requires the Beginner or Advanced Package.' };
+    }
+    const now = Date.now();
+    const currentMarketStatus = getIndianMarketStatus(now);
+    if (!currentMarketStatus.isOpen && !planConfig.allowAmoOrders) {
+      openUpgradeModal({
+        requiredTier: 'beginner',
+        featureName: 'After-Market Orders (AMO)',
+        featureDescription: 'Scheduling After-Market Orders (AMO) outside regular NSE trading hours is available on the Beginner & Advanced Packages.',
+      });
+      return { success: false, totalCount: openPositions.length, exitedCount: 0, scheduledCount: 0, failedCount: openPositions.length, message: 'After-Market Orders (AMO) require the Beginner or Advanced Package.' };
+    }
+
+    const batchIdempotencyKey = `exitall_${now}_${openPositions.length}`;
+    const optimistic = applyOptimisticExitAllPositions({
+      engineState: engineRef.current,
+      stocks,
+      selectedStock,
+      marketStatus: currentMarketStatus,
+      now,
+      batchIdempotencyKey,
+    });
+
+    const exitSeq = ++mutationSeqRef.current;
+    if (optimistic.exitedSymbols.length > 0 || optimistic.scheduledSymbols.length > 0) {
+      commitEngine({
+        balance: optimistic.state.balance,
+        holdings: optimistic.state.holdings,
+        positions: optimistic.state.positions,
+        orders: optimistic.state.orders,
+        executedOrderKeys: optimistic.state.executedOrderKeys || [],
+      });
+    }
+
+    let exitedCount = optimistic.exitedSymbols.length;
+    let scheduledCount = optimistic.scheduledSymbols.length;
+    let failedCount = optimistic.failedSymbols.length;
+
+    if (user?.uid) {
+      inFlightMutationsRef.current += 1;
+      try {
+        const serverRes = await postAuthoritativeServerExitAllPositions({
+          idempotencyKey: batchIdempotencyKey,
+          commitEngine,
+          shouldApplyState: () => mutationSeqRef.current === exitSeq,
+        });
+        if (serverRes.ok) {
+          exitedCount = serverRes.exitedCount ?? exitedCount;
+          scheduledCount = serverRes.scheduledCount ?? scheduledCount;
+          failedCount = serverRes.failedCount ?? failedCount;
+        } else if (serverRes.status >= 400 && serverRes.message) {
+          addToast('Exit All could not be confirmed', serverRes.message, 'error');
+          return {
+            success: false,
+            totalCount: openPositions.length,
+            exitedCount: serverRes.exitedCount ?? 0,
+            scheduledCount: serverRes.scheduledCount ?? 0,
+            failedCount: serverRes.failedCount ?? openPositions.length,
+            message: serverRes.message,
+          };
+        }
+      } finally {
+        inFlightMutationsRef.current = Math.max(0, inFlightMutationsRef.current - 1);
+      }
+    }
+
+    const toast = buildExitAllToast({
+      totalCount: optimistic.totalCount,
+      exitedCount,
+      scheduledCount,
+      failedCount,
+      symbols: [...optimistic.exitedSymbols, ...optimistic.scheduledSymbols],
+    });
+    addToast(toast.title, toast.description, toast.type);
+
+    if (exitedCount > 0 || scheduledCount > 0) {
+      trackPaperTradeActivity({
+        activityType: 'position_exit',
+        productType: 'intraday',
+        orderType: 'market',
+        orderStatus: exitedCount > 0 ? 'EXECUTED' : 'SCHEDULED',
+      });
+    }
+
+    return {
+      success: exitedCount > 0 || scheduledCount > 0,
+      totalCount: optimistic.totalCount,
+      exitedCount,
+      scheduledCount,
+      failedCount,
+      message: toast.description,
+    };
+  };
+
   const cancelLimitOrder = (orderId: string) => {
     const cancelled = cancelOrder(engineRef.current, orderId, Date.now());
     if (!cancelled.cancelled) return;
@@ -195,5 +309,5 @@ export function useOrderExecution({
     }
   };
 
-  return { executeOrder, exitPosition, squareOffPosition, cancelLimitOrder };
+  return { executeOrder, exitPosition, exitAllPositions, squareOffPosition, cancelLimitOrder };
 }

@@ -14,6 +14,12 @@ export {
 } from './ledgerOrders';
 
 export {
+  exitAllAuthoritativePositions,
+  type ExitAllAuthoritativeResult,
+  type ExitAllPositionItemResult,
+} from './ledgerExitAll';
+
+export {
   addFreeTierVirtualCash,
   resetAuthoritativePortfolio,
   resolveTrialExpiryToFreePortfolio,

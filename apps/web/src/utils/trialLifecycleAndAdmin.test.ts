@@ -389,3 +389,111 @@ test('Admin dashboard, users filters, user detail, and CSV export accurately ref
   assert.ok(csvRes.csv.includes('trial_converted'));
   assert.ok(csvRes.csv.includes('trial_expired'));
 });
+
+test('Expired paid Beginner/Advanced plans and already-expired Free accounts with >₹1L capital trigger Renew-or-Reset gate without harming pure Free profits', async () => {
+  const store = new DurableStore({ inMemoryOnly: true });
+  const t0 = Date.UTC(2026, 11, 1, 5, 0, 0);
+
+  // 1. Paid Advanced user whose subscription expires -> gated until Renew or Reset to ₹1L
+  const paidAdv = resolveOrCreateCanonicalUser(
+    { preferredUid: 'u_paid_adv_exp', email: 'paid.adv.exp@example.com', name: 'Paid Adv', authProvider: 'google' },
+    store,
+    t0
+  );
+  paidAdv.subscriptionTier = 'advanced';
+  paidAdv.subscriptionBillingCycle = 'monthly';
+  paidAdv.subscriptionStatus = 'active';
+  paidAdv.subscriptionExpiresAt = t0 + 30 * DAY_MS;
+  const advLedger = getOrCreateTradingLedger(paidAdv.uid, store, t0);
+  assert.equal(advLedger.balance, 5_000_000);
+
+  const afterAdvExpiry = t0 + 31 * DAY_MS;
+  const advReconciled = reconcileTrialExpiryIfNeeded(paidAdv, store, afterAdvExpiry);
+  assert.equal(advReconciled, true);
+  assert.equal(paidAdv.subscriptionTier, 'free');
+  assert.equal(paidAdv.subscriptionStatus, 'expired');
+  assert.equal(paidAdv.trialPortfolioResetPending, true);
+
+  const advBlocked = validateTradingOrderEntitlement({
+    user: paidAdv, product: 'DELIVERY', orderType: 'MARKET', isMarketOpen: true, now: afterAdvExpiry,
+  });
+  assert.equal(advBlocked.allowed, false);
+  if (!advBlocked.allowed) assert.equal(advBlocked.code, 'TRIAL_PORTFOLIO_RESET_REQUIRED');
+
+  // 2. Paid Beginner user (₹10L) expires -> gated, and renewing Beginner clears gate & keeps ₹10L
+  const paidBeg = resolveOrCreateCanonicalUser(
+    { preferredUid: 'u_paid_beg_exp', email: 'paid.beg.exp@example.com', name: 'Paid Beg', authProvider: 'email' },
+    store,
+    t0
+  );
+  paidBeg.subscriptionTier = 'beginner';
+  paidBeg.subscriptionBillingCycle = 'monthly';
+  paidBeg.subscriptionStatus = 'active';
+  paidBeg.subscriptionExpiresAt = t0 + 30 * DAY_MS;
+  const begLedger = getOrCreateTradingLedger(paidBeg.uid, store, t0);
+  assert.equal(begLedger.balance, 1_000_000);
+
+  assert.equal(reconcileTrialExpiryIfNeeded(paidBeg, store, afterAdvExpiry), true);
+  assert.equal(paidBeg.subscriptionTier, 'free');
+  assert.equal(paidBeg.trialPortfolioResetPending, true);
+
+  const renewSubId = 'sub_beg_renew_001';
+  store.getState().paymentIntents[renewSubId] = {
+    intentId: renewSubId, userId: paidBeg.uid, userEmail: paidBeg.email,
+    tier: 'beginner', billingCycle: 'monthly', paymentType: 'subscription',
+    expectedAmountPaise: 24900, fullPriceINR: 249, creditAppliedINR: 0,
+    currency: 'INR', status: 'created', isTrial: false, createdAt: afterAdvExpiry,
+  };
+  const renewRes = await verifyAndActivatePayment({
+    authenticatedUserId: paidBeg.uid,
+    razorpaySubscriptionId: renewSubId,
+    razorpayPaymentId: 'pay_beg_renew_001',
+    razorpaySignature: signSubPayment('pay_beg_renew_001', renewSubId),
+    store, env: TEST_ENV, now: afterAdvExpiry + 1000,
+  });
+  assert.equal(renewRes.verified, true);
+  assert.equal(paidBeg.subscriptionTier, 'beginner');
+  assert.equal(paidBeg.trialPortfolioResetPending, false);
+  assert.equal(begLedger.balance, 1_000_000);
+
+  // 3. Already-expired Free account with leftover ₹50L capital (legacy drifted account) -> caught immediately
+  const drifted = resolveOrCreateCanonicalUser(
+    { preferredUid: 'u_drifted_free', email: 'drifted.free@example.com', name: 'Drifted Free', authProvider: 'google' },
+    store,
+    t0
+  );
+  drifted.subscriptionTier = 'free';
+  drifted.subscriptionStatus = 'expired';
+  drifted.subscriptionExpiresAt = t0 + 10 * DAY_MS;
+  const driftedLedger = getOrCreateTradingLedger(drifted.uid, store, t0);
+  driftedLedger.balance = 4_994_201.87;
+  driftedLedger.initialBalance = 5_000_000;
+
+  assert.equal(reconcileTrialExpiryIfNeeded(drifted, store, afterAdvExpiry), true);
+  assert.equal(drifted.trialPortfolioResetPending, true);
+
+  // Choosing Free resets portfolio to ₹1,00,000 cleanly
+  const resetDrifted = await resolveTrialExpiryToFreePortfolio({
+    userId: drifted.uid, store, now: afterAdvExpiry + 500,
+  });
+  assert.equal(resetDrifted.success, true);
+  assert.equal(drifted.trialPortfolioResetPending, false);
+  assert.equal(driftedLedger.balance, 100_000);
+  assert.equal(driftedLedger.initialBalance, 100_000);
+
+  // Making profits on Free after reset (balance 135,000, initialBalance 100,000) must NOT re-trigger the gate
+  driftedLedger.balance = 135_000;
+  assert.equal(reconcileTrialExpiryIfNeeded(drifted, store, afterAdvExpiry + 10_000), false);
+  assert.equal(drifted.trialPortfolioResetPending, false);
+
+  // 4. Pure Free Starter user who grew ₹1L -> ₹1.8L through profits is never gated
+  const pureFree = resolveOrCreateCanonicalUser(
+    { preferredUid: 'u_pure_free', email: 'pure.free@example.com', name: 'Pure Free', authProvider: 'email' },
+    store,
+    t0
+  );
+  const pureFreeLedger = getOrCreateTradingLedger(pureFree.uid, store, t0);
+  pureFreeLedger.balance = 180_000;
+  assert.equal(reconcileTrialExpiryIfNeeded(pureFree, store, afterAdvExpiry), false);
+  assert.equal(Boolean(pureFree.trialPortfolioResetPending), false);
+});

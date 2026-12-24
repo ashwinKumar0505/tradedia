@@ -152,55 +152,121 @@ export function activateUserTrial(params: {
   return { trialEndsAt, upfrontAmountINR };
 }
 
+export function hasExcessFreeTierPortfolio(
+  user: DurableUserAccount | undefined,
+  store: DurableStore = defaultStore
+): boolean {
+  if (!user) return false;
+  const ledger = store.getState().tradingLedgers[user.uid];
+  if (!ledger) return false;
+  const freeMax =
+    SUBSCRIPTION_PLANS.free.maxWalletLimit + (ledger.paidTopUpCredit || user.paidTopUpCredit || 0);
+  const committed = computeCommittedCapital(ledger).totalCommitted;
+  return (
+    committed > freeMax ||
+    ledger.balance > freeMax ||
+    ledger.initialBalance > freeMax
+  );
+}
+
 export function reconcileTrialExpiryIfNeeded(
   user: DurableUserAccount | undefined,
   store: DurableStore = defaultStore,
   now = Date.now()
 ): boolean {
-  if (!user || !user.trialStartedAt || !user.trialEndsAt || user.trialConvertedAt) {
-    return false;
-  }
-  if (user.trialEndsAt > now) return false;
+  if (!user) return false;
 
-  const needsDowngrade =
-    user.subscriptionTier !== 'free' ||
-    user.subscriptionStatus === 'trialing' ||
-    (user.subscriptionStatus === 'cancelled' &&
-      Boolean(user.subscriptionExpiresAt && user.subscriptionExpiresAt <= now));
+  const isUnconvertedTrial = Boolean(user.trialStartedAt && user.trialEndsAt && !user.trialConvertedAt);
+  const trialEnded = Boolean(isUnconvertedTrial && user.trialEndsAt! <= now);
+  const paidExpired = Boolean(
+    user.subscriptionTier !== 'free' &&
+      ((user.subscriptionExpiresAt && user.subscriptionExpiresAt <= now) ||
+        user.subscriptionStatus === 'expired')
+  );
 
   const ledger = store.getState().tradingLedgers[user.uid];
-  const freeMax = SUBSCRIPTION_PLANS.free.maxWalletLimit + (ledger?.paidTopUpCredit || user.paidTopUpCredit || 0);
+  const freeMax =
+    SUBSCRIPTION_PLANS.free.maxWalletLimit + (ledger?.paidTopUpCredit || user.paidTopUpCredit || 0);
   const committed = ledger ? computeCommittedCapital(ledger).totalCommitted : 0;
+  const hasExcessCapital = Boolean(
+    ledger && (committed > freeMax || ledger.balance > freeMax || ledger.initialBalance > freeMax)
+  );
+  const hasPaidCapitalBaseline = Boolean(ledger && ledger.initialBalance > freeMax);
   const hasExcessTrialPortfolio = Boolean(
-    ledger &&
-      (committed > freeMax ||
-        ledger.balance > freeMax ||
-        ledger.initialBalance > freeMax ||
-        ledger.holdings.length > 0 ||
-        ledger.positions.length > 0)
+    ledger && (hasExcessCapital || ledger.holdings.length > 0 || ledger.positions.length > 0)
   );
 
   let changed = false;
-  if (needsDowngrade) {
-    user.subscriptionTier = 'free';
-    user.subscriptionBillingCycle = 'free';
-    user.subscriptionStatus = 'expired';
-    user.subscriptionAutoPay = false;
-    user.subscriptionUpdatedAt = now;
-    user.trialPortfolioResetPending = true;
-    user.updatedAt = now;
-    store.appendAudit({
-      userId: user.uid,
-      category: 'SUBSCRIPTION',
-      action: 'TRIAL_EXPIRED_PENDING_PORTFOLIO_RESOLUTION',
-      details: { trialEndsAt: user.trialEndsAt, committedCapital: committed },
-      timestamp: now,
-    });
-    changed = true;
-  } else if (user.trialPortfolioResetPending === undefined && hasExcessTrialPortfolio) {
-    user.trialPortfolioResetPending = true;
-    user.updatedAt = now;
-    changed = true;
+
+  // 1. Active trial or paid subscription whose expiry time has passed -> downgrade to Free & gate if needed
+  if (trialEnded || paidExpired) {
+    const needsDowngrade =
+      user.subscriptionTier !== 'free' ||
+      user.subscriptionStatus === 'trialing' ||
+      (user.subscriptionStatus === 'cancelled' &&
+        Boolean(user.subscriptionExpiresAt && user.subscriptionExpiresAt <= now));
+
+    if (needsDowngrade) {
+      const previousTier = user.subscriptionTier;
+      const shouldGatePortfolio = trialEnded || hasExcessCapital;
+      user.subscriptionTier = 'free';
+      user.subscriptionBillingCycle = 'free';
+      user.subscriptionStatus = 'expired';
+      user.subscriptionAutoPay = false;
+      user.subscriptionUpdatedAt = now;
+      if (shouldGatePortfolio) {
+        user.trialPortfolioResetPending = true;
+      }
+      user.updatedAt = now;
+      store.appendAudit({
+        userId: user.uid,
+        category: 'SUBSCRIPTION',
+        action: trialEnded
+          ? 'TRIAL_EXPIRED_PENDING_PORTFOLIO_RESOLUTION'
+          : 'PAID_PLAN_EXPIRED_PENDING_PORTFOLIO_RESOLUTION',
+        details: {
+          previousTier,
+          trialEndsAt: user.trialEndsAt ?? null,
+          subscriptionExpiresAt: user.subscriptionExpiresAt ?? null,
+          committedCapital: committed,
+          portfolioGateActivated: shouldGatePortfolio,
+        },
+        timestamp: now,
+      });
+      changed = true;
+    } else if (user.trialPortfolioResetPending === undefined && trialEnded && hasExcessTrialPortfolio) {
+      user.trialPortfolioResetPending = true;
+      user.updatedAt = now;
+      changed = true;
+    }
+  }
+
+  // 2. Catch already-expired / downgraded / halted Free-effective accounts that still hold paid-tier capital (> ₹1L)
+  const effectiveTier = resolveAuthoritativeUserTier(user, now).tier;
+  if (!changed && effectiveTier === 'free' && !user.trialPortfolioResetPending) {
+    const isExpiredOrHalted =
+      user.subscriptionStatus === 'expired' || user.subscriptionStatus === 'halted';
+    const shouldCatchDriftedFreeAccount =
+      hasPaidCapitalBaseline ||
+      (user.trialPortfolioResetPending === undefined && isExpiredOrHalted && hasExcessCapital);
+
+    if (shouldCatchDriftedFreeAccount) {
+      user.trialPortfolioResetPending = true;
+      user.updatedAt = now;
+      store.appendAudit({
+        userId: user.uid,
+        category: 'SUBSCRIPTION',
+        action: 'EXPIRED_FREE_EXCESS_CAPITAL_GATED',
+        details: {
+          balance: ledger?.balance ?? 0,
+          initialBalance: ledger?.initialBalance ?? 0,
+          committedCapital: committed,
+          freeMax,
+        },
+        timestamp: now,
+      });
+      changed = true;
+    }
   }
 
   if (changed) store.persist();

@@ -29,6 +29,7 @@ export const TrialExpiredModal: React.FC = () => {
 
   if (!isOpen) return null;
 
+  const isTrialExpiry = Boolean(user?.trialStartedAt && !user?.trialConvertedAt);
   const totalPortfolioValue = Math.max(
     balance,
     Math.round(portfolioSummary.currentValue + portfolioSummary.availableCash)
@@ -36,7 +37,11 @@ export const TrialExpiredModal: React.FC = () => {
   const netPnl = Math.round(portfolioSummary.totalPnL);
   const isProfitable = netPnl >= 0;
   const openAssetsCount = holdings.length + intradayPositions.length;
-  const advMonthly = SUBSCRIPTION_PLANS.advanced.monthlyPrice;
+  const freeTargetCash = SUBSCRIPTION_PLANS.free.defaultStartingCash + (user?.paidTopUpCredit || 0);
+  const needsAdvanced = isTrialExpiry || totalPortfolioValue > SUBSCRIPTION_PLANS.beginner.maxWalletLimit;
+  const renewTier: 'beginner' | 'advanced' = needsAdvanced ? 'advanced' : 'beginner';
+  const renewPlan = SUBSCRIPTION_PLANS[renewTier];
+  const portfolioCapLabel = needsAdvanced ? '₹50L' : '₹10L';
 
   const handleResetToFree = async () => {
     setIsResetting(true);
@@ -57,15 +62,17 @@ export const TrialExpiredModal: React.FC = () => {
         <div className="px-6 py-5 border-b border-[#1E2F28] bg-gradient-to-r from-[#161E14] via-[#111C17] to-[#0E1914] space-y-2">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 border border-amber-400/35 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
             <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>7-Day Advanced Trial Ended</span>
+            <span>{isTrialExpiry ? '7-Day Advanced Trial Ended' : 'Paid Subscription Expired'}</span>
           </div>
           <DialogTitle className="text-xl font-extrabold text-white tracking-tight">
-            Keep Your Profits &amp; ₹50L Portfolio?
+            Keep Your Profits &amp; {portfolioCapLabel} Portfolio?
           </DialogTitle>
           <DialogDescription className="text-xs sm:text-sm text-[#A3B8AE] leading-relaxed">
-            Your 7-day Advanced trial is over. Subscribe to Advanced now to keep your virtual capital,
-            open positions, and trading profits — otherwise continuing on Free Starter will reset your
-            portfolio to <strong className="text-white">₹1,00,000</strong>.
+            {isTrialExpiry
+              ? 'Your 7-day Advanced trial is over. Subscribe to Advanced now to keep your virtual capital, open positions, and trading profits'
+              : `Your paid subscription has expired. Renew ${renewPlan.name} now to keep your virtual capital, open positions, and trading profits`}{' '}
+            — otherwise continuing on Free Starter will reset your portfolio to{' '}
+            <strong className="text-white">{formatINR(freeTargetCash)}</strong>.
           </DialogDescription>
         </div>
 
@@ -100,26 +107,31 @@ export const TrialExpiredModal: React.FC = () => {
                 {formatINR(netPnl)}
               </p>
               <p className="text-[11px] text-[#6B8578]">
-                Preserved if you subscribe now
+                Preserved if you {isTrialExpiry ? 'subscribe' : 'renew'} now
               </p>
             </div>
           </div>
 
           <div className="rounded-xl border border-amber-400/25 bg-amber-400/10 p-3.5 text-xs text-amber-100 leading-relaxed">
-            Choosing <strong>Free Starter</strong> closes simulated holdings/open orders from your
-            trial and resets your virtual cash to <strong>₹1,00,000</strong>. Subscribing to
-            Advanced unlocks all Pro tools and keeps your entire portfolio untouched.
+            Choosing <strong>Free Starter</strong> closes open simulated holdings/orders from your{' '}
+            {isTrialExpiry ? 'trial' : 'previous plan'} and resets your virtual cash to{' '}
+            <strong>{formatINR(freeTargetCash)}</strong>.{' '}
+            {isTrialExpiry ? 'Subscribing to Advanced' : `Renewing ${renewPlan.name}`} keeps your entire
+            portfolio untouched.
           </div>
 
           <div className="space-y-2.5 pt-1">
             <button
               type="button"
               disabled={isResetting}
-              onClick={() => openRazorpayCheckout('advanced', 'monthly', { startTrial: false })}
+              onClick={() => openRazorpayCheckout(renewTier, 'monthly', { startTrial: false })}
               className="w-full h-12 rounded-xl bg-[#00D09C] hover:bg-[#14E0AC] text-[#042218] font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-[0_8px_28px_-8px_rgba(0,208,156,0.5)] cursor-pointer transition-all disabled:opacity-50"
             >
               <Crown className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Subscribe to Advanced ({formatINR(advMonthly)}/mo) &amp; Keep Portfolio</span>
+              <span>
+                {isTrialExpiry ? 'Subscribe to Advanced' : `Renew ${renewTier === 'advanced' ? 'Advanced' : 'Beginner'}`} (
+                {formatINR(renewPlan.monthlyPrice)}/mo) &amp; Keep Portfolio
+              </span>
               <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </button>
 
@@ -133,12 +145,12 @@ export const TrialExpiredModal: React.FC = () => {
               {isResetting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  <span>Resetting portfolio to ₹1,00,000…</span>
+                  <span>Resetting portfolio to {formatINR(freeTargetCash)}…</span>
                 </>
               ) : (
                 <>
                   <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>Continue on Free Starter (Reset Portfolio to ₹1,00,000)</span>
+                  <span>Continue on Free Starter (Reset Portfolio to {formatINR(freeTargetCash)})</span>
                 </>
               )}
             </Button>

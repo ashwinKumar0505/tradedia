@@ -1,9 +1,10 @@
-import { BarChart3, Briefcase, ChevronRight, ReceiptText, Search, Wallet } from 'lucide-react';
+import { BarChart3, Briefcase, ChevronRight, LogOut, ReceiptText, Search, Wallet } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useTrading } from '../../../context/TradingContext';
 import { holdingChargeKey, summarizeHoldingsCharges, summarizePositionsCharges } from '../../../utils/holdingsCharges';
 import { formatINR } from '../../../utils/orderEngine';
 import { summarizePortfolio } from '../../../utils/portfolio';
+import { ExitAllPositionsModal } from './ExitAllPositionsModal';
 import { pnlTone, signedINR } from './HoldingsChargesBreakdownList';
 import { HoldingsChargesModal } from './HoldingsChargesModal';
 import { HoldingsTable, type HoldingsTableRow } from './HoldingsTable';
@@ -11,14 +12,26 @@ import { HoldingsTable, type HoldingsTableRow } from './HoldingsTable';
 export const HoldingsView: React.FC = () => {
   const {
     holdings, intradayPositions, stocks, orders, balance, selectStockBySymbol, openOrderModal,
-    setIsWalletModalOpen, setCurrentTab, isLiveConnected, lastLiveUpdate, marketStatus,
-    marketDataFreshness, refreshLiveMarketData,
+    exitAllPositions, setIsWalletModalOpen, setCurrentTab, isLiveConnected, lastLiveUpdate,
+    marketStatus, marketDataFreshness, refreshLiveMarketData,
   } = useTrading();
   const [activeTab, setActiveTab] = useState<'delivery' | 'intraday'>(() =>
     holdings.length === 0 && intradayPositions.length > 0 ? 'intraday' : 'delivery'
   );
   const [search, setSearch] = useState('');
   const [chargesModalOpen, setChargesModalOpen] = useState(false);
+  const [exitAllModalOpen, setExitAllModalOpen] = useState(false);
+  const [isExitingAll, setIsExitingAll] = useState(false);
+
+  const handleConfirmExitAll = async () => {
+    setIsExitingAll(true);
+    try {
+      await exitAllPositions();
+      setExitAllModalOpen(false);
+    } finally {
+      setIsExitingAll(false);
+    }
+  };
 
   useEffect(() => {
     if (!marketStatus.isOpen) return;
@@ -130,13 +143,26 @@ export const HoldingsView: React.FC = () => {
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-2 mb-2 text-gray-500">
-          <Search size={16} />
-          <input
-            aria-label="Search your investments" value={search} onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search investments" className="w-44 bg-transparent text-sm outline-none focus:ring-2 focus:ring-emerald-500 rounded px-2 py-2"
-          />
-        </label>
+        <div className="flex flex-wrap items-center gap-3 mb-2">
+          {!isDelivery && intradayPositions.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setExitAllModalOpen(true)}
+              disabled={isExitingAll}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 dark:border-rose-500/50 bg-rose-50/80 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#d84949] dark:text-rose-400 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Exit All ({intradayPositions.length})</span>
+            </button>
+          )}
+          <label className="flex items-center gap-2 text-gray-500">
+            <Search size={16} />
+            <input
+              aria-label="Search your investments" value={search} onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search investments" className="w-44 bg-transparent text-sm outline-none focus:ring-2 focus:ring-emerald-500 rounded px-2 py-2"
+            />
+          </label>
+        </div>
       </div>
 
       <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 px-1">
@@ -198,6 +224,16 @@ export const HoldingsView: React.FC = () => {
         isDelivery={isDelivery} investedOrMargin={tabInvestedOrMargin} chargesSummary={tabCharges}
         accountNetPnl={missingQuotes ? null : summary.netPnl} realizedPnl={summary.realized}
         totalAccountCharges={summary.fees}
+      />
+
+      <ExitAllPositionsModal
+        open={exitAllModalOpen}
+        onClose={() => setExitAllModalOpen(false)}
+        onConfirm={() => void handleConfirmExitAll()}
+        positions={intradayPositions}
+        findStock={findStock}
+        isMarketOpen={marketStatus.isOpen}
+        submitting={isExitingAll}
       />
     </div>
   );

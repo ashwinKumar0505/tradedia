@@ -5,7 +5,7 @@ import type { DurableStore } from '../storage/durableStore';
 import { defaultStore } from '../storage/durableStore';
 import { creditLedgerOnPlanUpgrade } from '../trading/tradingLedger';
 import { verifyHmacSignature } from './razorpayConfig';
-import { activateUserTrial, reconcileTrialExpiryIfNeeded } from './trialLifecycle';
+import { activateUserTrial, hasExcessFreeTierPortfolio, reconcileTrialExpiryIfNeeded } from './trialLifecycle';
 
 export async function processRazorpayWebhook(params: {
   rawBody: Buffer | undefined;
@@ -191,6 +191,7 @@ export async function processRazorpayWebhook(params: {
       user.subscriptionUpdatedAt = now;
       if (!reconcileTrialExpiryIfNeeded(user, store, now) && user.subscriptionExpiresAt && user.subscriptionExpiresAt < now) {
         user.subscriptionTier = 'free';
+        if (hasExcessFreeTierPortfolio(user, store)) user.trialPortfolioResetPending = true;
       }
     } else if (event === 'subscription.cancelled' && !isOlderSubscriptionEvent) {
       const wasTrial = user.subscriptionStatus === 'trialing' || Boolean(user.trialEndsAt && !user.trialConvertedAt);
@@ -203,6 +204,7 @@ export async function processRazorpayWebhook(params: {
         user.subscriptionTier = 'free';
         user.subscriptionBillingCycle = 'free';
         user.subscriptionStatus = 'expired';
+        if (hasExcessFreeTierPortfolio(user, store)) user.trialPortfolioResetPending = true;
       }
     } else if ((event === 'subscription.completed' || event === 'subscription.expired') && !isOlderSubscriptionEvent) {
       if (!reconcileTrialExpiryIfNeeded(user, store, now)) {
@@ -211,6 +213,7 @@ export async function processRazorpayWebhook(params: {
           user.subscriptionBillingCycle = 'free';
           user.subscriptionStatus = 'expired';
           user.subscriptionAutoPay = false;
+          if (hasExcessFreeTierPortfolio(user, store)) user.trialPortfolioResetPending = true;
         } else {
           user.subscriptionStatus = 'cancelled';
           user.subscriptionAutoPay = false;
@@ -226,7 +229,9 @@ export async function processRazorpayWebhook(params: {
       user.subscriptionAutoPay = false;
       user.subscriptionExpiresAt = now;
       user.subscriptionUpdatedAt = now;
-      if (user.trialStartedAt && !user.trialConvertedAt) user.trialPortfolioResetPending = true;
+      if ((user.trialStartedAt && !user.trialConvertedAt) || hasExcessFreeTierPortfolio(user, store)) {
+        user.trialPortfolioResetPending = true;
+      }
     }
 
     user.updatedAt = now;

@@ -184,12 +184,6 @@ export function useAccountSync({
     }
 
     const now = Date.now();
-    const wasUnconvertedTrial = Boolean(
-      user.trialStartedAt &&
-        user.trialEndsAt &&
-        !user.trialConvertedAt &&
-        user.trialEndsAt <= now
-    );
     const expiredProfile: UserProfile = {
       ...user,
       subscriptionTier: 'free',
@@ -197,7 +191,7 @@ export function useAccountSync({
       subscriptionStatus: 'expired',
       subscriptionAutoPay: false,
       subscriptionUpdatedAt: now,
-      trialPortfolioResetPending: wasUnconvertedTrial ? true : user.trialPortfolioResetPending,
+      trialPortfolioResetPending: true,
     };
     setUser(expiredProfile);
 

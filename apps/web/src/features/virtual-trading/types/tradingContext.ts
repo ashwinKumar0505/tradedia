@@ -38,6 +38,15 @@ export interface ExecuteOrderParams {
   triggerPrice?: number;
 }
 
+export interface ExitAllPositionsResult {
+  success: boolean;
+  totalCount: number;
+  exitedCount: number;
+  scheduledCount: number;
+  failedCount: number;
+  message: string;
+}
+
 export interface ToastMessage {
   id: string;
   title: string;
@@ -103,6 +112,7 @@ export interface TradingContextType {
   executeOrder: (params: ExecuteOrderParams, opts?: { silent?: boolean }) => { success: boolean; message: string; order?: Order };
   cancelLimitOrder: (orderId: string) => void;
   exitPosition: (positionId: string) => void;
+  exitAllPositions: () => Promise<ExitAllPositionsResult>;
   squareOffPosition: (positionId: string) => void;
   
   // Portfolio

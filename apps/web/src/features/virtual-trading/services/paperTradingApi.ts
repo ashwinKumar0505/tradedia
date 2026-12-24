@@ -236,8 +236,57 @@ export function postAuthoritativeServerOrder(
   return postOrderMutation('/api/paper-trading/orders', { order: params.order, idempotencyKey: params.idempotencyKey }, params);
 }
 
+export interface ExitAllMutationResult {
+  ok: boolean;
+  status: number;
+  message?: string;
+  totalCount?: number;
+  exitedCount?: number;
+  scheduledCount?: number;
+  failedCount?: number;
+  state?: ServerTradingLedgerState;
+  timestamp?: number;
+}
+
 export function postAuthoritativeServerCancelOrder(
   params: OrderCommitOptions & { orderId: string }
 ): Promise<OrderMutationResult> {
   return postOrderMutation(`/api/paper-trading/orders/${encodeURIComponent(params.orderId)}/cancel`, {}, params);
+}
+
+export async function postAuthoritativeServerExitAllPositions(
+  params: OrderCommitOptions & { idempotencyKey: string }
+): Promise<ExitAllMutationResult> {
+  try {
+    const res = await fetchWithAuthRetry('/api/paper-trading/positions/exit-all', {
+      method: 'POST',
+      body: JSON.stringify({ idempotencyKey: params.idempotencyKey }),
+    });
+    if (!res) return { ok: false, status: 401 };
+    const data = (await res.json().catch(() => ({}))) as Omit<ExitAllMutationResult, 'ok' | 'status'> & {
+      success?: boolean;
+    };
+    if (data?.state && params.commitEngine && (!params.shouldApplyState || params.shouldApplyState())) {
+      params.commitEngine({
+        balance: data.state.balance,
+        holdings: data.state.holdings,
+        positions: data.state.positions,
+        orders: data.state.orders,
+        executedOrderKeys: data.state.executedOrderKeys || [],
+      });
+    }
+    return {
+      ok: Boolean(res.ok && data.success !== false),
+      status: res.status,
+      message: data.message,
+      totalCount: data.totalCount,
+      exitedCount: data.exitedCount,
+      scheduledCount: data.scheduledCount,
+      failedCount: data.failedCount,
+      state: data.state,
+      timestamp: data.timestamp,
+    };
+  } catch {
+    return { ok: false, status: 0 };
+  }
 }

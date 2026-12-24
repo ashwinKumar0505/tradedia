@@ -46,13 +46,15 @@ export function validateTradingOrderEntitlement(params: {
   const { tier, plan } = resolveAuthoritativeUserTier(params.user, params.now);
 
   if (tier === 'free' && params.user?.trialPortfolioResetPending) {
+    const isTrialExpiry = Boolean(params.user.trialStartedAt && !params.user.trialConvertedAt);
     return {
       allowed: false,
       status: 403,
       code: 'TRIAL_PORTFOLIO_RESET_REQUIRED',
       requiredTier: 'advanced',
-      message:
-        'Your 7-day Advanced trial has ended. Subscribe to Advanced to keep your ₹50L portfolio & profits, or reset your portfolio to ₹1,00,000 for Free Starter.',
+      message: isTrialExpiry
+        ? 'Your 7-day Advanced trial has ended. Subscribe to Advanced to keep your ₹50L portfolio & profits, or reset your portfolio to ₹1,00,000 for Free Starter.'
+        : 'Your paid subscription has expired. Renew your plan to keep your existing virtual capital & holdings, or reset your portfolio to ₹1,00,000 for Free Starter.',
     };
   }
 
