@@ -3,11 +3,11 @@ import type { FeatureLandingContent } from '../types';
 export const PAPER_TRADING_CONTENT: FeatureLandingContent = {
   route: '/paper-trading-india',
   breadcrumbLabel: 'Paper Trading India',
-  eyebrow: 'Web-Based NSE Paper Trading Platform',
+  eyebrow: 'Virtual Indian Stock Trading website',
   heroTitleStart: 'Free Paper Trading',
   heroTitleAccent: 'Platform in India',
   heroDescription:
-    'Tradedia is a web-based paper trading website in India accessible through desktop and mobile browsers. Open a free paper trading account, practice stock trading with virtual money across NSE equities, test strategies, and build confidence without risking real capital.',
+    'Tradedia is free paper trading website in India accessible through desktop and mobile browsers. Open a free paper trading account, practice stock trading with virtual money across NSE equities, test strategies, and build confidence without risking real capital.',
   heroBullets: [
     'Free paper trading account with ₹1,00,000 virtual capital and monthly resets',
     'Accessible in desktop and mobile browsers — no downloads or demat needed',
@@ -31,11 +31,11 @@ export const PAPER_TRADING_CONTENT: FeatureLandingContent = {
   whatIsTitle: 'What Is Paper Trading & How Virtual Stock Trading Works?',
   whatIsParagraphs: [
     'Paper trading — also called virtual stock trading — lets you place simulated buy and sell orders on NSE stock market prices using virtual money instead of real savings. Every simulated trade updates your virtual wallet, holdings, weighted average buy price, and profit and loss so you can understand order execution before using a live brokerage account.',
-    'Tradedia runs directly as a web application in desktop and mobile browsers. You can start with a free paper trading account holding ₹1,00,000 in virtual capital, Delivery (CNC) Market orders, After-Market Orders (AMO), interactive charts, company fundamentals, and a watchlist. Paid Beginner and Advanced plans expand virtual capital up to ₹50,00,000 and unlock 5x Intraday (MIS), MTF 5.00x, Limit, SL, and SL-M orders.',
+    'Tradedia works instantly on desktop and mobile with no downloads or demat account required. You can start with a free paper trading account holding ₹1,00,000 in virtual capital, Delivery (CNC) Market orders, After-Market Orders (AMO), interactive charts, company fundamentals, and a watchlist. Paid Beginner and Advanced plans expand virtual capital up to ₹50,00,000 and unlock 5x Intraday (MIS), MTF 5.00x, Limit, SL, and SL-M orders.',
   ],
   featuresTitle: 'Free Features & Paper Trading Capabilities on Tradedia',
   featuresSubtitle:
-    'Every tool listed below reflects actual capabilities live inside the Tradedia web-based virtual trading workspace.',
+    'Every feature below is live inside the Tradedia NSE virtual trading workspace — from order execution and holdings to realized P&L reports.',
   features: [
     {
       title: 'Free Paper Trading Account (₹1L to ₹50L)',
