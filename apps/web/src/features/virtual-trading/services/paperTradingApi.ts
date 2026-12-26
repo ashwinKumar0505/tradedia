@@ -88,7 +88,11 @@ export async function fetchAuthoritativeAccountProfile(
   explicitToken?: string
 ): Promise<AuthoritativeAccountProfileResponse | null> {
   try {
-    const res = await fetchWithAuthRetry('/api/account/profile', { method: 'GET' }, explicitToken);
+    const res = await fetchWithAuthRetry(
+      '/api/account/profile',
+      { method: 'GET', cache: 'no-store' },
+      explicitToken
+    );
     if (!res || !res.ok) return null;
     const data = (await res.json()) as {
       success?: boolean;

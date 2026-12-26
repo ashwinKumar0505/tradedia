@@ -329,3 +329,31 @@ test('OrderPriceInputs, ReportsSegmentUpgradeCard, and BlogProductCta surface cl
   assert.ok(blogCtaHtml.includes('Try 7 days for ₹9'));
   assert.ok(blogCtaHtml.includes('href="/pricing"'));
 });
+
+test('useRazorpayCheckout always syncs upgraded subscription state even when verify returns idempotentReplay', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const checkoutSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/checkout/useRazorpayCheckout.ts'),
+    'utf8'
+  );
+  const apiSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/features/virtual-trading/services/paperTradingApi.ts'),
+    'utf8'
+  );
+
+  // upgradeSubscription must never be skipped behind `if (!isReplay)` when a webhook already activated the trial
+  const finalizeIdx = checkoutSrc.indexOf('const finalizeSuccessfulPayment');
+  const handleStartIdx = checkoutSrc.indexOf('const handleStartPayment');
+  assert.ok(finalizeIdx > 0 && handleStartIdx > finalizeIdx);
+  const finalizeBlock = checkoutSrc.slice(finalizeIdx, handleStartIdx);
+  const upgradeIdx = finalizeBlock.indexOf('await upgradeSubscription(');
+  const replayGuardIdx = finalizeBlock.indexOf('if (!isReplay');
+  assert.ok(upgradeIdx > 0, 'Expected finalizeSuccessfulPayment to call upgradeSubscription');
+  assert.ok(
+    replayGuardIdx === -1 || upgradeIdx < replayGuardIdx,
+    'upgradeSubscription must run unconditionally before any replay analytics guard'
+  );
+  assert.ok(checkoutSrc.includes('paymentCompletedRef.current = true'));
+  assert.ok(apiSrc.includes("cache: 'no-store'"));
+});

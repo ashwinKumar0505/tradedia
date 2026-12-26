@@ -37,10 +37,10 @@ export function useSubscriptionActions({
   user, balance, setUser, commitEngine, setInitialBalance,
   setWalletTransactions, setUsageQuota, addToast, engineRef,
 }: Options) {
-  const syncFromAuthoritativeServer = async (): Promise<{ balance: number } | null> => {
+  const syncFromAuthoritativeServer = async (): Promise<{ balance: number; tier: SubscriptionTier } | null> => {
     const serverAccount = await fetchAuthoritativeAccountProfile();
     if (!serverAccount) return null;
-    const { profile, portfolio, usageQuota } = buildAuthoritativeUserProfileAndPortfolio({
+    const { activeTier, profile, portfolio, usageQuota } = buildAuthoritativeUserProfileAndPortfolio({
       serverUser: serverAccount.user, serverLedger: serverAccount.ledger,
       fallbackName: user?.name, fallbackEmail: user?.email,
       fallbackProvider: user?.authProvider, fallbackAvatar: user?.avatar,
@@ -54,7 +54,7 @@ export function useSubscriptionActions({
     setWalletTransactions(portfolio.walletTransactions);
     setUsageQuota(usageQuota);
     saveCachedUserProfile(profile);
-    return { balance: portfolio.balance };
+    return { balance: portfolio.balance, tier: activeTier };
   };
 
   const upgradeSubscription = async ({
@@ -68,7 +68,7 @@ export function useSubscriptionActions({
     const targetPlan = SUBSCRIPTION_PLANS[tier];
     if (user?.uid && tier !== 'free') {
       const synced = await syncFromAuthoritativeServer();
-      if (synced) {
+      if (synced && synced.tier === tier) {
         addToast(
           isTrial ? '7-Day Advanced Trial Activated!' : `${targetPlan.name} Activated!`,
           isTrial

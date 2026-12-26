@@ -61,6 +61,7 @@ export function useRazorpayCheckout() {
   const [paymentSuccess, setPaymentSuccess] = useState<PaymentSuccessInfo | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const wasOpenRef = useRef(false);
+  const paymentCompletedRef = useRef(false);
 
   const plan = SUBSCRIPTION_PLANS[tier];
   const userTrialEligible = isClientTrialEligible({
@@ -90,6 +91,7 @@ export function useRazorpayCheckout() {
 
   useEffect(() => {
     if (isOpen) {
+      paymentCompletedRef.current = false;
       setBillingCycle(initialStartTrial ? 'monthly' : resolvedInitialCycle);
       setIsTrialMode(Boolean(initialStartTrial));
       setPaymentSuccess(null);
@@ -101,7 +103,7 @@ export function useRazorpayCheckout() {
   useEffect(() => {
     const wasOpen = wasOpenRef.current;
     wasOpenRef.current = isOpen;
-    if (!isOpen) return;
+    if (!isOpen || paymentCompletedRef.current) return;
     const expectedCycle: PaidBillingCycle = initialStartTrial ? 'monthly' : resolvedInitialCycle;
     const expectedTrial = Boolean(initialStartTrial);
     if (!wasOpen && (billingCycle !== expectedCycle || isTrialMode !== expectedTrial)) return;
@@ -160,17 +162,19 @@ export function useRazorpayCheckout() {
 
   const finalizeSuccessfulPayment = useCallback(
     async (paymentId: string, orderId: string, isReplay?: boolean) => {
-      if (!isReplay) {
-        await upgradeSubscription({
-          tier,
-          billingCycle: effectiveCycle,
-          razorpayPaymentId: paymentId,
-          razorpayOrderId: orderId,
-          amountPaid: amountINR,
-          subscriptionAutoPay: true,
-          isTrial: activeTrialMode,
-          trialEndsAt: activeTrialMode ? trialEndsAt : undefined,
-        });
+      paymentCompletedRef.current = true;
+      // Always sync client state even on idempotentReplay (e.g. Razorpay webhook activated the trial before /verify returned).
+      await upgradeSubscription({
+        tier,
+        billingCycle: effectiveCycle,
+        razorpayPaymentId: paymentId,
+        razorpayOrderId: orderId,
+        amountPaid: amountINR,
+        subscriptionAutoPay: true,
+        isTrial: activeTrialMode,
+        trialEndsAt: activeTrialMode ? trialEndsAt : undefined,
+      });
+      if (!isReplay || subscriptionTier !== tier) {
         trackSubscriptionCompleted({
           planTier: tier,
           billingCycle: effectiveCycle,
