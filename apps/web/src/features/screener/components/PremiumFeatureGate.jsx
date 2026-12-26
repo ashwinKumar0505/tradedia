@@ -1,20 +1,53 @@
 import React from 'react';
-import { Crown, Check, ArrowRight } from 'lucide-react';
-import { SUBSCRIPTION_PLANS } from '../../../lib/subscription';
+import { Crown, Check, ArrowRight, Sparkles } from 'lucide-react';
+import {
+  DEFAULT_TRIAL_DURATION_DAYS,
+  DEFAULT_TRIAL_UPFRONT_INR,
+  SUBSCRIPTION_PLANS,
+} from '../../../lib/subscription';
 import { navigate } from '../../../lib/navigation';
 import { useOptionalTrading } from '../../../context/TradingContext';
+import { formatINR, isClientTrialEligible } from '../../../utils/pricing';
 
 export default function PremiumFeatureGate({
   requiredTier = 'beginner',
   title,
   description,
   benefits = [],
-  comparisonPlans = null, // optional array of { tier, label, items } for Intraday comparison
+  comparisonPlans = null,
   ctaLabel,
 }) {
   const trading = useOptionalTrading();
   const plan = SUBSCRIPTION_PLANS[requiredTier] || SUBSCRIPTION_PLANS.beginner;
   const displayCta = ctaLabel || `Upgrade to ${plan.name.replace(' Package', '')}`;
+
+  const user = trading?.user;
+  const subscriptionTier = trading?.subscriptionTier || 'free';
+  const showTrialCta = Boolean(
+    trading &&
+      (user
+        ? isClientTrialEligible({
+            isLoggedIn: true,
+            subscriptionTier,
+            trialUsedAt: user.trialUsedAt,
+            trialStartedAt: user.trialStartedAt,
+            trialConvertedAt: user.trialConvertedAt,
+            razorpaySubscriptionId: user.razorpaySubscriptionId,
+          })
+        : true)
+  );
+
+  const handleStartTrial = () => {
+    if (!trading) {
+      navigate('/pricing');
+      return;
+    }
+    if (user) {
+      trading.openRazorpayCheckout('advanced', 'monthly', { startTrial: true });
+    } else {
+      trading.queuePostAuthCheckout('advanced', 'monthly', { startTrial: true });
+    }
+  };
 
   const handleUpgrade = () => {
     trading?.openUpgradeModal({
@@ -37,24 +70,44 @@ export default function PremiumFeatureGate({
               <span className="sc-gate-badge">
                 {plan.name.replace(' Package', '')} · ₹{plan.monthlyPrice}/mo
               </span>
+              {showTrialCta && (
+                <span className="sc-gate-trial-badge">
+                  {`${DEFAULT_TRIAL_DURATION_DAYS}-Day Trial · ${formatINR(DEFAULT_TRIAL_UPFRONT_INR)}`}
+                </span>
+              )}
             </div>
             <p className="sc-gate-desc">{description}</p>
           </div>
         </div>
 
         <div className="sc-gate-actions">
-          <button type="button" className="btn btn-primary btn-sm" onClick={handleUpgrade}>
-            <Crown size={14} />
-            <span>{displayCta}</span>
-            <ArrowRight size={14} />
-          </button>
-          <button
-            type="button"
-            className="sc-gate-link"
-            onClick={() => navigate('/pricing')}
-          >
-            Compare Plans
-          </button>
+          {showTrialCta ? (
+            <>
+              <button type="button" className="sc-gate-trial-btn" onClick={handleStartTrial}>
+                <Sparkles size={14} aria-hidden="true" />
+                <span>{`Start ${DEFAULT_TRIAL_DURATION_DAYS}-Day Trial · ${formatINR(DEFAULT_TRIAL_UPFRONT_INR)}`}</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </button>
+              <button type="button" className="sc-gate-link" onClick={handleUpgrade}>
+                {displayCta}
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="btn btn-primary btn-sm" onClick={handleUpgrade}>
+                <Crown size={14} />
+                <span>{displayCta}</span>
+                <ArrowRight size={14} />
+              </button>
+              <button
+                type="button"
+                className="sc-gate-link"
+                onClick={() => navigate('/pricing')}
+              >
+                Compare Plans
+              </button>
+            </>
+          )}
         </div>
       </div>
 

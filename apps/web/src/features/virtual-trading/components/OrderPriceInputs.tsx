@@ -6,8 +6,49 @@ import { inr, ORDER_TYPE_LABEL } from '../utils/orderTicket';
 
 type Props = Pick<OrderTicket, 'planConfig' | 'orderType' | 'ltp' | 'priceText' | 'setPriceText' | 'triggerText' | 'setTriggerText' | 'setError' | 'showTypes' | 'setShowTypes' | 'accent' | 'needsPrice' | 'needsTrigger' | 'switchType'>;
 
+const ORDER_TYPES: { id: OrderType; shortLabel: string; label: string; desc: string; tier: string }[] = [
+  { id: 'MARKET', shortLabel: 'Market', label: 'Market', desc: 'Execute at best live price', tier: 'free' },
+  { id: 'LIMIT', shortLabel: 'Limit', label: 'Limit', desc: 'Buy/Sell at a target price', tier: 'beginner' },
+  { id: 'SL', shortLabel: 'SL', label: 'Stop Loss (SL)', desc: 'Trigger + Limit price', tier: 'beginner' },
+  { id: 'SL-M', shortLabel: 'SL-M', label: 'SL-Market', desc: 'Trigger at price, fill at market', tier: 'beginner' },
+];
+
 export function OrderPriceInputs({ planConfig, orderType, ltp, priceText, setPriceText, triggerText, setTriggerText, setError, showTypes, setShowTypes, accent, needsPrice, needsTrigger, switchType }: Props) {
   return <>
+        {/* Visible Order Type Pills (Market / Limit / SL / SL-M) */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-[11px] font-medium text-gray-500 dark:text-gray-400">
+            <span>Order type</span>
+            {!planConfig.allowedOrderTypes.includes('LIMIT') && (
+              <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                Limit &amp; SL on Beginner / Trial
+              </span>
+            )}
+          </div>
+          <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Order type">
+            {ORDER_TYPES.map((item) => {
+              const locked = !planConfig.allowedOrderTypes.includes(item.id);
+              const active = orderType === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => switchType(item.id)}
+                  title={locked ? `${item.label} — Unlock on Beginner or 7-Day Trial` : item.desc}
+                  className={`h-8 rounded-lg border text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+                    active
+                      ? 'border-gray-800 dark:border-white bg-gray-100/90 dark:bg-[#252A36] text-gray-900 dark:text-white'
+                      : 'border-gray-200 dark:border-[#2E3340] text-gray-600 dark:text-gray-400 hover:border-gray-300 dark:hover:border-[#3E4556]'
+                  }`}
+                >
+                  <span>{item.shortLabel}</span>
+                  {locked && <Lock className="w-2.5 h-2.5 text-amber-500 shrink-0" aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Price Row + Order Type Selector */}
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -26,12 +67,7 @@ export function OrderPriceInputs({ planConfig, orderType, ltp, priceText, setPri
 
             {showTypes && (
               <div className="absolute left-0 z-30 mt-1.5 w-44 rounded-xl border border-gray-200 dark:border-[#2E3340] bg-white dark:bg-[#20242F] shadow-xl py-1">
-                {([
-                  { id: 'MARKET', label: 'Market', desc: 'Execute at best live price', tier: 'free' },
-                  { id: 'LIMIT', label: 'Limit', desc: 'Buy/Sell at a target price', tier: 'beginner' },
-                  { id: 'SL', label: 'Stop Loss (SL)', desc: 'Trigger + Limit price', tier: 'advanced' },
-                  { id: 'SL-M', label: 'SL-Market', desc: 'Trigger at price, fill at market', tier: 'advanced' },
-                ] as { id: OrderType; label: string; desc: string; tier: string }[]).map((item) => {
+                {ORDER_TYPES.map((item) => {
                   const locked = !planConfig.allowedOrderTypes.includes(item.id);
                   return (
                     <button
@@ -50,7 +86,7 @@ export function OrderPriceInputs({ planConfig, orderType, ltp, priceText, setPri
                         {locked && <Lock className="w-3 h-3 text-amber-500" />}
                       </div>
                       <div className="text-[10px] text-gray-400">
-                        {locked ? `Requires ${item.tier === 'beginner' ? 'Beginner' : 'Advanced'}` : item.desc}
+                        {locked ? 'Beginner & Advanced (₹9 Trial)' : item.desc}
                       </div>
                     </button>
                   );

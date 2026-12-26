@@ -24,6 +24,7 @@ type Options = Pick<
 > & {
   engineRef: RefObject<OrderBookState>;
   commitEngine: (patch: Partial<OrderBookState>) => void;
+  onAnalysisCompleted?: () => void;
 };
 
 export function useUsageQuota({
@@ -37,6 +38,7 @@ export function useUsageQuota({
   user,
   openUpgradeModal,
   subscriptionTier,
+  onAnalysisCompleted,
 }: Options) {
   // Consistent Monthly Virtual-Capital Refresh Policy:
   // Computes committed capital (cash + holdings net of MTF loans + intraday margin + reserved orders)
@@ -132,9 +134,10 @@ export function useUsageQuota({
       if (user?.uid) {
         setDoc(doc(db, 'users', user.uid), { usage: next, updatedAt: Date.now() }, { merge: true }).catch(() => {});
       }
+      onAnalysisCompleted?.();
       return true;
     },
-    [usageQuota, planConfig, subscriptionTier, openUpgradeModal, setUsageQuota, user?.uid]
+    [usageQuota, planConfig, subscriptionTier, openUpgradeModal, setUsageQuota, user?.uid, onAnalysisCompleted]
   );
 
   const consumeQuizQuestion = useCallback((): boolean => {

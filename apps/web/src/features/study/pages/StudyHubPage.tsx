@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, GraduationCap, Layers } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, GraduationCap, Layers, Sparkles } from 'lucide-react';
 import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
 import { AppLink } from '../../../lib/navigation';
+import { DEFAULT_TRIAL_DURATION_DAYS, DEFAULT_TRIAL_UPFRONT_INR } from '../../../lib/subscription';
+import { formatINR } from '../../../utils/pricing';
 import { StudyBookCard } from '../components/StudyBookCard';
 import { StudyLearningHighlights } from '../components/StudyLearningHighlights';
 import { StudyTrendingSpotlight } from '../components/StudyTrendingSpotlight';
@@ -160,6 +162,13 @@ export const StudyHubPage: React.FC = () => {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFDCD5] bg-[#F3F6F4] px-4 py-2.5 text-xs font-bold text-[#15241D] hover:border-[#00B386] dark:border-[#20332A] dark:bg-[#16241E] dark:text-[#E9F2EE]"
               >
                 <span>Chart Pattern Library</span>
+              </AppLink>
+              <AppLink
+                href="/pricing"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-400/15 px-4 py-2.5 text-xs font-extrabold text-amber-800 hover:bg-amber-400/25 dark:border-amber-400/35 dark:bg-amber-400/15 dark:text-amber-300 dark:hover:bg-amber-400/25"
+              >
+                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{`Try ${DEFAULT_TRIAL_DURATION_DAYS}-Day Pro Trial · ${formatINR(DEFAULT_TRIAL_UPFRONT_INR)}`}</span>
               </AppLink>
             </div>
           </div>

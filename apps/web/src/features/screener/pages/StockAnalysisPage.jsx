@@ -9,8 +9,8 @@ import { AnalysisViewControls } from '../components/AnalysisViewControls';
 import DataLoader from '../components/DataLoader';
 import FinancialsSection from '../components/FinancialsSection';
 import { SearchIllustration } from '../components/Illustrations';
+import { LockedAnalysisPreview } from '../components/LockedAnalysisPreview';
 import MarketStatusBadge from '../components/MarketStatusBadge';
-import PremiumFeatureGate from '../components/PremiumFeatureGate';
 import PriceChart from '../components/PriceChart';
 import ScreenerHeader from '../components/ScreenerHeader';
 import ScreenerLayout from '../components/ScreenerLayout';
@@ -33,7 +33,6 @@ export default function StockAnalysisPage({ marketStatus }) {
     a,
     isAdvanced,
     B,
-    A,
   } = model;
 
   return (
@@ -172,29 +171,11 @@ export default function StockAnalysisPage({ marketStatus }) {
           {planConfig.analysisAllowFinancialsAndLevels ? (
             <FinancialsSection symbol={a.symbol} />
           ) : (
-            <PremiumFeatureGate
-              requiredTier="beginner"
-              title={`Unlock ${a.symbol} Revenue, Profit & Fundamental Trends`}
-              description="Quarterly & yearly revenue, net profit, margin trends, and support/resistance levels are unlocked on Beginner and Advanced plans."
-              benefits={[
-                'Full revenue & profit financials + support/resistance zones',
-                `${B.analysisDailyLimit} rule-based stock analyses per day`,
-                `Up to ${B.swingMaxSignals} swing setups & top ${B.intradayMaxSignals} intraday ${sebiRegistered ? 'signals' : 'setups'}`,
-              ]}
-            />
+            <LockedAnalysisPreview variant="financials" symbol={a.symbol} />
           )}
 
           {isAdvanced && !planConfig.analysisAllowAdvancedMode && (
-            <PremiumFeatureGate
-              requiredTier="advanced"
-              title={`Unlock Advanced Technical & 2-Year Backtest Suite for ${a.symbol}`}
-              description="Inspect weighted indicator readings, automated chart pattern recognition, 2-year historical strategy win-rate, and the multi-strategy checklist."
-              benefits={[
-                'Weighted technical indicator readings (RSI, MACD, ADX, Bollinger)',
-                `2-year historical backtest precision & return on ${a.symbol}`,
-                `Unlimited daily analyses (${A.name})`,
-              ]}
-            />
+            <LockedAnalysisPreview variant="advanced" symbol={a.symbol} />
           )}
 
           <AnalysisAdvanced {...model} />

@@ -3,6 +3,7 @@ import { SearchX, Sparkles } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import DataLoader from './DataLoader';
+import { LockedScreenerPreview } from './LockedScreenerPreview';
 import RecommendationTable from './RecommendationTable';
 import SignalFilters from './SignalFilters';
 
@@ -113,16 +114,19 @@ export function SwingResultsSection({
           </Button>
         </div>
       ) : (
-        <RecommendationTable
-          signals={visibleRows}
-          mode="swing"
-          sortBy={sortBy}
-          sortDir={sortDir}
-          onSort={onSort}
-          selectedSymbol={selectedSignal?.symbol}
-          onSelectSignal={setSelectedSignal}
-          isRefreshing={loading}
-        />
+        <>
+          <RecommendationTable
+            signals={visibleRows}
+            mode="swing"
+            sortBy={sortBy}
+            sortDir={sortDir}
+            onSort={onSort}
+            selectedSymbol={selectedSignal?.symbol}
+            onSelectSignal={setSelectedSignal}
+            isRefreshing={loading}
+          />
+          {lockedCount > 0 && <LockedScreenerPreview mode="swing" lockedCount={lockedCount} />}
+        </>
       )}
     </section>
   );

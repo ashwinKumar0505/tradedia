@@ -4,6 +4,7 @@ import { Button } from '../../../components/ui/button';
 import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import MarketStatusBadge from '../components/MarketStatusBadge';
 import { IntradayScannerGates } from '../components/IntradayScannerGates';
+import { LockedScreenerPreview } from '../components/LockedScreenerPreview';
 import ScreenerHeader from '../components/ScreenerHeader';
 import ScreenerLayout from '../components/ScreenerLayout';
 import { ScreenerStatsGrid } from '../components/ScreenerStatsGrid';
@@ -156,7 +157,11 @@ export default function IntradayScannerPage({ marketStatus }) {
       }
       disclaimer={<EducationalDisclaimer variant="intraday-screener" compact />}
     >
-      {!isLocked && (
+      {isLocked ? (
+        <section className="card sc-results-card">
+          <LockedScreenerPreview mode="intraday" />
+        </section>
+      ) : (
         <IntradayResultsSection
           isMarketOpen={isMarketOpen}
           data={data}

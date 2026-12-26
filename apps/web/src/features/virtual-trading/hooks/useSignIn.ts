@@ -1,9 +1,7 @@
-import { hasSeenWelcomeTrial } from '../../../components/WelcomeTrialModal';
 import type { TradingContextType } from '../../../features/virtual-trading/types/tradingContext';
 import { trackLogin } from '../../../lib/analytics';
 import { BillingCycle, normalizeUsageQuota, SUBSCRIPTION_PLANS, SubscriptionTier } from '../../../lib/subscription';
 import { UserProfile } from '../../../types/market';
-import { isClientTrialEligible } from '../../../utils/pricing';
 import { fetchAuthoritativeAccountProfile } from '../services/paperTradingApi';
 import { buildAuthoritativeUserProfileAndPortfolio } from '../utils/accountRestore';
 import {
@@ -21,14 +19,13 @@ type Options = Pick<
   | 'setUser' | 'setBalance' | 'setInitialBalance' | 'setHoldings'
   | 'setIntradayPositions' | 'setOrders' | 'setExecutedOrderKeys' | 'setWatchlists'
   | 'setWalletTransactions' | 'setUsageQuota' | 'setIsAuthModalOpen'
-  | 'setShowLandingPage' | 'isDarkMode' | 'pendingCheckoutIntent' | 'openWelcomeTrialModal'
+  | 'setShowLandingPage' | 'isDarkMode'
 > & Pick<TradingContextType, 'addToast'>;
 
 export function useSignIn({
   setUser, setBalance, setInitialBalance, setHoldings, setIntradayPositions,
   setOrders, setExecutedOrderKeys, setWatchlists, setWalletTransactions,
-  setUsageQuota, setIsAuthModalOpen, setShowLandingPage, isDarkMode,
-  pendingCheckoutIntent, openWelcomeTrialModal, addToast,
+  setUsageQuota, setIsAuthModalOpen, setShowLandingPage, isDarkMode, addToast,
 }: Options) {
   const portfolioSetters = {
     setBalance, setInitialBalance, setHoldings, setIntradayPositions,
@@ -70,17 +67,6 @@ export function useSignIn({
         'success'
       );
       trackLogin(profile.authProvider);
-      if (!pendingCheckoutIntent && !hasSeenWelcomeTrial(profile.uid)) {
-        const eligible = isClientTrialEligible({
-          isLoggedIn: true,
-          subscriptionTier: activeTier,
-          trialUsedAt: profile.trialUsedAt,
-          trialStartedAt: profile.trialStartedAt,
-          trialConvertedAt: profile.trialConvertedAt,
-          razorpaySubscriptionId: profile.razorpaySubscriptionId,
-        });
-        if (eligible) openWelcomeTrialModal();
-      }
       return true;
     }
 

@@ -195,7 +195,7 @@ export const RazorpayCheckoutModal: React.FC = () => {
                   </p>
                   <p className="text-[11px] text-[#657F72] leading-relaxed">
                     {isTrialMode
-                      ? 'RBI 24-hour reminder before renewal. Portfolio resets to ₹1L if you cancel and do not continue.'
+                      ? 'RBI 24-hour reminder before Day 7 · Cancel in 1 click anytime from Profile, or switch to Beginner (₹249/mo).'
                       : `Auto-renews at ${formatINR(upgradeQuote.fullPriceINR)}/${renewalPeriod} until cancelled from Profile.`}
                   </p>
                 </div>

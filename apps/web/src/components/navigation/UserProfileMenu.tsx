@@ -105,7 +105,7 @@ export const UserProfileMenu: React.FC = () => {
         </div>
       )}
 
-      {subscriptionTier !== 'advanced' && !trialEligible && (
+      {subscriptionTier !== 'advanced' && (!trialEligible || headerTrialDismissed) && (
         <button
           type="button"
           onClick={() =>

@@ -1,10 +1,8 @@
-import { hasSeenWelcomeTrial } from '../../../components/WelcomeTrialModal';
 import type { TradingContextType } from '../../../features/virtual-trading/types/tradingContext';
 import { trackLogin, trackSignUp } from '../../../lib/analytics';
 import { db, doc, setDoc } from '../../../lib/firebase';
 import { normalizeUsageQuota, SUBSCRIPTION_PLANS } from '../../../lib/subscription';
 import { UserProfile, WalletTransaction } from '../../../types/market';
-import { isClientTrialEligible } from '../../../utils/pricing';
 import { fetchAuthoritativeAccountProfile } from '../services/paperTradingApi';
 import {
   buildAuthoritativeUserProfileAndPortfolio,
@@ -24,14 +22,13 @@ type Options = Pick<
   | 'setUser' | 'setBalance' | 'setInitialBalance' | 'setHoldings' | 'setIntradayPositions'
   | 'setOrders' | 'setExecutedOrderKeys' | 'setUsageQuota' | 'setWatchlists'
   | 'setActiveWatchlistId' | 'setIsAuthModalOpen' | 'setShowLandingPage'
-  | 'setWalletTransactions' | 'isDarkMode' | 'pendingCheckoutIntent' | 'openWelcomeTrialModal'
+  | 'setWalletTransactions' | 'isDarkMode'
 > & Pick<TradingContextType, 'addToast'>;
 
 export function useSignUp({
   setUser, setBalance, setInitialBalance, setHoldings, setIntradayPositions,
   setOrders, setExecutedOrderKeys, setUsageQuota, setWatchlists, setActiveWatchlistId,
-  setIsAuthModalOpen, setShowLandingPage, setWalletTransactions, isDarkMode,
-  pendingCheckoutIntent, openWelcomeTrialModal, addToast,
+  setIsAuthModalOpen, setShowLandingPage, setWalletTransactions, isDarkMode, addToast,
 }: Options) {
   const portfolioSetters = {
     setBalance, setInitialBalance, setHoldings, setIntradayPositions,
@@ -85,17 +82,6 @@ export function useSignUp({
         trackLogin(profile.authProvider);
       } else {
         trackSignUp(profile.authProvider);
-        const eligible = isClientTrialEligible({
-          isLoggedIn: true,
-          subscriptionTier: activeTier,
-          trialUsedAt: profile.trialUsedAt,
-          trialStartedAt: profile.trialStartedAt,
-          trialConvertedAt: profile.trialConvertedAt,
-          razorpaySubscriptionId: profile.razorpaySubscriptionId,
-        });
-        if (eligible && !pendingCheckoutIntent && !hasSeenWelcomeTrial(profile.uid)) {
-          openWelcomeTrialModal();
-        }
       }
       return;
     }
@@ -186,9 +172,6 @@ export function useSignUp({
       'success'
     );
     trackSignUp(profile.authProvider);
-    if (!pendingCheckoutIntent && !hasSeenWelcomeTrial(profile.uid)) {
-      openWelcomeTrialModal();
-    }
   };
 
   return { signUpUser };

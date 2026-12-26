@@ -141,6 +141,18 @@ export const PricingCard: React.FC<PricingCardProps> = ({
               </span>
               <span className={`text-sm font-semibold ${textMuted}`}>{price.periodLabel}</span>
             </>
+          ) : showTrialCta ? (
+            <>
+              <span className="text-4xl font-extrabold tracking-tight tabular-nums text-amber-600 dark:text-amber-300">
+                {formatINR(DEFAULT_TRIAL_UPFRONT_INR)}
+              </span>
+              <span className={`text-base line-through tabular-nums ${textMuted}`}>
+                {formatINR(plan.monthlyPrice)}
+              </span>
+              <span className={`text-sm font-semibold ${textMuted}`}>
+                {`/ ${DEFAULT_TRIAL_DURATION_DAYS} days`}
+              </span>
+            </>
           ) : (
             <>
               <span className={`text-4xl font-extrabold tracking-tight tabular-nums ${textStrong}`}>
@@ -156,6 +168,10 @@ export const PricingCard: React.FC<PricingCardProps> = ({
           ) : upgradeDifference ? (
             <span className="font-semibold text-amber-600 dark:text-amber-300">
               Pay only the difference ({formatINR(upgradeDifference.creditAppliedINR)} Beginner credit applied)
+            </span>
+          ) : showTrialCta ? (
+            <span>
+              {`Then ${formatINR(plan.monthlyPrice)}/mo · Cancel anytime in 1 click`}
             </span>
           ) : price.monthlyEquivalent !== null ? (
             <>
@@ -174,7 +190,9 @@ export const PricingCard: React.FC<PricingCardProps> = ({
           <p className="mt-2 inline-flex items-center gap-1 rounded-lg bg-amber-500/10 border border-amber-500/25 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300">
             <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span>
-              Try {DEFAULT_TRIAL_DURATION_DAYS} days for {formatINR(DEFAULT_TRIAL_UPFRONT_INR)} · then {formatINR(plan.monthlyPrice)}/mo
+              {billingCycle === 'monthly'
+                ? `Full Advanced trial · Switch to Beginner (${formatINR(249)}/mo) anytime`
+                : `Or skip trial: ${formatINR(price.charged)}/${formatBillingPeriodShort(billingCycle)} (save ${price.cycleSavingsPercent}%)`}
             </span>
           </p>
         )}

@@ -142,21 +142,37 @@ export const UpgradePlanCard: React.FC<PlanCardProps> = ({
 
         <div className="mt-4 pb-4 border-b border-[#1E2F28]">
           <div className="flex items-baseline gap-2 font-mono tabular-nums">
-            <span className="text-2xl sm:text-3xl font-extrabold text-white">
-              {formatINR(quote?.payableINR ?? priceView.charged)}
-            </span>
-            {quote?.isDifferentialUpgrade && (
-              <span className="text-xs text-[#6B8578] line-through">
-                {formatINR(quote.fullPriceINR)}
-              </span>
+            {showTrialCta && !quote?.isDifferentialUpgrade ? (
+              <>
+                <span className="text-2xl sm:text-3xl font-extrabold text-amber-300">
+                  {formatINR(DEFAULT_TRIAL_UPFRONT_INR)}
+                </span>
+                <span className="text-xs text-[#6B8578] line-through">
+                  {formatINR(plan.monthlyPrice)}
+                </span>
+                <span className="text-xs text-[#9AB0A5]">{`/ ${DEFAULT_TRIAL_DURATION_DAYS} days`}</span>
+              </>
+            ) : (
+              <>
+                <span className="text-2xl sm:text-3xl font-extrabold text-white">
+                  {formatINR(quote?.payableINR ?? priceView.charged)}
+                </span>
+                {quote?.isDifferentialUpgrade && (
+                  <span className="text-xs text-[#6B8578] line-through">
+                    {formatINR(quote.fullPriceINR)}
+                  </span>
+                )}
+                <span className="text-xs text-[#9AB0A5]">{priceView.periodLabel}</span>
+              </>
             )}
-            <span className="text-xs text-[#9AB0A5]">{priceView.periodLabel}</span>
           </div>
           <p className="mt-1 text-[11px] text-[#6B8578] font-mono tabular-nums">
             {quote?.isDifferentialUpgrade ? (
               <span className="text-[#00D09C]">
                 Includes −{formatINR(quote.creditAppliedINR)} Beginner credit · Pay difference only
               </span>
+            ) : showTrialCta ? (
+              `Then ${formatINR(plan.monthlyPrice)}/mo after ${DEFAULT_TRIAL_DURATION_DAYS}-day trial · Cancel anytime`
             ) : priceView.monthlyEquivalent !== null ? (
               `= ${formatINR(priceView.monthlyEquivalent)} / month · billed ${billingCycle}`
             ) : (

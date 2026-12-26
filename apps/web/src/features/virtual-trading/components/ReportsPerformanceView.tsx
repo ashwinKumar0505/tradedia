@@ -2,6 +2,7 @@ import { Download } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { useTrading } from '../../../context/TradingContext';
 import { summarizePortfolio } from '../../../utils/portfolio';
+import { isClientTrialEligible } from '../../../utils/pricing';
 import {
   buildDailyPnlSeries,
   extractClosedTrades,
@@ -23,6 +24,7 @@ import { PastTradesHistory } from './PastTradesHistory';
 import { PerformanceBreakdownCards } from './PerformanceBreakdownCards';
 import { PerformanceKpiCards } from './PerformanceKpiCards';
 import { ReportsEmptyState } from './ReportsEmptyState';
+import { ReportsSegmentUpgradeCard } from './ReportsSegmentUpgradeCard';
 
 const TIMEFRAMES: Array<{ id: PerformanceTimeframe; label: string }> = [
   { id: '7D', label: '7D' },
@@ -41,8 +43,8 @@ const PRODUCTS: Array<{ id: PerformanceProductFilter; label: string }> = [
 
 export const ReportsPerformanceView: React.FC = () => {
   const {
-    orders, holdings, intradayPositions, stocks, balance,
-    selectStockBySymbol, setCurrentTab, addToast,
+    user, subscriptionTier, orders, holdings, intradayPositions, stocks, balance,
+    selectStockBySymbol, setCurrentTab, addToast, openRazorpayCheckout, openUpgradeModal,
   } = useTrading();
 
   const [timeframe, setTimeframe] = useState<PerformanceTimeframe>('ALL');
@@ -118,6 +120,18 @@ export const ReportsPerformanceView: React.FC = () => {
   };
 
   const openPositionsCount = holdings.length + intradayPositions.length;
+  const isLockedFreeSegment =
+    subscriptionTier === 'free' &&
+    closedTrades.length === 0 &&
+    (productFilter === 'INTRADAY' || productFilter === 'MTF');
+  const trialEligible = isClientTrialEligible({
+    isLoggedIn: Boolean(user),
+    subscriptionTier,
+    trialUsedAt: user?.trialUsedAt,
+    trialStartedAt: user?.trialStartedAt,
+    trialConvertedAt: user?.trialConvertedAt,
+    razorpaySubscriptionId: user?.razorpaySubscriptionId,
+  });
 
   return (
     <div className="space-y-6 animate-fade-in pb-16">
@@ -188,7 +202,23 @@ export const ReportsPerformanceView: React.FC = () => {
         </div>
       </section>
 
-      {closedTrades.length === 0 ? (
+      {isLockedFreeSegment ? (
+        <ReportsSegmentUpgradeCard
+          productFilter={productFilter}
+          trialEligible={trialEligible}
+          onStartTrial={() => openRazorpayCheckout('advanced', 'monthly', { startTrial: true })}
+          onUpgrade={() =>
+            openUpgradeModal({
+              requiredTier: 'beginner',
+              featureName: productFilter === 'MTF' ? 'MTF 5.00x Delivery Leverage' : '5x Intraday (MIS) Leverage Trading',
+            })
+          }
+          onShowAllSegments={() => {
+            setProductFilter('ALL');
+            setPage(1);
+          }}
+        />
+      ) : closedTrades.length === 0 ? (
         <ReportsEmptyState
           timeframe={timeframe}
           productFilter={productFilter}

@@ -105,6 +105,7 @@ export const ProfilePage: React.FC = () => {
         subscriptionId={razorpaySubscriptionId}
         isTrial={user.subscriptionStatus === 'trialing'}
         onConfirmCancel={cancelSubscription}
+        onSwitchToBeginner={() => openRazorpayCheckout('beginner', 'monthly', { startTrial: false })}
       />
 
       <BillingHistoryModal

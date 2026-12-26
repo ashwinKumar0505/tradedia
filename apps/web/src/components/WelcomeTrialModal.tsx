@@ -153,7 +153,7 @@ export const WelcomeTrialModalView: React.FC<WelcomeTrialModalViewProps> = ({
 
         <p className="text-[11px] text-center text-[#6B8578] dark:text-[#708B7E] leading-snug">
           {formatINR(DEFAULT_TRIAL_UPFRONT_INR)} today via UPI AutoPay · Renews at {formatINR(advMonthly)}/mo on{' '}
-          {trialRenewalDate} unless cancelled in Profile (resets to ₹1L if cancelled).
+          {trialRenewalDate} · Cancel in 1 click anytime from Profile, or switch to Beginner (₹249/mo).
         </p>
       </div>
     </div>

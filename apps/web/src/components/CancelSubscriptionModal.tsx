@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, Calendar, Loader2, X } from 'lucide-react';
-import { SUBSCRIPTION_PLANS } from '../lib/subscription';
-import { formatBillingCycleLabel, formatINR, getCycleDurationMs } from '../utils/pricing';
+import { formatBillingCycleLabel, getCycleDurationMs } from '../utils/pricing';
 import { fetchRazorpaySubscriptionStatus } from './checkout/razorpayApi';
-import { Button } from './ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
+import { CancelSubscriptionModalBody } from './subscription/CancelSubscriptionModalBody';
+import { Dialog, DialogContent } from './ui/dialog';
+
+export { CancelSubscriptionModalBody } from './subscription/CancelSubscriptionModalBody';
 
 interface CancelSubscriptionModalProps {
   isOpen: boolean;
@@ -16,46 +16,35 @@ interface CancelSubscriptionModalProps {
   subscriptionId?: string;
   isTrial?: boolean;
   onConfirmCancel: () => Promise<{ success: boolean; expiresAt?: number; message?: string }>;
+  onSwitchToBeginner?: () => void;
 }
 
 function formatDate(ts: number): string {
-  return new Date(ts).toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+  return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = ({
-  isOpen,
-  onClose,
-  planName,
-  billingCycle,
-  expiresAt,
-  updatedAt,
-  subscriptionId,
-  isTrial = false,
-  onConfirmCancel,
+  isOpen, onClose, planName, billingCycle, expiresAt, updatedAt,
+  subscriptionId, isTrial = false, onConfirmCancel, onSwitchToBeginner,
 }) => {
-  const cycleMs =
-    isTrial
-      ? 7 * 24 * 60 * 60 * 1000
-      : getCycleDurationMs(
-          billingCycle === 'yearly' ? 'yearly' : billingCycle === 'quarterly' ? 'quarterly' : 'monthly'
-        );
+  const cycleMs = isTrial
+    ? 7 * 24 * 60 * 60 * 1000
+    : getCycleDurationMs(billingCycle === 'yearly' ? 'yearly' : billingCycle === 'quarterly' ? 'quarterly' : 'monthly');
   const fallbackEndMs = expiresAt || (updatedAt ? updatedAt + cycleMs : Date.now() + cycleMs);
 
   const [lastActiveMs, setLastActiveMs] = useState<number>(fallbackEndMs);
   const [isCheckingDate, setIsCheckingDate] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isSwitchingToBeginner, setIsSwitchingToBeginner] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const isBusy = isCancelling || isSwitchingToBeginner;
 
   useEffect(() => {
     if (!isOpen) return;
     setLastActiveMs(fallbackEndMs);
     setErrorMsg(null);
     setIsCancelling(false);
-
+    setIsSwitchingToBeginner(false);
     if (!subscriptionId || !subscriptionId.startsWith('sub_')) return;
 
     let active = true;
@@ -64,18 +53,11 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
       .then((res) => {
         if (!active) return;
         const liveEnd = res.currentEndMs || res.endedAtMs || res.chargeAtMs;
-        if (res.success && liveEnd) {
-          setLastActiveMs(liveEnd);
-        }
+        if (res.success && liveEnd) setLastActiveMs(liveEnd);
       })
       .catch(() => {})
-      .finally(() => {
-        if (active) setIsCheckingDate(false);
-      });
-
-    return () => {
-      active = false;
-    };
+      .finally(() => { if (active) setIsCheckingDate(false); });
+    return () => { active = false; };
   }, [isOpen, subscriptionId, fallbackEndMs]);
 
   if (!isOpen) return null;
@@ -88,127 +70,50 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
     setIsCancelling(true);
     try {
       const result = await onConfirmCancel();
-      if (result.success) {
-        onClose();
-      } else {
-        setErrorMsg(result.message || 'Unable to cancel subscription. Please try again.');
-      }
+      if (result.success) onClose();
+      else setErrorMsg(result.message || 'Unable to cancel subscription. Please try again.');
     } finally {
       setIsCancelling(false);
     }
   };
 
+  const handleSwitchToBeginner = async () => {
+    if (!onSwitchToBeginner) return;
+    setErrorMsg(null);
+    setIsSwitchingToBeginner(true);
+    try {
+      const result = await onConfirmCancel();
+      if (result.success) {
+        onClose();
+        onSwitchToBeginner();
+      } else {
+        setErrorMsg(result.message || 'Unable to cancel trial renewal before switching. Please try again.');
+      }
+    } finally {
+      setIsSwitchingToBeginner(false);
+    }
+  };
+
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open && !isCancelling) onClose();
-      }}
-    >
-      <div
-        className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs"
-        onClick={() => !isCancelling && onClose()}
-      />
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open && !isBusy) onClose(); }}>
+      <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs" onClick={() => !isBusy && onClose()} />
       <DialogContent
         onOpenAutoFocus={(e) => e.preventDefault()}
-        className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-[#0B1310] border border-[#1E2F28] shadow-2xl p-6 space-y-5 text-left focus:outline-none"
+        className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-[#0B1310] border border-[#1E2F28] shadow-2xl p-6 space-y-4 text-left max-h-[92vh] overflow-y-auto focus:outline-none"
       >
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
-              <AlertTriangle className="w-5 h-5" />
-            </div>
-            <div>
-              <DialogTitle className="text-lg font-bold text-white">
-                {isTrial ? 'Cancel 7-Day Trial?' : 'Cancel Subscription?'}
-              </DialogTitle>
-              <DialogDescription className="text-xs text-[#9AB0A5] mt-0.5">
-                {planName} · {cycleLabel}
-              </DialogDescription>
-            </div>
-          </div>
-          <button
-            type="button"
-            disabled={isCancelling}
-            onClick={onClose}
-            aria-label="Close modal"
-            className="p-1.5 rounded-lg text-[#9AB0A5] hover:text-white hover:bg-white/5 cursor-pointer disabled:opacity-50"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        <p className="text-sm text-[#D1DED7] leading-relaxed">
-          Are you sure you want to cancel your{' '}
-          <span className="font-semibold text-white">{planName}</span> subscription?
-        </p>
-
-        <div className="rounded-xl bg-[#111C17] border border-[#1E2F28] p-4 space-y-2.5 text-sm">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[#9AB0A5] flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-[#10B981]" />
-              <span>Active Until (Last Date)</span>
-            </span>
-            <span className="font-semibold text-white flex items-center gap-1.5">
-              {isCheckingDate && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#10B981]" />}
-              {lastDateLabel}
-            </span>
-          </div>
-          <p className="text-xs text-[#9AB0A5] leading-relaxed border-t border-[#1E2F28] pt-2.5">
-            {isTrial ? (
-              <>
-                Cancelling stops the{' '}
-                <span className="text-white font-medium">
-                  {formatINR(SUBSCRIPTION_PLANS.advanced.monthlyPrice)}/month
-                </span>{' '}
-                auto-debit immediately. You keep full Advanced access until{' '}
-                <span className="text-white font-medium">{lastDateLabel}</span>; after that you can
-                subscribe to keep your ₹50L portfolio &amp; profits or reset to ₹1,00,000 on Free Starter.
-              </>
-            ) : (
-              <>
-                You will keep full {planName} access until{' '}
-                <span className="text-white font-medium">{lastDateLabel}</span>. After that date,
-                auto-renewal will stop and your account will automatically move to the{' '}
-                <span className="text-white font-medium">Free Starter</span> plan (₹1,00,000 virtual
-                capital limit).
-              </>
-            )}
-          </p>
-        </div>
-
-        {errorMsg && (
-          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">
-            {errorMsg}
-          </div>
-        )}
-
-        <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-1">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isCancelling}
-            onClick={onClose}
-            className="flex-1 whitespace-nowrap cursor-pointer"
-          >
-            Keep Subscription
-          </Button>
-          <Button
-            type="button"
-            disabled={isCancelling || isCheckingDate}
-            onClick={handleConfirm}
-            className="flex-1 whitespace-nowrap bg-rose-600 hover:bg-rose-500 dark:bg-rose-600 dark:hover:bg-rose-500 text-white font-semibold cursor-pointer"
-          >
-            {isCancelling ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Cancelling…</span>
-              </>
-            ) : (
-              <span>Yes, Cancel Subscription</span>
-            )}
-          </Button>
-        </div>
+        <CancelSubscriptionModalBody
+          planName={planName}
+          cycleLabel={cycleLabel}
+          lastDateLabel={lastDateLabel}
+          isTrial={isTrial}
+          isCheckingDate={isCheckingDate}
+          isCancelling={isCancelling}
+          isSwitchingToBeginner={isSwitchingToBeginner}
+          errorMsg={errorMsg}
+          onClose={onClose}
+          onConfirm={handleConfirm}
+          onSwitchToBeginner={onSwitchToBeginner ? handleSwitchToBeginner : undefined}
+        />
       </DialogContent>
     </Dialog>
   );

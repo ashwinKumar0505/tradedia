@@ -1,7 +1,9 @@
-import { ArrowRight, ChartCandlestick, Radar } from 'lucide-react';
+import { ArrowRight, ChartCandlestick, Radar, Sparkles } from 'lucide-react';
 import { trackBlogCtaClick } from '../../lib/analytics';
 import type { BlogCtaConfig } from '../../lib/blog/types';
 import { AppLink } from '../../lib/navigation';
+import { DEFAULT_TRIAL_DURATION_DAYS, DEFAULT_TRIAL_UPFRONT_INR } from '../../lib/subscription';
+import { formatINR } from '../../utils/pricing';
 
 interface BlogProductCtaProps {
   heading: string;
@@ -59,6 +61,19 @@ export function BlogProductCta({
               <span>{secondaryCta.label}</span>
             </AppLink>
           )}
+        </div>
+
+        <div className="pt-1">
+          <AppLink
+            href="/pricing"
+            className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-400/12 px-3.5 py-1.5 text-xs font-bold text-amber-200 transition-colors hover:bg-amber-400/20"
+          >
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+            <span>
+              {`Want ₹50L capital, 5x Intraday & full Nifty 500 scans? Try ${DEFAULT_TRIAL_DURATION_DAYS} days for ${formatINR(DEFAULT_TRIAL_UPFRONT_INR)}`}
+            </span>
+            <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+          </AppLink>
         </div>
       </div>
     </section>

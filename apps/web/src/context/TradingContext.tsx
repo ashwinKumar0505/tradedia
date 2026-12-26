@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef } from 'react';
 import { useAccountSync } from '../features/virtual-trading/hooks/useAccountSync';
+import { useDelayedWelcomeTrial } from '../features/virtual-trading/hooks/useDelayedWelcomeTrial';
 import {
   shouldFetchTradingMarketData,
   useMarketQuotes,
@@ -69,7 +70,16 @@ export const TradingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useTradingPersistence(state);
   const theme = useTheme(state);
   const notifications = useNotifications(state);
-  const options = { ...state, ...publicMarket, ...notifications, mutationSeqRef, inFlightMutationsRef };
+  const welcomeTrial = useDelayedWelcomeTrial(state);
+  const options = {
+    ...state,
+    ...publicMarket,
+    ...notifications,
+    openUpgradeModal: welcomeTrial.openUpgradeModal,
+    onAnalysisCompleted: welcomeTrial.notifyAnalysisCompleted,
+    mutationSeqRef,
+    inFlightMutationsRef,
+  };
   const selection = useStockSelection(options);
   useQuoteDisplay(options);
   const engine = useOrderEngine(options);
@@ -132,7 +142,7 @@ export const TradingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       planConfig: state.planConfig,
       usageQuota: state.usageQuota,
       upgradeModalState: state.upgradeModalState,
-      openUpgradeModal: state.openUpgradeModal,
+      openUpgradeModal: welcomeTrial.openUpgradeModal,
       closeUpgradeModal: state.closeUpgradeModal,
       razorpayModalState: state.razorpayModalState,
       openRazorpayCheckout: state.openRazorpayCheckout,

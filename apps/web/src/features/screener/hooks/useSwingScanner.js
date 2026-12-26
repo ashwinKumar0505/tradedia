@@ -51,7 +51,7 @@ export function useSwingScanner() {
   const [loadingMode, setLoadingMode] = useState('scan');
   const [error, setError] = useState('');
 
-  const [minConfidence, setMinConfidence] = useState(60);
+  const [minConfidence, setMinConfidence] = useState(SCAN_MIN_CONFIDENCE);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [sectorFilter, setSectorFilter] = useState('ALL');
   const [sortBy, setSortBy] = useState('confidence_score');
