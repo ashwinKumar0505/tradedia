@@ -112,6 +112,19 @@ export function getStatusMeta(status: OrderStatus): {
   }
 }
 
+export function getOrderPriceLabel(orderType: Order['orderType']): string {
+  switch (orderType) {
+    case 'MARKET':
+      return 'Market';
+    case 'LIMIT':
+      return 'Limit';
+    case 'SL':
+      return 'SL';
+    case 'SL-M':
+      return 'SL-M';
+  }
+}
+
 export function getOrderDisplayPrices(order: Order) {
   const placedPrice = order.limitPrice ?? order.triggerPrice ?? order.price;
   const actualExecutionPrice =

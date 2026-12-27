@@ -126,7 +126,7 @@ export const OrderSuccessModal: React.FC = () => {
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">
-              {isScheduled ? 'Last Available / Ref Price:' : 'Execution Price:'}
+              {isScheduled ? 'Last Available Price:' : 'Execution Price:'}
             </span>
             <span className="font-mono tabular-nums font-bold text-gray-900 dark:text-white">
               ₹{displayPrice.toFixed(2)}

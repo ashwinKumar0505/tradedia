@@ -72,7 +72,11 @@ export function MobileOrderList({ filteredOrders, cancelLimitOrder, selectStockB
                     </div>
                     <div className="text-right">
                       <div className="text-[10px] text-gray-400 font-sans">
-                        {actualExecutionPrice !== undefined ? 'Execution Price' : 'Order / Ref Price'}
+                        {actualExecutionPrice !== undefined
+                          ? 'Execution Price'
+                          : order.orderType === 'MARKET'
+                            ? 'Market Price'
+                            : 'Order Price'}
                       </div>
                       <div className="font-bold text-gray-900 dark:text-white mt-0.5">
                         ₹{(actualExecutionPrice ?? placedPrice).toFixed(2)}

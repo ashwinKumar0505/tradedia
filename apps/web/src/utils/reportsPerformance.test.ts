@@ -3,6 +3,8 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DailyPnlChart } from '../features/virtual-trading/components/DailyPnlChart';
+import { DesktopOrderTable } from '../features/virtual-trading/components/DesktopOrderTable';
+import { MobileOrderList } from '../features/virtual-trading/components/MobileOrderList';
 import { OrderBookFilters } from '../features/virtual-trading/components/OrderBookFilters';
 import { PastTradesHistory } from '../features/virtual-trading/components/PastTradesHistory';
 import { PastTradesPagination } from '../features/virtual-trading/components/PastTradesPagination';
@@ -475,11 +477,33 @@ test('filterAndSortOrders and OrderBookFilters support status, action, product, 
       onResetFilters: () => {},
     })
   );
-  assert.match(filterBarHtml, /Search symbol or ID/);
+  assert.match(filterBarHtml, /Search symbol or stock/);
   assert.match(filterBarHtml, /All Actions/);
   assert.match(filterBarHtml, /All Products/);
   assert.match(filterBarHtml, /Highest Value/);
   assert.match(filterBarHtml, /Reset filters/);
+
+  const desktopOrderTableHtml = renderToStaticMarkup(
+    React.createElement(DesktopOrderTable, {
+      filteredOrders: SAMPLE_ORDERS,
+      cancelLimitOrder: () => {},
+      selectStockBySymbol: () => {},
+    })
+  );
+  assert.doesNotMatch(desktopOrderTableHtml, /ID:/);
+  assert.doesNotMatch(desktopOrderTableHtml, /Ref ₹/);
+  assert.match(desktopOrderTableHtml, /Market ₹/);
+  assert.match(desktopOrderTableHtml, /Limit ₹/);
+
+  const mobileOrderListHtml = renderToStaticMarkup(
+    React.createElement(MobileOrderList, {
+      filteredOrders: SAMPLE_ORDERS,
+      cancelLimitOrder: () => {},
+      selectStockBySymbol: () => {},
+    })
+  );
+  assert.doesNotMatch(mobileOrderListHtml, /Ref Price/);
+  assert.match(mobileOrderListHtml, /Order Price/);
 
   const orderPageHtml = renderToStaticMarkup(
     React.createElement(PastTradesPagination, {

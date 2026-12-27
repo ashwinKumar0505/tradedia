@@ -12,12 +12,15 @@ import { TrialCancelBeginnerOffer } from '../components/subscription/TrialCancel
 import { TrialExpiredModalView } from '../components/TrialExpiredModal';
 import { Dialog } from '../components/ui/dialog';
 import { canTriggerWelcomeTrial } from '../components/welcomeOfferStorage';
+import { TradingContext } from '../context/TradingContext';
 import { PricingCard } from '../features/pricing/components/PricingCard';
 import { PLAN_CARDS } from '../features/pricing/pricingConfig';
 import { LockedAnalysisPreview } from '../features/screener/components/LockedAnalysisPreview.jsx';
 import { LockedScreenerPreview } from '../features/screener/components/LockedScreenerPreview.jsx';
+import { StudyHubPage } from '../features/study/pages/StudyHubPage';
 import { OrderPriceInputs } from '../features/virtual-trading/components/OrderPriceInputs';
 import { ReportsSegmentUpgradeCard } from '../features/virtual-trading/components/ReportsSegmentUpgradeCard';
+import type { TradingContextType } from '../features/virtual-trading/types/tradingContext';
 import { SUBSCRIPTION_PLANS } from '../lib/subscription';
 import { getPlanPriceView } from './pricing';
 
@@ -328,6 +331,43 @@ test('OrderPriceInputs, ReportsSegmentUpgradeCard, and BlogProductCta surface cl
   );
   assert.ok(blogCtaHtml.includes('Try 7 days for ₹9'));
   assert.ok(blogCtaHtml.includes('href="/pricing"'));
+
+  const loggedInContext = {
+    user: {
+      uid: 'u_adv_1',
+      name: 'Advanced User',
+      email: 'adv@example.com',
+      subscriptionTier: 'advanced',
+    },
+    subscriptionTier: 'advanced',
+  } as unknown as TradingContextType;
+
+  const loggedInBlogCtaHtml = renderToStaticMarkup(
+    React.createElement(
+      TradingContext.Provider,
+      { value: loggedInContext },
+      React.createElement(BlogProductCta, {
+        heading: 'Continue Learning',
+        description: 'Practice safely.',
+        primaryCta: { label: 'Start Paper Trading', href: '/trade', ctaType: 'paper_trading' },
+        sourcePage: '/blog/test',
+      })
+    )
+  );
+  assert.ok(!loggedInBlogCtaHtml.includes('Try 7 days for ₹9'));
+  assert.ok(!loggedInBlogCtaHtml.includes('href="/pricing"'));
+
+  const loggedOutStudyHtml = renderToStaticMarkup(React.createElement(StudyHubPage));
+  assert.ok(loggedOutStudyHtml.includes('Try 7-Day Pro Trial · ₹9'));
+
+  const loggedInStudyHtml = renderToStaticMarkup(
+    React.createElement(
+      TradingContext.Provider,
+      { value: loggedInContext },
+      React.createElement(StudyHubPage)
+    )
+  );
+  assert.ok(!loggedInStudyHtml.includes('Try 7-Day Pro Trial · ₹9'));
 });
 
 test('useRazorpayCheckout always syncs upgraded subscription state even when verify returns idempotentReplay', async () => {

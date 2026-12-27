@@ -1,6 +1,11 @@
 import { Order } from '../../../types/market';
 
-import { formatISTDateTime,getOrderDisplayPrices,getStatusMeta } from '../utils/orderHistory';
+import {
+  formatISTDateTime,
+  getOrderDisplayPrices,
+  getOrderPriceLabel,
+  getStatusMeta,
+} from '../utils/orderHistory';
 
 type Props = { filteredOrders: Order[]; cancelLimitOrder: (id: string) => void; selectStockBySymbol: (symbol: string) => void };
 export function DesktopOrderTable({ filteredOrders, cancelLimitOrder, selectStockBySymbol }: Props) {
@@ -49,9 +54,6 @@ export function DesktopOrderTable({ filteredOrders, cancelLimitOrder, selectStoc
                               Target Session: {order.scheduledForSession}
                             </div>
                           ) : null}
-                          <div className="text-[10px] text-gray-400 font-mono mt-0.5">
-                            ID: {order.id}
-                          </div>
                         </td>
 
                         {/* Instrument */}
@@ -101,8 +103,7 @@ export function DesktopOrderTable({ filteredOrders, cancelLimitOrder, selectStoc
                             {order.quantity} Shares
                           </div>
                           <div className="text-xs text-gray-400">
-                            {order.orderType === 'MARKET' ? 'Ref ' : `${order.orderType} `}₹
-                            {placedPrice.toFixed(2)}
+                            {getOrderPriceLabel(order.orderType)} ₹{placedPrice.toFixed(2)}
                           </div>
                         </td>
 

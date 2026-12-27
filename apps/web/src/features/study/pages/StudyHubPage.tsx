@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, GraduationCap, Layers, Sparkles } from 'lucide-react';
 import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
+import { useOptionalTrading } from '../../../context/TradingContext';
 import { AppLink } from '../../../lib/navigation';
 import { DEFAULT_TRIAL_DURATION_DAYS, DEFAULT_TRIAL_UPFRONT_INR } from '../../../lib/subscription';
 import { formatINR } from '../../../utils/pricing';
@@ -21,6 +22,8 @@ import type { StudyTrack } from '../types';
 type TrackFilter = 'all' | StudyTrack;
 
 export const StudyHubPage: React.FC = () => {
+  const trading = useOptionalTrading();
+  const isLoggedIn = Boolean(trading?.user);
   const [selectedTrack, setSelectedTrack] = useState<TrackFilter>('all');
   const visibleTracks = selectedTrack === 'all' ? STUDY_TRACK_ORDER : [selectedTrack];
   const trendingBook = STUDY_BOOKS_CATALOG.find((book) => book.badge === 'Trending');
@@ -163,13 +166,15 @@ export const StudyHubPage: React.FC = () => {
               >
                 <span>Chart Pattern Library</span>
               </AppLink>
-              <AppLink
-                href="/pricing"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-400/15 px-4 py-2.5 text-xs font-extrabold text-amber-800 hover:bg-amber-400/25 dark:border-amber-400/35 dark:bg-amber-400/15 dark:text-amber-300 dark:hover:bg-amber-400/25"
-              >
-                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{`Try ${DEFAULT_TRIAL_DURATION_DAYS}-Day Pro Trial · ${formatINR(DEFAULT_TRIAL_UPFRONT_INR)}`}</span>
-              </AppLink>
+              {!isLoggedIn && (
+                <AppLink
+                  href="/pricing"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-400/15 px-4 py-2.5 text-xs font-extrabold text-amber-800 hover:bg-amber-400/25 dark:border-amber-400/35 dark:bg-amber-400/15 dark:text-amber-300 dark:hover:bg-amber-400/25"
+                >
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{`Try ${DEFAULT_TRIAL_DURATION_DAYS}-Day Pro Trial · ${formatINR(DEFAULT_TRIAL_UPFRONT_INR)}`}</span>
+                </AppLink>
+              )}
             </div>
           </div>
         </section>

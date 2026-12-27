@@ -44,10 +44,10 @@ export const OrderBookFilters: React.FC<OrderBookFiltersProps> = ({
       <Search className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <input
         type="text"
-        aria-label="Search orders by symbol, stock, or order ID"
+        aria-label="Search orders by symbol or stock"
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}
-        placeholder="Search symbol or ID…"
+        placeholder="Search symbol or stock…"
         className="w-36 sm:w-44 bg-transparent text-gray-900 dark:text-white outline-none placeholder:text-gray-400"
       />
     </label>

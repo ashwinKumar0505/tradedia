@@ -29,7 +29,7 @@ import { portfolioQuoteSymbols } from '../utils/portfolioQuotes';
 
 
 export const MAX_WALLET_LIMIT = 5000000;
-const TradingContext = createContext<TradingContextType | undefined>(undefined);
+export const TradingContext = createContext<TradingContextType | undefined>(undefined);
 
 export const TradingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const state = useTradingState();
