@@ -6,9 +6,11 @@ import {
   GraduationCap,
   PlayCircle,
 } from 'lucide-react';
+import { PRODUCT_VIDEOS } from '../../data/productVideos';
 import { trackProductNavigation } from '../../lib/analytics';
 import { AppLink } from '../../lib/navigation';
 import { ErrorBoundary } from '../common/ErrorBoundary';
+import { ProductVideoModalButton } from '../common/ProductVideoModalButton';
 import { FloatingIllustration } from '../FloatingIllustration';
 
 const LandingChallengePreview = lazy(() =>
@@ -122,6 +124,10 @@ return (
                   <GraduationCap className="w-4 h-4 text-[#00D09C]" />
                   <span>Play Guess the Chart →</span>
                 </AppLink>
+                <ProductVideoModalButton
+                  video={PRODUCT_VIDEOS.chartPatterns}
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm text-[#15241D] dark:text-white bg-[#F3F6F4] dark:bg-[#111C17] border border-[#CFDCD5] dark:border-[#20332A] hover:border-[#00B386] dark:hover:border-[#00D09C] transition-colors cursor-pointer"
+                />
                 <AppLink
                   href="/chart-patterns-pdf"
                   onClick={() =>

@@ -1,7 +1,10 @@
 import React from 'react';
 import { ChartCandlestick } from 'lucide-react';
 import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
+import { EducationalDisclaimer } from '../../../components/common/EducationalDisclaimer';
+import { ProductVideoSection } from '../../../components/common/ProductVideoSection';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
+import { PRODUCT_VIDEOS } from '../../../data/productVideos';
 import { FeatureHero } from '../components/FeatureHero';
 import {
   FeatureCardsSection,
@@ -11,7 +14,6 @@ import {
   FeatureStepsSection,
   FeatureWhatIsSection,
 } from '../components/FeatureSharedSections';
-import { PaperTradingFirstTradeDemo } from '../components/PaperTradingFirstTradeDemo';
 import { PaperTradingPreview } from '../components/PaperTradingPreview';
 import { PAPER_TRADING_CONTENT } from '../data/paperTradingContent';
 
@@ -42,8 +44,11 @@ export const PaperTradingLandingPage: React.FC = () => (
         subtitle={PAPER_TRADING_CONTENT.stepsSubtitle}
         steps={PAPER_TRADING_CONTENT.steps}
       />
-      <PaperTradingFirstTradeDemo />
+      <ProductVideoSection video={PRODUCT_VIDEOS.paperTrading} />
       <PaperTradingPreview />
+      <div className="max-w-[1880px] mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+        <EducationalDisclaimer variant="paper-trading" />
+      </div>
       <FeatureCardsSection
         id="paper-trading-audience"
         title={PAPER_TRADING_CONTENT.audienceTitle}

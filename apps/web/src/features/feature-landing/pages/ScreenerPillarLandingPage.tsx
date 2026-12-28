@@ -2,7 +2,9 @@ import React from 'react';
 import { Search, TrendingUp, Zap } from 'lucide-react';
 import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
 import { EducationalDisclaimer, type EducationalDisclaimerVariant } from '../../../components/common/EducationalDisclaimer';
+import { ProductVideoSection } from '../../../components/common/ProductVideoSection';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
+import { PRODUCT_VIDEOS } from '../../../data/productVideos';
 import { FeatureHero } from '../components/FeatureHero';
 import {
   FeatureCardsSection,
@@ -74,6 +76,10 @@ export const ScreenerPillarLandingPage: React.FC<ScreenerPillarLandingPageProps>
           steps={content.steps}
         />
         <ScreenerPillarWalkthrough kind={kind} />
+        <ProductVideoSection
+          video={PRODUCT_VIDEOS.stockScreener}
+          headingId={`${kind}-video-heading`}
+        />
         <div className="max-w-[1880px] mx-auto px-4 sm:px-6 lg:px-8 pb-4">
           <EducationalDisclaimer variant={disclaimerVariant} />
         </div>

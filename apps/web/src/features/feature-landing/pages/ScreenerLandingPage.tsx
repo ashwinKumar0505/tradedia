@@ -2,8 +2,10 @@ import React from 'react';
 import { ArrowRight, Radar, Search, TrendingUp, Zap } from 'lucide-react';
 import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
 import { EducationalDisclaimer } from '../../../components/common/EducationalDisclaimer';
+import { ProductVideoSection } from '../../../components/common/ProductVideoSection';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
 import { LandingScreenerStrategyCard } from '../../../components/landing/LandingScreenerStrategyCard';
+import { PRODUCT_VIDEOS } from '../../../data/productVideos';
 import { AppLink } from '../../../lib/navigation';
 import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import { sectionHeading, textMuted } from '../../pricing/pricingStyles';
@@ -122,6 +124,8 @@ export const ScreenerLandingPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <ProductVideoSection video={PRODUCT_VIDEOS.stockScreener} />
 
       <FeatureStepsSection
         title={SCREENER_LANDING_CONTENT.stepsTitle}

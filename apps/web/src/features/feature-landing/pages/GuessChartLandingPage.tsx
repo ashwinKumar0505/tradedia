@@ -2,7 +2,9 @@ import React, { lazy, Suspense } from 'react';
 import { BookOpen, GraduationCap } from 'lucide-react';
 import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
 import { ErrorBoundary } from '../../../components/common/ErrorBoundary';
+import { ProductVideoSection } from '../../../components/common/ProductVideoSection';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
+import { PRODUCT_VIDEOS } from '../../../data/productVideos';
 import { trackProductNavigation } from '../../../lib/analytics';
 import { AppLink } from '../../../lib/navigation';
 import { accentText, sectionHeading, textMuted } from '../../pricing/pricingStyles';
@@ -83,6 +85,8 @@ export const GuessChartLandingPage: React.FC = () => (
           </ErrorBoundary>
         </div>
       </section>
+
+      <ProductVideoSection video={PRODUCT_VIDEOS.chartPatterns} />
 
       <FeatureStepsSection
         title={GUESS_CHART_CONTENT.stepsTitle}

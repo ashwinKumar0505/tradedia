@@ -6,6 +6,7 @@ import { trackProductNavigation } from '../../../lib/analytics';
 import { AppLink } from '../../../lib/navigation';
 import { btnPrimary, btnSecondary, sectionHeading, surface, textMuted, textStrong } from '../../pricing/pricingStyles';
 import { HELP_ARTICLES } from '../data';
+import { HelpVideoGuidesSection } from '../components/HelpVideoGuidesSection';
 import type { HelpArticle, HelpArticleSlug } from '../types';
 
 const cardSurface = `rounded-2xl ${surface} shadow-xs`;
@@ -126,6 +127,8 @@ export const HelpCenterHubPage: React.FC = () => (
           </AppLink>
         </div>
       </header>
+
+      <HelpVideoGuidesSection />
 
       {HELP_SECTIONS.map((section) => {
         const items = section.slugs

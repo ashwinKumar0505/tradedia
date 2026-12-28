@@ -11,6 +11,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { AuthGateIllustration } from './auth/AuthGateIllustration';
+import { ProductVideoModalButton } from './common/ProductVideoModalButton';
+import { PRODUCT_VIDEOS } from '../data/productVideos';
 
 interface AuthGatePlaceholderProps {
   feature?: 'screener' | 'trade' | 'quiz' | 'profile';
@@ -46,6 +48,14 @@ const FEATURE_COPY = {
 export const AuthGatePlaceholder: React.FC<AuthGatePlaceholderProps> = ({ feature = 'screener' }) => {
   const { openAuthModal } = useTrading();
   const copy = FEATURE_COPY[feature] || FEATURE_COPY.screener;
+  const featureVideo =
+    feature === 'trade'
+      ? PRODUCT_VIDEOS.paperTrading
+      : feature === 'screener'
+        ? PRODUCT_VIDEOS.stockScreener
+        : feature === 'quiz'
+          ? PRODUCT_VIDEOS.chartPatterns
+          : null;
 
   return (
     <div className="min-h-[calc(100dvh-var(--workspace-header-height,65px))] w-full bg-[#F3F6F4] dark:bg-[#0B1310] text-[#15241D] dark:text-[#E9F2EE] flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
@@ -121,6 +131,14 @@ export const AuthGatePlaceholder: React.FC<AuthGatePlaceholderProps> = ({ featur
             >
               Sign In to Existing Account
             </button>
+
+            {featureVideo && (
+              <ProductVideoModalButton
+                video={featureVideo}
+                label={`Watch ${featureVideo.durationLabel} Walkthrough`}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border border-[#00B386]/40 dark:border-[#00D09C]/35 bg-[#00D09C]/10 hover:bg-[#00D09C]/15 text-[#008F6B] dark:text-[#00D09C] font-extrabold text-sm transition-colors cursor-pointer"
+              />
+            )}
           </div>
 
           {/* Open-Access Learn Link */}

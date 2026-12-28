@@ -7,10 +7,12 @@ import {
   TrendingUp,
   Zap,
 } from 'lucide-react';
+import { PRODUCT_VIDEOS } from '../../data/productVideos';
 import { trackProductNavigation } from '../../lib/analytics';
 import { AppLink } from '../../lib/navigation';
 import { isSebiRegisteredMode } from '../../lib/sebiCompliance';
 import { EducationalDisclaimer } from '../common/EducationalDisclaimer';
+import { ProductVideoModalButton } from '../common/ProductVideoModalButton';
 import { FloatingIllustration } from '../FloatingIllustration';
 import type { LandingModel } from './useLandingPage';
 import { LandingScreenerStrategyCard } from './LandingScreenerStrategyCard';
@@ -112,6 +114,10 @@ export function LandingScreener({}: Props) {
                 <Search className="w-4 h-4 text-[#00B386] dark:text-[#00D09C]" />
                 <span>Analyse Any Stock</span>
               </AppLink>
+              <ProductVideoModalButton
+                video={PRODUCT_VIDEOS.stockScreener}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border border-[#CFDCD5] dark:border-[#20332A] bg-white dark:bg-[#111C17] hover:border-[#00D09C] text-xs sm:text-sm font-bold text-[#15241D] dark:text-white transition-colors cursor-pointer"
+              />
               <AppLink
                 href="/stock-screener"
                 onClick={() =>

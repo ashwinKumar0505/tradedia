@@ -95,7 +95,7 @@ test('new Help Center, Screener Pillars, Interactive Demo, and Profit Calculator
     {
       name: '/paper-trading-india',
       html: renderToStaticMarkup(React.createElement(PaperTradingLandingPage)),
-      expectedText: 'Try Paper Trading in India — For Free',
+      expectedText: 'Watch How Paper Trading Works on Tradedia',
       expectedDisclaimerVariant: 'paper-trading',
     },
     {

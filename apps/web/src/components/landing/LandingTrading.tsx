@@ -6,8 +6,10 @@ ShieldCheck,
 Wallet,
 Zap
 } from 'lucide-react';
+import { PRODUCT_VIDEOS } from '../../data/productVideos';
 import { trackProductNavigation } from '../../lib/analytics';
 import { AppLink } from '../../lib/navigation';
+import { ProductVideoModalButton } from '../common/ProductVideoModalButton';
 import { FloatingIllustration } from '../FloatingIllustration';
 import type { LandingModel } from './useLandingPage';
 type Props = Pick<LandingModel, 'stocks' | 'handleGetStarted'>;
@@ -118,6 +120,10 @@ return (
                   <span>Learn More</span>
                   <ArrowRight className="w-4 h-4 text-[#00B386] dark:text-[#00D09C]" />
                 </AppLink>
+                <ProductVideoModalButton
+                  video={PRODUCT_VIDEOS.paperTrading}
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm text-[#15241D] dark:text-white bg-[#F3F6F4] dark:bg-[#111C17] border border-[#CFDCD5] dark:border-[#20332A] hover:border-[#00B386] dark:hover:border-[#00D09C] transition-colors cursor-pointer"
+                />
                 <span className="text-xs text-[#5B7066] dark:text-[#9AB0A5]">
                   Live NSE benchmark quotes · 100% risk-free simulation
                 </span>
