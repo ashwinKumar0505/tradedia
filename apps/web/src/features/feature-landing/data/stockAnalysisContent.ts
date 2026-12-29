@@ -1,4 +1,5 @@
 import type { FeatureLandingContent } from '../types';
+import { AI_CONFIDENCE_METHODOLOGY } from './aiConfidenceMethodology';
 
 export const STOCK_ANALYSIS_CONTENT: FeatureLandingContent = {
   route: '/stock-technical-analysis',
@@ -7,15 +8,15 @@ export const STOCK_ANALYSIS_CONTENT: FeatureLandingContent = {
   heroTitleStart: 'Stock Technical Analysis',
   heroTitleAccent: 'with Transparent Backtests',
   heroDescription:
-    'Learn how to read weighted technical indicators, support and resistance zones, company financials, and 2-year historical strategy backtests on NSE equities — with clear methodology, sample-size warnings, and plain-English explanations.',
+    'Learn how Tradedia’s AI Confidence Score (0–100), weighted technical indicators, support and resistance zones, company financials, and 2-year historical strategy backtests work on NSE equities — with transparent scoring math, sample-size warnings, and plain-English explanations.',
   heroBullets: [
-    'Technical Setup Score (0–100) backed by transparent EMA, RSI, MACD, ADX & volume weights',
+    'AI Confidence Score (0–100, capped at 95) backed by transparent EMA, RSI, MACD, ADX, volume, strategy & pattern weights',
     'Simple Mode included free (3/day) · Financials & levels on Beginner (15/day)',
     'Advanced Mode unlocks unlimited analyses, pattern detection & 2-year stock backtests',
   ],
   illustration: {
     src: '/images/landing/stock-analysis.webp',
-    alt: 'Tradedia Stock Technical Analysis illustration showing sample candlestick chart with support and resistance, RSI and MACD subplots, Technical Setup Score 84/100, and historical study curve with Past does not equal Future note',
+    alt: 'Tradedia Stock Technical Analysis illustration showing sample candlestick chart with support and resistance, RSI and MACD subplots, AI Score 84/100, and historical study curve with Past does not equal Future note',
     glowVariant: 'indigo-emerald',
   },
   primaryCta: {
@@ -30,18 +31,18 @@ export const STOCK_ANALYSIS_CONTENT: FeatureLandingContent = {
   },
   whatIsTitle: 'How to Read Technical Analysis & Backtested Setups Properly',
   whatIsParagraphs: [
-    'Most retail portals dump a green “Strong Buy” meter without explaining which indicators drove the label or whether those rules ever worked historically on that stock. Tradedia’s Stock Analysis module breaks every NIFTY 500 symbol into clear, inspectable layers: trend structure, momentum oscillators, volume behavior, support/resistance zones, and financial fundamentals.',
-    'In Advanced Mode, you can also review a 2-year historical rule backtest showing how many historical setups occurred on the stock, win rate, target precision, and whether the sample size is too small to draw conclusions.',
+    'Most retail portals dump a green “Strong Buy” meter without explaining which indicators drove the label or whether those rules ever worked historically on that stock. Tradedia’s Stock Analysis module breaks every NIFTY 500 symbol into an inspectable 0–100 AI Confidence Score (Technical Setup Score) built from four weighted layers: EMA trend structure, momentum and volume/VWAP, deterministic strategy triggers, and candlestick or chart patterns — minus bearish pattern penalties.',
+    'Alongside the score, you can inspect support and resistance zones, yearly and quarterly company financials, and — in Advanced Mode — a 2-year historical rule backtest showing total historical setups on the stock, win rate, target precision, and whether the sample size is too small to draw conclusions.',
   ],
   featuresTitle: 'Inside Tradedia’s Stock Technical Analysis Output',
   featuresSubtitle:
-    'Built to teach how quantitative technical indicators and historical studies work together — including their blind spots.',
+    'Built to teach how quantitative technical indicators, AI Confidence scoring, and historical studies work together — including their blind spots.',
   features: [
     {
-      title: 'Weighted Technical Setup Score (0–100)',
-      badge: 'Explainable Math',
+      title: 'AI Confidence Score (0–100, Capped at 95)',
+      badge: 'Explainable Formula',
       description:
-        'Each indicator (EMA 20/50/200 trend, RSI 14, MACD, ADX, Bollinger Bands, and relative volume) displays its exact reading and plain-English interpretation rather than hiding inside a black box.',
+        'Combines EMA 20/50/200 trend (25 pts), RSI/MACD/ADX/VWAP & volume (25 pts), rule-based strategies (32 pts), and chart patterns (18 pts) minus bearish penalties — every reading and weight is shown openly.',
     },
     {
       title: 'Support, Resistance & Company Financials',
@@ -56,14 +57,15 @@ export const STOCK_ANALYSIS_CONTENT: FeatureLandingContent = {
         'Inspect historical signal count, target hit rate, net average return per setup, and explicit low-sample warnings so you learn to evaluate statistical evidence critically.',
     },
   ],
+  aiConfidenceMethodology: AI_CONFIDENCE_METHODOLOGY,
   stepsTitle: 'A Responsible 3-Step Stock Analysis Checklist',
   stepsSubtitle: 'Turn raw indicator numbers into an objective educational study.',
   steps: [
     {
       step: '01',
-      title: 'Read the Trend & Indicator Agreement',
+      title: 'Inspect the AI Confidence Score & Trend Drivers',
       description:
-        'Start by checking whether price is above EMA 50/200 and whether momentum (RSI/MACD) supports or diverges from recent highs.',
+        'Check how the 0–100 AI Confidence Score was earned — verify whether price is above EMA 50/200 and whether RSI, MACD, ADX, and volume genuinely confirm or if bearish penalties are dragging the score down.',
     },
     {
       step: '02',
@@ -128,8 +130,16 @@ export const STOCK_ANALYSIS_CONTENT: FeatureLandingContent = {
   faqsTitle: 'Stock Technical Analysis India — FAQs',
   faqs: [
     {
+      q: 'How is Tradedia’s AI Confidence Score (0–100) measured?',
+      a: 'It is a deterministic rule-based score summed across four weighted pillars on completed daily NSE candles: EMA 20/50/200 trend alignment (up to 25 pts), Momentum, ADX & 20-day VWAP/Volume (up to 25 pts: RSI 7, MACD 6.5, ADX 6, VWAP/Volume 5.5), 9 deterministic swing strategies (up to 32 pts), and bullish candlestick/chart patterns (up to 18 pts). Each detected bearish pattern deducts 8.5 points, and the final score is clipped to 0–95.',
+    },
+    {
+      q: 'Why is the AI Confidence Score capped at 95/100, and does 85 mean an 85% chance of profit?',
+      a: 'No. The AI Confidence Score measures multi-factor technical condition alignment, not a calibrated win probability. It is deliberately capped at 95/100 because no combination of technical indicators can guarantee future price direction.',
+    },
+    {
       q: 'Is Tradedia Stock Analysis giving me a “buy today” or target-price recommendation?',
-      a: 'No. Tradedia is strictly an educational technical analysis platform and is not SEBI-registered. Technical Setup Scores, levels, and backtests illustrate rule-based historical chart structure only.',
+      a: 'No. Tradedia is strictly an educational technical analysis platform and is not SEBI-registered. AI Confidence Scores, technical levels, and backtests illustrate rule-based historical chart structure only.',
     },
     {
       q: 'Which plans include the 2-year historical strategy backtest?',
@@ -183,6 +193,6 @@ export const STOCK_ANALYSIS_CONTENT: FeatureLandingContent = {
     description:
       'Run 3 free NIFTY 500 stock analyses per day in your browser, or study our interactive 21-pattern library first.',
     disclaimer:
-      'Not SEBI Registered · Educational Purpose Only: Technical scores, indicators, and 2-year backtests are for educational research only and cannot predict future stock performance.',
+      'Not SEBI Registered · Educational Purpose Only: AI Confidence Scores, technical indicators, and 2-year backtests are for educational research only and cannot predict future stock performance.',
   },
 };

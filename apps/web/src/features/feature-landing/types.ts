@@ -32,6 +32,40 @@ export interface RelatedLinkItem {
   ctaLabel: string;
 }
 
+export interface ScoringPillarItem {
+  id: string;
+  title: string;
+  maxPoints: number;
+  weightLabel: string;
+  summary: string;
+  criteria: readonly string[];
+}
+
+export interface ScoreBandItem {
+  range: string;
+  label: string;
+  tone: 'high' | 'good' | 'fair' | 'low';
+  meaning: string;
+}
+
+export interface AiConfidenceMethodologyContent {
+  id: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  formulaLabel: string;
+  formulaExpression: string;
+  formulaNote: string;
+  pillars: readonly ScoringPillarItem[];
+  penaltyTitle: string;
+  penaltyBadge: string;
+  penaltyPoints: readonly string[];
+  bandsTitle: string;
+  bands: readonly ScoreBandItem[];
+  boundaryTitle: string;
+  boundaryText: string;
+}
+
 export interface FeatureLandingContent {
   route: FeatureLandingRoute;
   breadcrumbLabel: string;
@@ -60,6 +94,7 @@ export interface FeatureLandingContent {
   featuresTitle: string;
   featuresSubtitle: string;
   features: readonly FeatureCardItem[];
+  aiConfidenceMethodology?: AiConfidenceMethodologyContent;
   stepsTitle: string;
   stepsSubtitle: string;
   steps: readonly FeatureStepItem[];

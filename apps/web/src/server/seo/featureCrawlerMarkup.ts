@@ -12,6 +12,23 @@ export function renderFeatureLandingBody(
         `<li><h3>${escapeHtml(f.title)}</h3><p>${escapeHtml(f.description)}</p></li>`
     )
     .join('');
+  const methodologyHtml = content.aiConfidenceMethodology
+    ? `<section><h2>${escapeHtml(content.aiConfidenceMethodology.title)}</h2><p>${escapeHtml(content.aiConfidenceMethodology.subtitle)}</p><p><strong>${escapeHtml(content.aiConfidenceMethodology.formulaLabel)}:</strong> ${escapeHtml(content.aiConfidenceMethodology.formulaExpression)}</p><ul>${content.aiConfidenceMethodology.pillars
+        .map(
+          (p) =>
+            `<li><h3>${escapeHtml(p.title)} (${escapeHtml(p.weightLabel)})</h3><p>${escapeHtml(p.summary)}</p><ul>${p.criteria
+              .map((c) => `<li>${escapeHtml(c)}</li>`)
+              .join('')}</ul></li>`
+        )
+        .join('')}</ul><h3>${escapeHtml(content.aiConfidenceMethodology.penaltyTitle)}</h3><ul>${content.aiConfidenceMethodology.penaltyPoints
+        .map((pt) => `<li>${escapeHtml(pt)}</li>`)
+        .join('')}</ul><h3>${escapeHtml(content.aiConfidenceMethodology.bandsTitle)}</h3><ul>${content.aiConfidenceMethodology.bands
+        .map(
+          (b) =>
+            `<li><strong>${escapeHtml(b.range)} (${escapeHtml(b.label)}):</strong> ${escapeHtml(b.meaning)}</li>`
+        )
+        .join('')}</ul><p><strong>${escapeHtml(content.aiConfidenceMethodology.boundaryTitle)}:</strong> ${escapeHtml(content.aiConfidenceMethodology.boundaryText)}</p></section>`
+    : '';
   const steps = content.steps
     .map(
       (s) =>
@@ -57,6 +74,7 @@ export function renderFeatureLandingBody(
     `<section><p>${escapeHtml(content.eyebrow)}</p><h1>${escapeHtml(content.heroTitleStart)} ${escapeHtml(content.heroTitleAccent)}</h1><p>${escapeHtml(content.heroDescription)}</p><ul>${bullets}</ul><p><a href="${escapeHtml(content.primaryCta.href)}">${escapeHtml(content.primaryCta.label)}</a> · <a href="${escapeHtml(content.secondaryCta.href)}">${escapeHtml(content.secondaryCta.label)}</a></p></section>`,
     `<section><h2>${escapeHtml(content.whatIsTitle)}</h2>${whatIs}</section>`,
     `<section><h2>${escapeHtml(content.featuresTitle)}</h2><p>${escapeHtml(content.featuresSubtitle)}</p><ul>${features}</ul></section>`,
+    methodologyHtml,
     `<section><h2>${escapeHtml(content.stepsTitle)}</h2><p>${escapeHtml(content.stepsSubtitle)}</p><ol>${steps}</ol></section>`,
     `<section><h2>${escapeHtml(content.audienceTitle)}</h2><p>${escapeHtml(content.audienceSubtitle)}</p><ul>${audience}</ul></section>`,
     insightsHtml,

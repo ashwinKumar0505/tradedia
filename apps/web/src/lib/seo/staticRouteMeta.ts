@@ -45,12 +45,12 @@ export const FEATURE_LANDING_META: Record<
   },
   '/stock-technical-analysis': {
     label: 'Stock Technical Analysis',
-    title: `Stock Technical Analysis India – Indicators & Backtests | ${BRAND_NAME}`,
+    title: `Stock Technical Analysis India – AI Confidence & Backtests | ${BRAND_NAME}`,
     description:
-      'Understand NSE stock technical analysis with weighted EMA, RSI, MACD, ADX indicators, support/resistance zones, and transparent 2-year historical studies.',
+      'Understand NSE stock technical analysis, how the 0–100 AI Confidence Score is measured from EMA, RSI, MACD, ADX, strategies & patterns, and 2-year backtests.',
     keywords:
-      'stock technical analysis India, NSE stock analysis, historical chart pattern analysis, NSE stock backtesting, technical setup score, Tradedia',
-    ogImageAlt: `${BRAND_NAME} Stock Technical Analysis and historical study methodology`,
+      'stock technical analysis India, AI confidence score stock analysis, NSE stock analysis, historical chart pattern analysis, NSE stock backtesting, technical setup score, Tradedia',
+    ogImageAlt: `${BRAND_NAME} Stock Technical Analysis, AI Confidence Score, and historical study methodology`,
   },
   '/guess-the-chart': {
     label: 'Guess the Chart Quiz',

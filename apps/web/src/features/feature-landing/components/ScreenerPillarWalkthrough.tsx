@@ -185,25 +185,30 @@ export const ScreenerPillarWalkthrough: React.FC<ScreenerPillarWalkthroughProps>
       <div className="max-w-[1880px] mx-auto space-y-6 text-left">
         <div className="max-w-3xl space-y-2">
           <h2 id="analysis-walkthrough-heading" className={sectionHeading}>
-            Annotated Educational Output: Technical Setup Score &amp; Historical Study
+            Annotated Educational Output: AI Confidence Score &amp; Historical Study
           </h2>
           <p className={`text-sm sm:text-base leading-relaxed ${textMuted}`}>
-            See how a fictional NIFTY 500 study (`APEXIND`) explains indicator weights alongside transparent
-            2-year historical rule metrics and sample-size warnings.
+            See how a fictional NIFTY 500 study (APEXIND) sums its 0–100 AI Confidence Score from weighted
+            indicators, strategies, and patterns alongside transparent 2-year historical rule metrics.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 rounded-3xl border border-[#1D3A2D] bg-[#0C1D16] text-white p-6">
           <div className="lg:col-span-7 space-y-3">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#00D09C]">
-              1. Weighted Technical Indicator Breakdown (Sample · APEXIND)
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#00D09C]">
+                1. AI Confidence Score &amp; Indicator Breakdown (Sample · APEXIND)
+              </p>
+              <span className="rounded-full bg-[#00D09C]/15 border border-[#00D09C]/40 px-2.5 py-0.5 text-xs font-extrabold text-[#00D09C]">
+                AI Confidence: 84/100 · High
+              </span>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               {[
-                { name: 'EMA Trend (20/50/200)', value: 'Aligned Bullish', note: 'Close above rising 20 & 50 EMA' },
-                { name: 'RSI (14)', value: '62.4 · Constructive', note: 'Momentum positive, not extreme' },
-                { name: 'MACD (12, 26, 9)', value: '+4.8 · Above Signal', note: 'Expanding histogram after base' },
-                { name: 'ADX (14) & Volume', value: '24.8 · 1.7× Vol', note: 'Trend strength developing cleanly' },
+                { name: 'EMA Trend (20/50/200)', value: '25 / 25 pts', note: 'Golden stack: Close > EMA 20 > EMA 50 > EMA 200' },
+                { name: 'RSI (14) & MACD', value: '13.5 / 13.5 pts', note: 'RSI 62.4 (7.0) · Rising positive MACD hist (6.5)' },
+                { name: 'ADX (14) & 20D VWAP', value: '11.5 / 11.5 pts', note: 'ADX 24.8 +DI lead (6.0) · 1.7× Vol > VWAP (5.5)' },
+                { name: 'Strategies & Patterns', value: '34 / 50 pts', note: '3 swing rules (23.5) + Confirmed pattern (10.5) · 0 penalties' },
               ].map((row) => (
                 <div key={row.name} className="rounded-xl bg-[#11241C] border border-[#1D3A2D] p-3.5 space-y-1">
                   <div className="flex items-center justify-between gap-2">
@@ -214,6 +219,9 @@ export const ScreenerPillarWalkthrough: React.FC<ScreenerPillarWalkthroughProps>
                 </div>
               ))}
             </div>
+            <p className="text-[11px] text-[#9AB0A5]">
+              Sample sum: 25 (Trend) + 25 (Momentum/ADX/VWAP) + 23.5 (Strategies) + 10.5 (Bullish Pattern) − 0 (Bearish Penalties) = <strong className="text-white">84/100</strong>.
+            </p>
           </div>
 
           <div className="lg:col-span-5 rounded-2xl bg-[#091510] border border-[#1D3A2D] p-5 space-y-3">

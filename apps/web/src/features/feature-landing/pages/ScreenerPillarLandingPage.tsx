@@ -5,6 +5,7 @@ import { EducationalDisclaimer, type EducationalDisclaimerVariant } from '../../
 import { ProductVideoSection } from '../../../components/common/ProductVideoSection';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
 import { PRODUCT_VIDEOS } from '../../../data/productVideos';
+import { AiConfidenceMethodologySection } from '../components/AiConfidenceMethodologySection';
 import { FeatureHero } from '../components/FeatureHero';
 import {
   FeatureCardsSection,
@@ -75,6 +76,9 @@ export const ScreenerPillarLandingPage: React.FC<ScreenerPillarLandingPageProps>
           subtitle={content.featuresSubtitle}
           items={content.features}
         />
+        {content.aiConfidenceMethodology && (
+          <AiConfidenceMethodologySection methodology={content.aiConfidenceMethodology} />
+        )}
         <FeatureStepsSection
           title={content.stepsTitle}
           subtitle={content.stepsSubtitle}

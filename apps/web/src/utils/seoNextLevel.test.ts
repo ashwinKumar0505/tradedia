@@ -113,7 +113,7 @@ test('new Help Center, Screener Pillars, Interactive Demo, and Profit Calculator
     {
       name: '/stock-technical-analysis',
       html: renderToStaticMarkup(React.createElement(ScreenerPillarLandingPage, { kind: 'analysis' })),
-      expectedText: 'Stock Technical Analysis',
+      expectedText: 'How the AI Confidence Score (0–100) Is Measured',
       expectedDisclaimerVariant: 'stock-analysis',
     },
     {
@@ -191,6 +191,16 @@ test('Express serves SSR HTML, exact canonicals, JSON-LD, and 404s for all new p
     );
     assert.ok(res.body.includes('"@type":"BreadcrumbList"'), `Missing BreadcrumbList JSON-LD on ${route}`);
     assert.ok(res.body.includes('<h1>'), `Missing crawler H1 on ${route}`);
+    if (route === '/stock-technical-analysis') {
+      assert.ok(
+        res.body.includes('How the AI Confidence Score (0–100) Is Measured'),
+        'SSR HTML for /stock-technical-analysis must include AI Confidence Score methodology'
+      );
+      assert.ok(
+        res.body.includes('Up to 25 pts') && res.body.includes('Up to 32 pts'),
+        'SSR HTML for /stock-technical-analysis must include scoring pillar weights'
+      );
+    }
     assert.equal(sanitizePagePath(route), route, `GA4 sanitizer must allow ${route}`);
     assert.ok(getSanitizedPageTitle(route).includes('Tradedia'), `GA4 title must include Tradedia for ${route}`);
   }
