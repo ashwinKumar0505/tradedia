@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { CheckoutOrderSummary } from '../components/checkout/CheckoutOrderSummary';
+import { ProfileSubscriptionCard } from '../components/profile/ProfileSubscriptionCard';
 import { ProfileWalletCard } from '../components/profile/ProfileWalletCard';
 import { INITIAL_STOCKS } from '../data/mockStocks';
 import { SUBSCRIPTION_PLANS, normalizeUsageQuota } from '../lib/subscription';
-import type { Holding, IntradayPosition, Stock } from '../types/market';
+import type { Holding, IntradayPosition, Stock, UserProfile } from '../types/market';
 import {
   computeProfileWalletMetrics,
   getSubscriptionStatusDisplay,
@@ -168,4 +170,63 @@ test('ProfileWalletCard shows Reset Portfolio & Cash button only for Beginner an
     })
   );
   assert.equal(advancedHtml.includes('Reset Portfolio &amp; Cash (₹50,00,000)'), true);
+});
+
+test('ProfileSubscriptionCard offers Switch to Beginner alongside Renew Subscription for cancelled Advanced plans', () => {
+  const cancelledAdvancedUser: UserProfile = {
+    uid: 'u_adv_cancelled',
+    name: 'Trader',
+    email: 'trader@example.com',
+    authProvider: 'email',
+    initialCash: 5000000,
+    createdAt: Date.UTC(2026, 0, 1),
+    subscriptionTier: 'advanced',
+    subscriptionBillingCycle: 'monthly',
+    subscriptionStatus: 'cancelled',
+    subscriptionExpiresAt: Date.UTC(2027, 0, 15),
+  };
+
+  const cardHtml = renderToStaticMarkup(
+    React.createElement(ProfileSubscriptionCard, {
+      user: cancelledAdvancedUser,
+      subscriptionTier: 'advanced',
+      planConfig: SUBSCRIPTION_PLANS.advanced,
+      onUpgradeOrRenew: () => {},
+      onOpenCancelModal: () => {},
+      onOpenBillingHistory: () => {},
+    })
+  );
+
+  assert.equal(cardHtml.includes('Renew Subscription'), true);
+  assert.equal(cardHtml.includes('Switch to Beginner (₹249/mo)'), true);
+});
+
+test('CheckoutOrderSummary shows Beginner and Advanced package options when plan switching is enabled', () => {
+  const summaryHtml = renderToStaticMarkup(
+    React.createElement(CheckoutOrderSummary, {
+      plan: SUBSCRIPTION_PLANS.advanced,
+      billingCycle: 'monthly',
+      setBillingCycle: () => {},
+      isTrialMode: false,
+      setIsTrialMode: () => {},
+      trialEligible: false,
+      canSwitchPlan: true,
+      onSelectTier: () => {},
+      trialDays: 7,
+      trialEndsAt: Date.UTC(2027, 0, 10),
+      amountINR: 599,
+      upgradeQuote: {
+        payableINR: 599,
+        fullPriceINR: 599,
+        creditAppliedINR: 0,
+        isDifferentialUpgrade: false,
+      },
+    })
+  );
+
+  assert.equal(summaryHtml.includes('Choose Package'), true);
+  assert.equal(summaryHtml.includes('Beginner'), true);
+  assert.equal(summaryHtml.includes('₹249'), true);
+  assert.equal(summaryHtml.includes('Advanced'), true);
+  assert.equal(summaryHtml.includes('₹599'), true);
 });

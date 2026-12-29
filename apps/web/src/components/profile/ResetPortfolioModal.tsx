@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, Loader2, RotateCcw, X } from 'lucide-react';
+import { Loader2, RotateCcw, X } from 'lucide-react';
 import { formatINR } from '../../utils/pricing';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
@@ -50,57 +50,79 @@ export const ResetPortfolioModal: React.FC<ResetPortfolioModalProps> = ({
         if (!open && !isResetting) onClose();
       }}
     >
-      <div
-        className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs"
-        onClick={() => !isResetting && onClose()}
-      />
       <DialogContent
+        overlayClassName="bg-black/65 backdrop-blur-xs"
         onOpenAutoFocus={(e) => e.preventDefault()}
-        className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white dark:bg-[#0B1310] border border-emerald-900/15 dark:border-[#1E2F28] shadow-2xl p-6 space-y-5 text-left focus:outline-none"
+        onInteractOutside={(e) => {
+          if (isResetting) e.preventDefault();
+        }}
+        onEscapeKeyDown={(e) => {
+          if (isResetting) e.preventDefault();
+        }}
+        className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-2xl overflow-hidden bg-white dark:bg-[#0C1411] border border-emerald-950/10 dark:border-[#1E2E27] shadow-[0_24px_70px_-16px_rgba(0,0,0,0.45)] dark:shadow-[0_28px_80px_-16px_rgba(0,0,0,0.85)] text-left max-h-[92vh] flex flex-col focus:outline-none"
       >
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-              <AlertTriangle className="w-5 h-5" />
-            </div>
-            <div>
-              <DialogTitle className="text-lg font-bold text-[#15241D] dark:text-white">
-                Reset Portfolio &amp; Virtual Cash?
-              </DialogTitle>
-              <DialogDescription className="text-xs text-[#4E655A] dark:text-[#9AB0A5] mt-0.5">
-                {planName} · Restores cash to {formatINR(targetCash)}
-              </DialogDescription>
-            </div>
+        <div className="px-6 sm:px-7 pt-6 sm:pt-7 pb-5 flex items-start justify-between gap-4 shrink-0">
+          <div className="space-y-1.5">
+            <DialogTitle className="text-xl font-semibold tracking-tight text-[#15241D] dark:text-white">
+              Reset Portfolio &amp; Virtual Cash?
+            </DialogTitle>
+            <DialogDescription className="text-sm text-[#52695E] dark:text-[#96ACA1] leading-relaxed">
+              Start fresh on your {planName} with {formatINR(targetCash)} virtual cash.
+            </DialogDescription>
           </div>
+
           <button
             type="button"
             onClick={onClose}
             disabled={isResetting}
             aria-label="Close reset dialog"
-            className="p-1.5 rounded-lg text-[#5B7066] dark:text-[#8CA398] hover:bg-emerald-900/5 dark:hover:bg-[#16241E] transition-colors cursor-pointer disabled:opacity-50"
+            className="p-2 -mr-2 -mt-1.5 rounded-lg text-[#657C71] dark:text-[#869E92] hover:text-[#15241D] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="rounded-xl border border-rose-500/25 bg-rose-50 dark:bg-rose-950/25 p-4 text-xs text-rose-800 dark:text-rose-200 space-y-2 leading-relaxed">
-          <p className="font-semibold">
-            This will permanently clear your current paper trading activity and start fresh:
+        <div className="px-6 sm:px-7 pb-6 space-y-5 overflow-y-auto flex-1">
+          <dl className="rounded-xl border border-emerald-950/10 dark:border-[#1E2E27] bg-[#F7FAF8] dark:bg-[#111B16] divide-y divide-emerald-950/8 dark:divide-[#1C2B24] text-sm">
+            <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+              <dt className="text-[#52695E] dark:text-[#8FA59A]">Restored Virtual Cash</dt>
+              <dd className="font-mono font-semibold tabular-nums text-[#008F6B] dark:text-[#00D09C]">
+                {formatINR(targetCash)}
+              </dd>
+            </div>
+            <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+              <dt className="text-[#52695E] dark:text-[#8FA59A]">Delivery Holdings</dt>
+              <dd className="font-medium tabular-nums text-[#15241D] dark:text-white">
+                {holdingsCount === 0 ? 'None' : `${holdingsCount} will be cleared`}
+              </dd>
+            </div>
+            <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+              <dt className="text-[#52695E] dark:text-[#8FA59A]">Open Intraday Positions</dt>
+              <dd className="font-medium tabular-nums text-[#15241D] dark:text-white">
+                {positionsCount === 0 ? 'None' : `${positionsCount} will be cleared`}
+              </dd>
+            </div>
+            <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+              <dt className="text-[#52695E] dark:text-[#8FA59A]">Pending &amp; Scheduled Orders</dt>
+              <dd className="font-medium tabular-nums text-[#15241D] dark:text-white">
+                {openOrdersCount === 0 ? 'None' : `${openOrdersCount} will be cleared`}
+              </dd>
+            </div>
+          </dl>
+
+          <p className="text-[13px] text-[#52695E] dark:text-[#8FA59A] leading-relaxed">
+            All current holdings, open positions, and order history will be permanently cleared.
+            This action cannot be undone.
           </p>
-          <ul className="list-disc pl-4 space-y-1">
-            <li>Clear all delivery holdings ({holdingsCount}) and open intraday positions ({positionsCount})</li>
-            <li>Clear order history and active pending/scheduled orders ({openOrdersCount})</li>
-            <li>Reset available virtual cash to <strong>{formatINR(targetCash)}</strong></li>
-          </ul>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-1">
+        <div className="px-6 sm:px-7 py-4 sm:py-5 border-t border-emerald-950/10 dark:border-[#1B2A23] bg-[#F8FAF9] dark:bg-[#0E1814] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 shrink-0">
           <Button
             type="button"
             variant="outline"
             onClick={onClose}
             disabled={isResetting}
-            className="cursor-pointer"
+            className="h-11 px-5 rounded-xl font-medium text-[#15241D] dark:text-[#E3EFE9] border-emerald-950/15 dark:border-[#24372F] bg-white dark:bg-[#13201A] hover:bg-[#F1F5F3] dark:hover:bg-[#192A22] whitespace-nowrap cursor-pointer"
           >
             Cancel
           </Button>
@@ -108,12 +130,12 @@ export const ResetPortfolioModal: React.FC<ResetPortfolioModalProps> = ({
             type="button"
             onClick={handleConfirm}
             disabled={isResetting}
-            className="bg-rose-600 hover:bg-rose-500 text-white cursor-pointer"
+            className="h-11 px-5 rounded-xl bg-rose-600 hover:bg-rose-500 dark:bg-rose-600 dark:hover:bg-rose-500 text-white dark:text-white font-semibold whitespace-nowrap cursor-pointer"
           >
             {isResetting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Resetting...</span>
+                <span>Resetting…</span>
               </>
             ) : (
               <>

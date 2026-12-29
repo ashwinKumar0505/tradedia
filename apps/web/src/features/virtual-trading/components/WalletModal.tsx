@@ -1,12 +1,6 @@
-import {
-History,
-PlusCircle,
-RotateCcw,
-Wallet,
-X
-} from 'lucide-react';
 import React from 'react';
-import { formatINR } from '../../../utils/pricing';
+import { X } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../../../components/ui/dialog';
 import { useWalletView } from '../hooks/useWalletView';
 import { WalletCapital } from './WalletCapital';
 import { WalletHistory } from './WalletHistory';
@@ -14,99 +8,133 @@ import { WalletReset } from './WalletReset';
 import { WalletTopUp } from './WalletTopUp';
 
 export const WalletModal: React.FC = () => {
- const model = useWalletView();
- const { isWalletModalOpen, setIsWalletModalOpen, walletTransactions, user, planConfig, activeTab, setActiveTab, isFreeTier, tierMaxLimit, tierLabel } = model;
- if (!isWalletModalOpen) return null;
- return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-fade-in"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Tradedia Paper Wallet"
-    >
-      <div className="fixed inset-0" onClick={() => setIsWalletModalOpen(false)} />
+  const model = useWalletView();
+  const {
+    isWalletModalOpen,
+    setIsWalletModalOpen,
+    walletTransactions,
+    planConfig,
+    activeTab,
+    setActiveTab,
+    isFreeTier,
+    tierLabel,
+    isWalletFull,
+    showSuccessMessage,
+  } = model;
 
-      <div className="relative w-full max-w-lg rounded-2xl bg-[#0B1310] border border-[#1E2F28] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh]">
-        {/* Minimal Header */}
-        <div className="flex items-start sm:items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#1E2F28] bg-[#111C17]/70 shrink-0">
-          <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-            <div className="w-9 h-9 rounded-xl bg-[#00D09C]/10 border border-[#00D09C]/25 flex items-center justify-center text-[#00D09C] shrink-0">
-              <Wallet className="w-4 h-4" />
+  if (!isWalletModalOpen) return null;
+
+  const showFooterClose =
+    activeTab !== 'add-money' || isWalletFull || isFreeTier || Boolean(showSuccessMessage);
+
+  return (
+    <Dialog open={isWalletModalOpen} onOpenChange={(open) => setIsWalletModalOpen(open)}>
+      <DialogContent
+        overlayClassName="bg-black/65 backdrop-blur-xs"
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-2xl overflow-hidden bg-white dark:bg-[#0C1411] border border-emerald-950/10 dark:border-[#1E2E27] shadow-[0_24px_70px_-16px_rgba(0,0,0,0.45)] dark:shadow-[0_28px_80px_-16px_rgba(0,0,0,0.85)] text-left max-h-[90vh] flex flex-col focus:outline-none"
+      >
+        {/* Header */}
+        <div className="px-6 sm:px-7 pt-6 sm:pt-7 pb-5 flex items-start justify-between gap-4 shrink-0">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <DialogTitle className="text-xl font-semibold tracking-tight text-[#15241D] dark:text-white">
+                Paper Wallet
+              </DialogTitle>
+              <span className="rounded-full bg-emerald-950/6 dark:bg-white/8 px-2.5 py-0.5 text-xs font-medium text-[#4E655A] dark:text-[#A3B8AE]">
+                {planConfig.name}
+              </span>
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <h3 className="font-bold text-base text-white whitespace-nowrap">Paper Wallet</h3>
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#00D09C]/15 border border-[#00D09C]/30 text-[#00D09C] whitespace-nowrap">
-                  {planConfig.name} · {tierLabel} Cap
-                </span>
-              </div>
-              <p className="text-xs text-[#9AB0A5] mt-0.5 leading-snug">
-                {user?.name ? `${user.name} · ` : ''}Auto monthly reset: {formatINR(tierMaxLimit)}
-              </p>
-            </div>
+            <DialogDescription className="text-sm text-[#52695E] dark:text-[#96ACA1]">
+              {tierLabel} virtual capital limit · Auto monthly reset
+            </DialogDescription>
           </div>
 
           <button
             type="button"
             onClick={() => setIsWalletModalOpen(false)}
-            className="p-1.5 rounded-lg text-[#9AB0A5] hover:text-white hover:bg-white/5 transition-colors cursor-pointer shrink-0"
+            className="p-2 -mr-2 -mt-1.5 rounded-lg text-[#657C71] dark:text-[#869E92] hover:text-[#15241D] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
             aria-label="Close wallet modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Clean Navigation Tabs */}
-        <div className="flex items-center gap-3 sm:gap-5 px-4 sm:px-6 border-b border-[#1E2F28] bg-[#0B1310] shrink-0 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => setActiveTab('add-money')}
-            className={`py-3 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'add-money'
-                ? 'border-[#00D09C] text-[#00D09C]'
-                : 'border-transparent text-[#9AB0A5] hover:text-white'
-            }`}
+        {/* Segmented Navigation */}
+        <div className="px-6 sm:px-7 pb-5 shrink-0">
+          <div
+            role="tablist"
+            aria-label="Paper wallet sections"
+            className="flex items-center rounded-xl bg-[#F2F6F4] dark:bg-[#111B16] p-1 border border-emerald-950/8 dark:border-[#1C2B24] gap-1"
           >
-            <PlusCircle className="w-3.5 h-3.5 shrink-0" />
-            <span>{isFreeTier ? 'Add Capital' : 'Top Up Capital'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('history')}
-            className={`py-3 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'history'
-                ? 'border-[#00D09C] text-[#00D09C]'
-                : 'border-transparent text-[#9AB0A5] hover:text-white'
-            }`}
-          >
-            <History className="w-3.5 h-3.5 shrink-0" />
-            <span>Ledger ({walletTransactions.length})</span>
-          </button>
-          {!isFreeTier && (
             <button
               type="button"
-              onClick={() => setActiveTab('reset')}
-              className={`py-3 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors ml-auto cursor-pointer whitespace-nowrap shrink-0 ${
-                activeTab === 'reset'
-                  ? 'border-rose-400 text-rose-400'
-                  : 'border-transparent text-[#9AB0A5] hover:text-white'
+              role="tab"
+              aria-selected={activeTab === 'add-money'}
+              onClick={() => setActiveTab('add-money')}
+              className={`flex-1 py-2 px-3 rounded-lg text-xs sm:text-[13px] transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'add-money'
+                  ? 'bg-white dark:bg-[#1B2C24] text-[#15241D] dark:text-white font-semibold shadow-xs'
+                  : 'text-[#52695E] dark:text-[#8FA59A] hover:text-[#15241D] dark:hover:text-white font-medium'
               }`}
             >
-              <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-              <span>Reset Portfolio</span>
+              {isFreeTier ? 'Add Capital' : 'Top Up'}
             </button>
-          )}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'history'}
+              onClick={() => setActiveTab('history')}
+              className={`flex-1 py-2 px-3 rounded-lg text-xs sm:text-[13px] transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'history'
+                  ? 'bg-white dark:bg-[#1B2C24] text-[#15241D] dark:text-white font-semibold shadow-xs'
+                  : 'text-[#52695E] dark:text-[#8FA59A] hover:text-[#15241D] dark:hover:text-white font-medium'
+              }`}
+            >
+              Ledger ({walletTransactions.length})
+            </button>
+            {!isFreeTier && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'reset'}
+                onClick={() => setActiveTab('reset')}
+                className={`flex-1 py-2 px-3 rounded-lg text-xs sm:text-[13px] transition-all cursor-pointer whitespace-nowrap ${
+                  activeTab === 'reset'
+                    ? 'bg-white dark:bg-[#1B2C24] text-rose-600 dark:text-rose-300 font-semibold shadow-xs'
+                    : 'text-[#52695E] dark:text-[#8FA59A] hover:text-[#15241D] dark:hover:text-white font-medium'
+                }`}
+              >
+                Reset
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Scrollable Content */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4 sm:space-y-5">
-<WalletCapital {...model} />
-<WalletTopUp {...model} />
-<WalletHistory {...model} />
-<WalletReset {...model} />
+        <div className="px-6 sm:px-7 pb-6 overflow-y-auto flex-1 space-y-5">
+          {activeTab === 'add-money' && <WalletCapital {...model} />}
+          <WalletTopUp {...model} />
+          <WalletHistory {...model} />
+          <WalletReset {...model} />
         </div>
-      </div>
-    </div>
-  );
 
+        {/* Footer */}
+        {showFooterClose && (
+          <div className="px-6 sm:px-7 py-4 border-t border-emerald-950/10 dark:border-[#1B2A23] bg-[#F8FAF9] dark:bg-[#0E1814] flex items-center justify-between gap-4 shrink-0">
+            <span className="text-xs text-[#657C71] dark:text-[#7D9589]">
+              Virtual funds only · Cannot be withdrawn
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsWalletModalOpen(false)}
+              className="h-10 px-5 rounded-xl border border-emerald-950/15 dark:border-[#24372F] bg-white dark:bg-[#13201A] hover:bg-[#F1F5F3] dark:hover:bg-[#192A22] text-sm font-medium text-[#15241D] dark:text-[#E3EFE9] transition-colors cursor-pointer shrink-0"
+            >
+              Done
+            </button>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
 };

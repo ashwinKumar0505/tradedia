@@ -96,10 +96,12 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open && !isBusy) onClose(); }}>
-      <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs" onClick={() => !isBusy && onClose()} />
       <DialogContent
+        overlayClassName="bg-black/65 backdrop-blur-xs"
         onOpenAutoFocus={(e) => e.preventDefault()}
-        className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-[#0B1310] border border-[#1E2F28] shadow-2xl p-6 space-y-4 text-left max-h-[92vh] overflow-y-auto focus:outline-none"
+        onInteractOutside={(e) => { if (isBusy) e.preventDefault(); }}
+        onEscapeKeyDown={(e) => { if (isBusy) e.preventDefault(); }}
+        className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-2xl overflow-hidden bg-white dark:bg-[#0C1411] border border-emerald-950/10 dark:border-[#1E2E27] shadow-[0_24px_70px_-16px_rgba(0,0,0,0.45)] dark:shadow-[0_28px_80px_-16px_rgba(0,0,0,0.85)] text-left max-h-[92vh] flex flex-col focus:outline-none"
       >
         <CancelSubscriptionModalBody
           planName={planName}

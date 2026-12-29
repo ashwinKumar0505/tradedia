@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, Calendar, Loader2, X } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { SUBSCRIPTION_PLANS } from '../../lib/subscription';
 import { formatINR } from '../../utils/pricing';
 import { Button } from '../ui/button';
@@ -37,92 +37,99 @@ export const CancelSubscriptionModalBody: React.FC<CancelSubscriptionModalBodyPr
 
   return (
     <>
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-5 h-5" />
-          </div>
-          <div>
-            <DialogTitle className="text-lg font-bold text-white">
-              {isTrial ? 'Cancel 7-Day Trial?' : 'Cancel Subscription?'}
-            </DialogTitle>
-            <DialogDescription className="text-xs text-[#9AB0A5] mt-0.5">
-              {planName} · {cycleLabel}
-            </DialogDescription>
-          </div>
+      <div className="px-6 sm:px-7 pt-6 sm:pt-7 pb-5 flex items-start justify-between gap-4 shrink-0">
+        <div className="space-y-1.5">
+          <DialogTitle className="text-xl font-semibold tracking-tight text-[#15241D] dark:text-white">
+            {isTrial ? 'Cancel 7-Day Trial?' : 'Cancel Subscription?'}
+          </DialogTitle>
+          <DialogDescription className="text-sm text-[#52695E] dark:text-[#96ACA1] leading-relaxed">
+            {isTrial
+              ? `Your ${formatINR(SUBSCRIPTION_PLANS.advanced.monthlyPrice)}/month auto-debit stops immediately.`
+              : "Auto-renewal stops immediately and you won't be billed again."}
+          </DialogDescription>
         </div>
+
         <button
           type="button"
           disabled={isBusy}
           onClick={onClose}
           aria-label="Close modal"
-          className="p-1.5 rounded-lg text-[#9AB0A5] hover:text-white hover:bg-white/5 cursor-pointer disabled:opacity-50"
+          className="p-2 -mr-2 -mt-1.5 rounded-lg text-[#657C71] dark:text-[#869E92] hover:text-[#15241D] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <p className="text-sm text-[#D1DED7] leading-relaxed">
-        Are you sure you want to cancel your <span className="font-semibold text-white">{planName}</span> subscription?
-      </p>
+      <div className="px-6 sm:px-7 pb-6 space-y-5 overflow-y-auto flex-1">
+        <dl className="rounded-xl border border-emerald-950/10 dark:border-[#1E2E27] bg-[#F7FAF8] dark:bg-[#111B16] divide-y divide-emerald-950/8 dark:divide-[#1C2B24] text-sm">
+          <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+            <dt className="text-[#52695E] dark:text-[#8FA59A]">Current Plan</dt>
+            <dd className="font-medium text-[#15241D] dark:text-white text-right">
+              {planName} · {cycleLabel}
+            </dd>
+          </div>
+          <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+            <dt className="text-[#52695E] dark:text-[#8FA59A]">Active Until</dt>
+            <dd className="font-semibold text-[#15241D] dark:text-white tabular-nums flex items-center gap-2">
+              {isCheckingDate && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00D09C]" />}
+              <span>{lastDateLabel}</span>
+            </dd>
+          </div>
+          <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+            <dt className="text-[#52695E] dark:text-[#8FA59A]">After {lastDateLabel}</dt>
+            <dd className="font-medium text-[#15241D] dark:text-[#D5E3DC] text-right">
+              Free Starter (₹1,00,000 cap)
+            </dd>
+          </div>
+        </dl>
 
-      <div className="rounded-xl bg-[#111C17] border border-[#1E2F28] p-4 space-y-2.5 text-sm">
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-[#9AB0A5] flex items-center gap-1.5">
-            <Calendar className="w-4 h-4 text-[#10B981]" />
-            <span>Active Until (Last Date)</span>
-          </span>
-          <span className="font-semibold text-white flex items-center gap-1.5">
-            {isCheckingDate && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#10B981]" />}
-            {lastDateLabel}
-          </span>
-        </div>
-        <p className="text-xs text-[#9AB0A5] leading-relaxed border-t border-[#1E2F28] pt-2.5">
+        <p className="text-[13px] text-[#52695E] dark:text-[#8FA59A] leading-relaxed">
           {isTrial ? (
             <>
-              Cancelling stops the{' '}
-              <span className="text-white font-medium">
-                {`${formatINR(SUBSCRIPTION_PLANS.advanced.monthlyPrice)}/month`}
-              </span>{' '}
-              auto-debit immediately. You keep full Advanced access until{' '}
-              <span className="text-white font-medium">{lastDateLabel}</span>; after that you can
-              subscribe to keep your ₹50L portfolio &amp; profits or reset to ₹1,00,000 on Free Starter.
+              You keep full Advanced access through{' '}
+              <span className="font-medium text-[#15241D] dark:text-white">{lastDateLabel}</span>.
+              After that you can subscribe to keep your ₹50L portfolio &amp; profits, or reset to
+              ₹1,00,000 on Free Starter.
             </>
           ) : (
             <>
-              You will keep full {planName} access until{' '}
-              <span className="text-white font-medium">{lastDateLabel}</span>. After that date,
-              auto-renewal will stop and your account will automatically move to the{' '}
-              <span className="text-white font-medium">Free Starter</span> plan (₹1,00,000 virtual
-              capital limit).
+              You will keep full {planName} access through{' '}
+              <span className="font-medium text-[#15241D] dark:text-white">{lastDateLabel}</span>.
+              You can renew or switch to Beginner anytime from Profile before your plan ends.
             </>
           )}
         </p>
+
+        {isTrial && onSwitchToBeginner && (
+          <TrialCancelBeginnerOffer
+            disabled={isBusy || isCheckingDate}
+            isSwitching={isSwitchingToBeginner}
+            onSwitchToBeginner={onSwitchToBeginner}
+          />
+        )}
+
+        {errorMsg && (
+          <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-200 leading-relaxed">
+            {errorMsg}
+          </div>
+        )}
       </div>
 
-      {isTrial && onSwitchToBeginner && (
-        <TrialCancelBeginnerOffer
-          disabled={isBusy || isCheckingDate}
-          isSwitching={isSwitchingToBeginner}
-          onSwitchToBeginner={onSwitchToBeginner}
-        />
-      )}
-
-      {errorMsg && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">
-          {errorMsg}
-        </div>
-      )}
-
-      <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-1">
-        <Button type="button" variant="outline" disabled={isBusy} onClick={onClose} className="flex-1 whitespace-nowrap cursor-pointer">
+      <div className="px-6 sm:px-7 py-4 sm:py-5 border-t border-emerald-950/10 dark:border-[#1B2A23] bg-[#F8FAF9] dark:bg-[#0E1814] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 shrink-0">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isBusy}
+          onClick={onClose}
+          className="h-11 px-5 rounded-xl font-medium text-[#15241D] dark:text-[#E3EFE9] border-emerald-950/15 dark:border-[#24372F] bg-white dark:bg-[#13201A] hover:bg-[#F1F5F3] dark:hover:bg-[#192A22] whitespace-nowrap cursor-pointer"
+        >
           Keep Subscription
         </Button>
         <Button
           type="button"
           disabled={isBusy || isCheckingDate}
           onClick={onConfirm}
-          className="flex-1 whitespace-nowrap bg-rose-600 hover:bg-rose-500 dark:bg-rose-600 dark:hover:bg-rose-500 text-white font-semibold cursor-pointer"
+          className="h-11 px-5 rounded-xl bg-rose-600 hover:bg-rose-500 dark:bg-rose-600 dark:hover:bg-rose-500 text-white dark:text-white font-semibold whitespace-nowrap cursor-pointer"
         >
           {isCancelling ? (
             <>

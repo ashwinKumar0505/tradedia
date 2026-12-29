@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Loader2, Sparkles } from 'lucide-react';
+import { ArrowRight, Loader2 } from 'lucide-react';
 import { SUBSCRIPTION_PLANS } from '../../lib/subscription';
 import { formatINR } from '../../utils/pricing';
 
@@ -22,18 +22,19 @@ export const TrialCancelBeginnerOffer: React.FC<TrialCancelBeginnerOfferProps> =
     <div
       role="region"
       aria-label="Switch to Beginner plan option"
-      className="rounded-xl border border-[#00D09C]/30 bg-[#00D09C]/8 p-3.5 space-y-2.5"
+      className="rounded-xl border border-emerald-700/20 dark:border-[#223E33] bg-emerald-50/70 dark:bg-[#0F1E18] p-4 sm:p-5 space-y-3.5"
     >
-      <div className="space-y-1">
-        <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#00D09C]">
-          <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>
-            {`Prefer a lower plan? Switch to Beginner (${formatINR(beginnerPrice)}/mo)`}
+      <div className="space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm font-semibold text-[#15241D] dark:text-white">
+            {`Switch to Beginner (${formatINR(beginnerPrice)}/mo)`}
+          </p>
+          <span className="rounded-full bg-[#00D09C]/15 px-2.5 py-0.5 text-xs font-semibold text-[#008F6B] dark:text-[#00D09C]">
+            {`Save ${formatINR(savings)}/mo`}
           </span>
         </div>
-        <p className="text-[11px] text-[#C8D8D0] leading-relaxed">
-          Keep 5x Intraday (MIS), Limit/SL orders, ₹10L capital &amp; 15 daily analyses and save{' '}
-          <strong className="text-white">{`${formatINR(savings)}/mo`}</strong> vs Advanced. We&apos;ll
+        <p className="text-[13px] text-[#4E655A] dark:text-[#9AB0A5] leading-relaxed">
+          Keep 5x Intraday (MIS), Limit/SL orders, ₹10L capital &amp; 15 daily analyses. We&apos;ll
           cancel your {`${formatINR(advancedPrice)}/mo`} trial renewal first — zero double billing.
         </p>
       </div>
@@ -42,17 +43,17 @@ export const TrialCancelBeginnerOffer: React.FC<TrialCancelBeginnerOfferProps> =
         type="button"
         disabled={disabled}
         onClick={onSwitchToBeginner}
-        className="w-full h-9 rounded-lg border border-[#00D09C]/45 bg-[#00D09C]/16 hover:bg-[#00D09C]/26 text-[#A7F3D0] font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+        className="w-full h-10 rounded-xl border border-emerald-700/25 dark:border-[#00D09C]/35 bg-white dark:bg-[#142820] hover:bg-emerald-50 dark:hover:bg-[#193329] text-[#007A5B] dark:text-[#86EFAC] font-semibold text-xs sm:text-[13px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
       >
         {isSwitching ? (
           <>
-            <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
+            <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
             <span>Cancelling trial renewal…</span>
           </>
         ) : (
           <>
             <span>{`Cancel Trial & Switch to Beginner (${formatINR(beginnerPrice)}/mo)`}</span>
-            <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
           </>
         )}
       </button>

@@ -3,6 +3,7 @@ import { ArrowRight, Crown, Receipt, RefreshCw, Sparkles } from 'lucide-react';
 import {
   DEFAULT_TRIAL_DURATION_DAYS,
   DEFAULT_TRIAL_UPFRONT_INR,
+  SUBSCRIPTION_PLANS,
   type SubscriptionPlanConfig,
   type SubscriptionTier,
 } from '../../lib/subscription';
@@ -140,6 +141,17 @@ export const ProfileSubscriptionCard: React.FC<ProfileSubscriptionCardProps> = (
                   className="w-full whitespace-nowrap cursor-pointer transition-colors"
                 >
                   <span>Upgrade to Advanced</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </Button>
+              )}
+              {subscriptionTier === 'advanced' && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onUpgradeOrRenew('beginner', renewCycle)}
+                  className="w-full whitespace-nowrap cursor-pointer transition-colors"
+                >
+                  <span>Switch to Beginner ({formatINR(SUBSCRIPTION_PLANS.beginner.monthlyPrice)}/mo)</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
                 </Button>
               )}

@@ -1,6 +1,7 @@
 import React from 'react';
-import { AlertTriangle, Crown } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { formatINR } from '../../../utils/pricing';
+import type { TradingContextType } from '../types/tradingContext';
 
 interface WalletLimitWarningProps {
   tierMaxLimit: number;
@@ -9,7 +10,7 @@ interface WalletLimitWarningProps {
   lockedMargin: number;
   subscriptionTier: string;
   setIsWalletModalOpen: (open: boolean) => void;
-  openUpgradeModal: (options: any) => void;
+  openUpgradeModal: TradingContextType['openUpgradeModal'];
 }
 
 export const WalletLimitWarning: React.FC<WalletLimitWarningProps> = ({
@@ -22,59 +23,50 @@ export const WalletLimitWarning: React.FC<WalletLimitWarningProps> = ({
   openUpgradeModal,
 }) => {
   return (
-    <div className="p-4 sm:p-5 rounded-xl bg-[#111C17] border border-amber-400/35 space-y-3">
-      <div className="flex items-start gap-3">
-        <AlertTriangle className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h4 className="font-bold text-sm text-white">
-            {formatINR(tierMaxLimit)} ({tierLabel}) Capital Cap Reached
-          </h4>
-          <p className="text-xs text-[#9AB0A5] leading-relaxed">
-            Your total allocated capital (Available Cash{' '}
-            <strong className="text-white font-mono">₹{balance.toLocaleString('en-IN')}</strong>
-            {lockedMargin > 0 && (
-              <>
-                {' '}+ Locked Margin{' '}
-                <strong className="text-amber-300 font-mono">
-                  ₹{lockedMargin.toLocaleString('en-IN')}
-                </strong>
-              </>
-            )}
-            ) is at your {tierLabel} plan limit.{' '}
-            {lockedMargin > 0
-              ? 'Cancel open orders or close margin positions to release locked margin back to cash.'
-              : 'Top-ups beyond your plan cap are not permitted.'}
-          </p>
-        </div>
+    <div className="rounded-xl border border-emerald-950/10 dark:border-[#1E2E27] bg-[#F7FAF8] dark:bg-[#111B16] p-5 space-y-4">
+      <div className="space-y-1.5">
+        <h4 className="text-sm font-semibold text-[#15241D] dark:text-white">
+          {formatINR(tierMaxLimit)} ({tierLabel}) plan cap reached
+        </h4>
+        <p className="text-[13px] text-[#52695E] dark:text-[#96ACA1] leading-relaxed">
+          Your allocated capital (Available Cash{' '}
+          <span className="font-mono font-medium text-[#15241D] dark:text-white">
+            ₹{balance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </span>
+          {lockedMargin > 0 && (
+            <>
+              {' '}
+              + Locked Margin{' '}
+              <span className="font-mono font-medium text-[#15241D] dark:text-white">
+                ₹{lockedMargin.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </span>
+            </>
+          )}
+          ) is at your {tierLabel} plan limit.{' '}
+          {lockedMargin > 0
+            ? 'Close open margin positions or cancel pending orders to release locked margin.'
+            : 'Additional top-ups unlock automatically whenever your capital dips below your plan cap.'}
+        </p>
       </div>
 
-      <div className="pt-1 flex flex-wrap items-center gap-2">
-        {subscriptionTier === 'beginner' && (
-          <button
-            type="button"
-            onClick={() => {
-              setIsWalletModalOpen(false);
-              openUpgradeModal({
-                requiredTier: 'advanced',
-                featureName: 'Expand Virtual Capital to ₹50,00,000 (50L)',
-                featureDescription:
-                  'Upgrade from Beginner to Advanced by paying only the plan difference to unlock ₹50,00,000 (50L) virtual capital.',
-              });
-            }}
-            className="px-4 py-2 rounded-xl border border-amber-400/50 bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-          >
-            <Crown className="w-3.5 h-3.5" />
-            <span>Get Advanced (₹50L Cap)</span>
-          </button>
-        )}
+      {subscriptionTier === 'beginner' && (
         <button
           type="button"
-          onClick={() => setIsWalletModalOpen(false)}
-          className="px-4 py-2 rounded-xl bg-[#16241E] hover:bg-[#1E3129] border border-[#1E2F28] text-white text-xs font-semibold cursor-pointer"
+          onClick={() => {
+            setIsWalletModalOpen(false);
+            openUpgradeModal({
+              requiredTier: 'advanced',
+              featureName: 'Expand Virtual Capital to ₹50,00,000 (50L)',
+              featureDescription:
+                'Upgrade from Beginner to Advanced by paying only the plan difference to unlock ₹50,00,000 (50L) virtual capital.',
+            });
+          }}
+          className="h-10 px-4 rounded-xl bg-[#00B386] hover:bg-[#009B74] dark:bg-[#00D09C] dark:hover:bg-[#14E0AC] text-white dark:text-[#042218] text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
         >
-          Done
+          <span>Upgrade to Advanced (₹50L Cap)</span>
+          <ArrowRight className="w-4 h-4" />
         </button>
-      </div>
+      )}
     </div>
   );
 };

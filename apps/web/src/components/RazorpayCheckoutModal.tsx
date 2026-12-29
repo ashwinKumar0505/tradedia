@@ -19,6 +19,9 @@ export const RazorpayCheckoutModal: React.FC = () => {
     setIsTrialMode,
     trialEligible,
     canSwitchBeginnerToTrial,
+    canSwitchPlan,
+    isRenewing,
+    selectPlanTier,
     switchToAdvancedTrial,
     trialDays,
     trialEndsAt,
@@ -74,7 +77,11 @@ export const RazorpayCheckoutModal: React.FC = () => {
               </svg>
             </div>
             <DialogTitle className="font-bold text-base text-white tracking-tight">
-              {isTrialMode ? `Start ${trialDays}-Day Advanced Trial` : 'Complete Subscription'}
+              {isTrialMode
+                ? `Start ${trialDays}-Day Advanced Trial`
+                : isRenewing
+                  ? 'Renew Subscription'
+                  : 'Complete Subscription'}
             </DialogTitle>
             <DialogDescription className="sr-only">
               Review your subscription summary and continue to Razorpay to complete payment.
@@ -108,6 +115,9 @@ export const RazorpayCheckoutModal: React.FC = () => {
                 isTrialMode={isTrialMode}
                 setIsTrialMode={setIsTrialMode}
                 trialEligible={trialEligible}
+                canSwitchPlan={canSwitchPlan}
+                isSwitchingDisabled={isProcessing}
+                onSelectTier={selectPlanTier}
                 trialDays={trialDays}
                 trialEndsAt={trialEndsAt}
                 amountINR={amountINR}

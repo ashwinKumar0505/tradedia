@@ -76,6 +76,9 @@ export function useRazorpayCheckout() {
   const canSwitchBeginnerToTrial = tier === 'beginner' && userTrialEligible;
   const activeTrialMode = Boolean(isTrialMode && trialEligible);
   const effectiveCycle: PaidBillingCycle = activeTrialMode ? 'monthly' : billingCycle;
+  const isRenewing = subscriptionTier !== 'free' && user?.subscriptionStatus === 'cancelled';
+  const isActiveBeginner = subscriptionTier === 'beginner' && user?.subscriptionStatus !== 'cancelled';
+  const canSwitchPlan = !activeTrialMode && !isActiveBeginner;
 
   const upgradeQuote = getUpgradeAmountQuote({
     targetTier: tier,
@@ -159,6 +162,14 @@ export function useRazorpayCheckout() {
     setIsTrialMode(true);
     openRazorpayCheckout('advanced', 'monthly', { startTrial: true });
   }, [openRazorpayCheckout]);
+
+  const selectPlanTier = useCallback(
+    (nextTier: 'beginner' | 'advanced') => {
+      if (nextTier === tier || isProcessing) return;
+      openRazorpayCheckout(nextTier, billingCycle, { startTrial: false });
+    },
+    [tier, isProcessing, openRazorpayCheckout, billingCycle]
+  );
 
   const finalizeSuccessfulPayment = useCallback(
     async (paymentId: string, orderId: string, isReplay?: boolean) => {
@@ -260,7 +271,7 @@ export function useRazorpayCheckout() {
   return {
     isOpen, plan, billingCycle: effectiveCycle, setBillingCycle,
     isTrialMode: activeTrialMode, setIsTrialMode, trialEligible, canSwitchBeginnerToTrial,
-    switchToAdvancedTrial, trialDays, trialEndsAt,
+    canSwitchPlan, isRenewing, selectPlanTier, switchToAdvancedTrial, trialDays, trialEndsAt,
     orderInfo, isCreatingOrder, isProcessing, checkoutError, paymentSuccess,
     upgradeQuote, amountINR, handleStartPayment, retryCreateOrder, closeRazorpayCheckout,
   };
