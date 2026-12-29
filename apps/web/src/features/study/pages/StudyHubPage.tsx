@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, GraduationCap, Layers, Sparkles } from 'lucide-react';
 import { BreadcrumbsNav } from '../../../components/common/BreadcrumbsNav';
+import { ProductVideoModalButton } from '../../../components/common/ProductVideoModalButton';
 import { LandingFooter } from '../../../components/landing/LandingFooter';
 import { useOptionalTrading } from '../../../context/TradingContext';
+import { PRODUCT_VIDEOS } from '../../../data/productVideos';
 import { AppLink } from '../../../lib/navigation';
 import { DEFAULT_TRIAL_DURATION_DAYS, DEFAULT_TRIAL_UPFRONT_INR } from '../../../lib/subscription';
 import { formatINR } from '../../../utils/pricing';
@@ -65,6 +67,13 @@ export const StudyHubPage: React.FC = () => {
                   <CheckCircle2 className="h-4 w-4 text-[#00B386]" aria-hidden="true" />
                   Free Open Access
                 </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <ProductVideoModalButton
+                  video={PRODUCT_VIDEOS.studyWorkbooks}
+                  label="Watch 2-Min Workbook Tour (1:45)"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#CFDCD5] bg-white px-5 py-3 text-xs font-bold text-[#15241D] shadow-xs transition-colors hover:border-[#00B386] hover:bg-[#F7FBF9] sm:text-sm dark:border-[#263E34] dark:bg-[#111C17] dark:text-white dark:hover:border-[#00D09C] dark:hover:bg-[#16241E] cursor-pointer"
+                />
               </div>
             </header>
 

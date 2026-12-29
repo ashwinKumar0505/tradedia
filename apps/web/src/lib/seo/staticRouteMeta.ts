@@ -98,12 +98,12 @@ export const PUBLIC_PAGE_COPY = {
     ogImageAlt: `${BRAND_NAME} Pricing & Membership Plans`,
   },
   helpHub: {
-    title: `Paper Trading Help Center – NSE Guides & FAQs | ${BRAND_NAME}`,
+    title: `Help Center – How to Use ${BRAND_NAME}, Guides & FAQs`,
     description:
-      'Step-by-step Tradedia Help Center guides for Indian learners: placing your first NSE paper trade, CNC vs MIS margins, virtual capital resets, and simulated charges.',
+      'Learn how to use Tradedia with step-by-step guides and video walkthroughs for Paper Trading, AI Stock Screener, Stock Analysis, Learn Charts, and Study.',
     keywords:
-      'how to start paper trading in India, Tradedia help center, CNC vs MIS guide, paper trading charges India, virtual capital reset',
-    ogImageAlt: `${BRAND_NAME} Help Center – Indian Paper Trading Guides`,
+      'how to use Tradedia, Tradedia help center, Tradedia features, NSE paper trading guide, AI stock screener guide, CNC vs MIS, paper trading charges India',
+    ogImageAlt: `${BRAND_NAME} Help Center – Feature Guides & Video Walkthroughs`,
   },
   stockProfitCalculator: {
     title: `Stock Profit & Loss Calculator India – INR P&L | ${BRAND_NAME}`,

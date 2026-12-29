@@ -7,7 +7,9 @@ import { sectionHeading, surface, textMuted, textStrong } from '../../pricing/pr
 const VIDEO_CARDS = [
   PRODUCT_VIDEOS.paperTrading,
   PRODUCT_VIDEOS.stockScreener,
+  PRODUCT_VIDEOS.stockAnalysis,
   PRODUCT_VIDEOS.chartPatterns,
+  PRODUCT_VIDEOS.studyWorkbooks,
 ] as const;
 
 export const HelpVideoGuidesSection: React.FC = () => (
@@ -21,7 +23,7 @@ export const HelpVideoGuidesSection: React.FC = () => (
         Watch 2-Minute Getting Started Videos
       </h2>
       <p className={`text-sm sm:text-base ${textMuted}`}>
-        Prefer watching over reading? Follow live walkthroughs of Paper Trading, the AI Stock Screener, and Learn Charts &amp; Guess the Chart.
+        Prefer watching over reading? Follow live walkthroughs of Paper Trading, the AI Stock Screener, Stock Analysis, Learn Charts &amp; Guess the Chart, and Interactive Study Workbooks.
       </p>
     </div>
 

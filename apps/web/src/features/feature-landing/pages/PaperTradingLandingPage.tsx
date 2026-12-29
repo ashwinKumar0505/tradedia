@@ -33,6 +33,7 @@ export const PaperTradingLandingPage: React.FC = () => (
         title={PAPER_TRADING_CONTENT.whatIsTitle}
         paragraphs={PAPER_TRADING_CONTENT.whatIsParagraphs}
       />
+      <ProductVideoSection video={PRODUCT_VIDEOS.paperTrading} surfaceTint={false} />
       <FeatureCardsSection
         id="paper-trading-features"
         title={PAPER_TRADING_CONTENT.featuresTitle}
@@ -44,7 +45,6 @@ export const PaperTradingLandingPage: React.FC = () => (
         subtitle={PAPER_TRADING_CONTENT.stepsSubtitle}
         steps={PAPER_TRADING_CONTENT.steps}
       />
-      <ProductVideoSection video={PRODUCT_VIDEOS.paperTrading} />
       <PaperTradingPreview />
       <div className="max-w-[1880px] mx-auto px-4 sm:px-6 lg:px-8 pb-4">
         <EducationalDisclaimer variant="paper-trading" />

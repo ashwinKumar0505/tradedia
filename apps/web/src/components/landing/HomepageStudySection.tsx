@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, Flame, GraduationCap, Layers } from 'lucide-react';
+import { PRODUCT_VIDEOS } from '../../data/productVideos';
 import {
   FEATURED_STUDY_SLUGS,
   getStudyBookSummary,
@@ -8,6 +9,7 @@ import {
 } from '../../features/study/data/studyCatalog';
 import { trackProductNavigation } from '../../lib/analytics';
 import { AppLink } from '../../lib/navigation';
+import { ProductVideoModalButton } from '../common/ProductVideoModalButton';
 
 export function HomepageStudySection() {
   const featuredBooks = FEATURED_STUDY_SLUGS.map((slug) => getStudyBookSummary(slug)).filter(
@@ -53,20 +55,26 @@ export function HomepageStudySection() {
             </div>
           </div>
 
-          <AppLink
-            href="/study"
-            onClick={() =>
-              trackProductNavigation({
-                sourcePage: '/',
-                targetPage: '/study',
-                navLocation: 'homepage_section',
-              })
-            }
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#00B386] px-5 py-3 text-xs font-extrabold text-white transition-all hover:bg-[#009973] dark:bg-[#00D09C] dark:text-[#04261C] dark:hover:bg-[#1BE3B0]"
-          >
-            <span>Explore All {STUDY_LIBRARY_TOTALS.books} Workbooks</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </AppLink>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <ProductVideoModalButton
+              video={PRODUCT_VIDEOS.studyWorkbooks}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#CFDCD5] dark:border-[#20332A] bg-white dark:bg-[#111C17] px-4 py-3 text-xs font-bold text-[#15241D] dark:text-white hover:border-[#00B386] dark:hover:border-[#00D09C] transition-colors cursor-pointer"
+            />
+            <AppLink
+              href="/study"
+              onClick={() =>
+                trackProductNavigation({
+                  sourcePage: '/',
+                  targetPage: '/study',
+                  navLocation: 'homepage_section',
+                })
+              }
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#00B386] px-5 py-3 text-xs font-extrabold text-white transition-all hover:bg-[#009973] dark:bg-[#00D09C] dark:text-[#04261C] dark:hover:bg-[#1BE3B0]"
+            >
+              <span>Explore All {STUDY_LIBRARY_TOTALS.books} Workbooks</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </AppLink>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">

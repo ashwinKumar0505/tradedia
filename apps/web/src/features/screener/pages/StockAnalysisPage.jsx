@@ -1,6 +1,8 @@
 import { BarChart3, CheckCircle2, LineChart } from 'lucide-react';
 import { EducationalDisclaimer } from '../../../components/common/EducationalDisclaimer';
+import { ProductVideoModalButton } from '../../../components/common/ProductVideoModalButton';
 import { Button } from '../../../components/ui/button';
+import { PRODUCT_VIDEOS } from '../../../data/productVideos';
 import { isSebiRegisteredMode } from '../../../lib/sebiCompliance';
 import { AnalysisAdvanced } from '../components/AnalysisAdvanced';
 import { AnalysisOverview } from '../components/AnalysisOverview';
@@ -43,6 +45,13 @@ export default function StockAnalysisPage({ marketStatus }) {
           title="Stock Analysis"
           description="Explore price charts, technical indicators, financial performance, historical backtesting and AI-assisted analysis."
           methodologyNote="Combines 2-year historical backtested patterns, multi-indicator chart analysis, and quarterly/annual financial trends."
+          actions={
+            <ProductVideoModalButton
+              video={PRODUCT_VIDEOS.stockAnalysis}
+              label="Watch 2-Min Guide"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFDCD5] dark:border-[#2C4538] bg-white dark:bg-[#111C17] px-3.5 py-2 text-xs font-bold text-[#15241D] dark:text-white hover:border-[#00B386] dark:hover:border-[#00D09C] transition-colors cursor-pointer"
+            />
+          }
         />
       }
       statusBar={

@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MobilePageHeader } from '../components/common/MobilePageHeader';
 import { BeginnerTrialNudge } from '../components/checkout/BeginnerTrialNudge';
 import { HeaderFrame } from '../components/navigation/HeaderFrame';
+import { LearnNavDropdown } from '../components/navigation/LearnNavDropdown';
 import { UserProfileDropdown } from '../components/navigation/UserProfileDropdown';
 import { WorkspaceMobileMenu } from '../components/navigation/WorkspaceMobileMenu';
 import { WelcomeTrialModalView } from '../components/WelcomeTrialModal';
@@ -114,7 +115,39 @@ test('UserProfileDropdown renders virtual cash balance and accessible menu seman
   assert.ok(html.includes('My Profile'));
   assert.ok(html.includes('Upgrade Plan'));
   assert.ok(html.includes('Paper Wallet'));
+  assert.ok(html.includes('Help Center'));
   assert.ok(html.includes('Sign Out'));
+});
+
+test('LearnNavDropdown renders accessible trigger, active state, and crawlable learning links', () => {
+  const activeStudyHtml = renderToStaticMarkup(
+    React.createElement(LearnNavDropdown, {
+      isLearnCharts: false,
+      isStudy: true,
+      isChartPatternsPdf: false,
+      pathname: '/study',
+    })
+  );
+
+  assert.ok(activeStudyHtml.includes('aria-haspopup="true"'));
+  assert.ok(activeStudyHtml.includes('aria-expanded="false"'));
+  assert.ok(activeStudyHtml.includes('bg-[#00B386]'));
+  assert.ok(activeStudyHtml.includes('href="/learn"'));
+  assert.ok(activeStudyHtml.includes('Learn Charts'));
+  assert.ok(activeStudyHtml.includes('href="/study"'));
+  assert.ok(activeStudyHtml.includes('Study Workbooks'));
+  assert.ok(activeStudyHtml.includes('href="/chart-patterns-pdf"'));
+  assert.ok(activeStudyHtml.includes('Chart Patterns PDF'));
+  assert.ok(activeStudyHtml.includes('aria-current="page"'));
+
+  const srcRoot = path.resolve(process.cwd(), 'src');
+  const workspaceHeaderSource = fs.readFileSync(
+    path.join(srcRoot, 'components', 'navigation', 'WorkspaceHeader.tsx'),
+    'utf-8'
+  );
+  assert.ok(workspaceHeaderSource.includes('<LearnNavDropdown'));
+  assert.ok(workspaceHeaderSource.includes("href: '/help', label: 'Help'"));
+  assert.ok(workspaceHeaderSource.includes("href: '/help', label: 'Help Center'"));
 });
 
 test('App mounts a single shared WorkspaceHeader across LandingPage and workspace routes with stable scrollbar gutter', () => {

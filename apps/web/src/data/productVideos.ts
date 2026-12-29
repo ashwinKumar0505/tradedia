@@ -4,7 +4,12 @@ export interface ProductVideoChapter {
 }
 
 export interface ProductVideoItem {
-  id: 'paper-trading' | 'stock-screener' | 'chart-patterns';
+  id:
+    | 'paper-trading'
+    | 'stock-screener'
+    | 'stock-analysis'
+    | 'chart-patterns'
+    | 'study-workbooks';
   youtubeId: string;
   youtubeUrl: string;
   durationLabel: string;
@@ -18,7 +23,7 @@ export interface ProductVideoItem {
 }
 
 export const PRODUCT_VIDEOS: Record<
-  'paperTrading' | 'stockScreener' | 'chartPatterns',
+  'paperTrading' | 'stockScreener' | 'stockAnalysis' | 'chartPatterns' | 'studyWorkbooks',
   ProductVideoItem
 > = {
   paperTrading: {
@@ -62,6 +67,27 @@ export const PRODUCT_VIDEOS: Record<
       { time: '2:02', label: 'One-click transition from Analysis to Paper Trading' },
     ],
   },
+  stockAnalysis: {
+    id: 'stock-analysis',
+    youtubeId: 'ZYngtB3gCIQ',
+    youtubeUrl: 'https://youtu.be/ZYngtB3gCIQ',
+    durationLabel: '2:09',
+    eyebrow: '2-Minute Deep Dive · English Subtitles',
+    title: 'How to Analyse Any Nifty 500 Stock on Tradedia',
+    shortLabel: 'Watch 2-Min Guide',
+    description:
+      'Learn how the 0–100 AI Confidence Score is calculated, switch to Advanced mode for weighted Indicator Readings, Chart Patterns, 2-year Historical Strategy Simulation, Strategy Checklist, and financials, then place a Paper Trade in one click.',
+    posterSrc: '/images/videos/stock-analysis-guide-thumb.webp',
+    posterAlt:
+      'Tradedia Stock Analysis complete guide thumbnail showing ICICIBANK AI Confidence Score 88/100, 20/50/200 DMA chart, quarterly financials, and Trade in Paper Desk CTA',
+    chapters: [
+      { time: '0:00', label: 'Welcome to Tradedia — Stock Analysis deep dive' },
+      { time: '0:24', label: 'Trend Outlook & how the AI Confidence Score is calculated' },
+      { time: '0:54', label: 'Advanced Mode: 20/50/200 DMA, weighted indicators, 2Y backtest & checklist' },
+      { time: '1:25', label: 'Comparing multiple Nifty 500 stocks side by side' },
+      { time: '1:40', label: 'Stock Screener → Full Stock Analysis → 1-Click Paper Trade' },
+    ],
+  },
   chartPatterns: {
     id: 'chart-patterns',
     youtubeId: 'eLkp3I1JBLc',
@@ -80,6 +106,27 @@ export const PRODUCT_VIDEOS: Record<
       { time: '0:25', label: 'Free downloadable Chart Patterns PDF cheat sheet' },
       { time: '0:38', label: 'Practice, 3-Lives Survival & 10-Round Cash Challenge modes' },
       { time: '0:56', label: 'Live indicators, candle replay & post-trade breakdown' },
+    ],
+  },
+  studyWorkbooks: {
+    id: 'study-workbooks',
+    youtubeId: 'VEk681tfw4c',
+    youtubeUrl: 'https://youtu.be/VEk681tfw4c',
+    durationLabel: '1:45',
+    eyebrow: 'Interactive Flip-Books · English Subtitles',
+    title: 'Tour Tradedia Interactive Trading Workbooks & 90-Day Blueprint',
+    shortLabel: 'Watch 2-Min Tour',
+    description:
+      'Flip through textbook-style Indian stock market workbooks, explore the Paper Trading to Live Markets: 90-Day Blueprint, test yourself with interactive Chapter Self-Check Q&A, and jump straight into Paper Trading.',
+    posterSrc: '/images/videos/study-workbooks-guide-thumb.webp',
+    posterAlt:
+      'Tradedia 90-Day Trading Study Workbook video thumbnail showing open interactive flip-book and Chapter Self-Check quiz with instant Correct feedback',
+    chapters: [
+      { time: '0:00', label: 'Welcome to Tradedia — Interactive Trading Workbooks' },
+      { time: '0:25', label: 'Study Hub — structured tracks from Foundations to Advanced' },
+      { time: '0:42', label: 'Inside Paper Trading to Live Markets: 90-Day Blueprint' },
+      { time: '1:03', label: 'Page 6 — interactive Chapter Self-Check Q&A with instant feedback' },
+      { time: '1:27', label: 'From workbook lesson straight to simulated Paper Trading' },
     ],
   },
 };

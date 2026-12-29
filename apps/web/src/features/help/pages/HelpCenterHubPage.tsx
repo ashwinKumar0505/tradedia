@@ -87,14 +87,15 @@ export const HelpCenterHubPage: React.FC = () => (
       <header className="space-y-5 max-w-3xl">
         <div className="inline-flex items-center gap-2 rounded-full border border-[#CFDCD5] dark:border-[#20332A] bg-white/90 dark:bg-[#111C17] px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#008F6B] dark:text-[#00D09C]">
           <HelpCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>Tradedia India Help Center</span>
+          <span>Tradedia Help Center</span>
         </div>
         <h1 className={`text-3xl sm:text-5xl font-black tracking-tight leading-[1.1] ${textStrong}`}>
-          How to Start <span className="text-[#00B386] dark:text-[#00D09C]">Paper Trading in India</span>
+          How to Use <span className="text-[#00B386] dark:text-[#00D09C]">Tradedia</span>
         </h1>
         <p className={`text-base sm:text-lg leading-relaxed ${textMuted}`}>
-          Clear task-by-task guides covering your first NSE equity paper trade, legality in India,
-          free vs paid plans, Delivery vs 5x Intraday, order types, NSE timings, and simulated charges.
+          Step-by-step guides and 2-minute video walkthroughs covering Paper Trading, the AI Stock
+          Screener, Stock Analysis, Learn Charts, Study Workbooks, NSE order rules, plans, and
+          simulated charges.
         </p>
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <AppLink

@@ -200,6 +200,13 @@ export function LandingScreener({}: Props) {
               { title: '2-Year Historical Strategy Backtests', desc: 'Evaluate how historical strategies performed on that stock.' },
             ]}
             footerNote="Check any NSE 500 symbol"
+            footerAction={
+              <ProductVideoModalButton
+                video={PRODUCT_VIDEOS.stockAnalysis}
+                label="Watch Guide"
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#3A5247] dark:text-[#C5D8CE] hover:text-[#008F6B] dark:hover:text-[#00D09C] transition-colors cursor-pointer"
+              />
+            }
             ctaText="Search a Stock"
             ctaHref="/screener/analysis"
           />

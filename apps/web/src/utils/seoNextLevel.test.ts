@@ -85,7 +85,7 @@ test('new Help Center, Screener Pillars, Interactive Demo, and Profit Calculator
     {
       name: '/help',
       html: renderToStaticMarkup(React.createElement(HelpCenterHubPage)),
-      expectedText: 'Paper Trading in India',
+      expectedText: 'How to Use',
     },
     ...HELP_ARTICLES.map((article) => ({
       name: `/help/${article.slug}`,

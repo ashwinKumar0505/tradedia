@@ -9,8 +9,8 @@ export function renderHelpHubBody(escapeHtml: (value: string) => string): string
   return [
     '<main>',
     '<nav aria-label="Breadcrumb"><a href="/">Home</a> / Help Center</nav>',
-    '<h1>How to Start Paper Trading in India — Tradedia Help Center</h1>',
-    '<p>Clear task-by-task guides covering your first NSE equity paper trade, legality in India, free vs paid plans, Delivery (CNC) versus 5x Intraday (MIS), order types, NSE timings, virtual capital resets, and simulated charges.</p>',
+    '<h1>How to Use Tradedia — Help Center &amp; Feature Guides</h1>',
+    '<p>Step-by-step guides and 2-minute video walkthroughs covering Paper Trading, the AI Stock Screener, Stock Analysis, Learn Charts, Study Workbooks, Delivery (CNC) versus 5x Intraday (MIS), order types, NSE timings, virtual capital resets, and simulated charges.</p>',
     `<section><h2>Tradedia Help Center Guides</h2><ul>${articles}</ul></section>`,
     '<section><h2>Popular Reading &amp; Free Tools</h2><ul><li><a href="/blog/paper-trading-vs-real-trading">Paper Trading vs Real Trading</a></li><li><a href="/tools/stock-profit-calculator">Free INR Stock Profit Calculator</a></li><li><a href="/stock-screener">Stock Screener Hub</a></li></ul></section>',
     '</main>',

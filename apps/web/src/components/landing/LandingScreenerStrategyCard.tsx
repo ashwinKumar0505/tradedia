@@ -14,6 +14,7 @@ export interface StrategyCardProps {
   description: string;
   features: StrategyCardFeature[];
   footerNote: string;
+  footerAction?: React.ReactNode;
   ctaText: string;
   ctaHref: string;
 }
@@ -25,6 +26,7 @@ export const LandingScreenerStrategyCard: React.FC<StrategyCardProps> = ({
   description,
   features,
   footerNote,
+  footerAction,
   ctaText,
   ctaHref,
 }) => {
@@ -59,15 +61,18 @@ export const LandingScreenerStrategyCard: React.FC<StrategyCardProps> = ({
         </ul>
       </div>
 
-      <div className="mt-6 pt-5 border-t border-[#E2EAE6] dark:border-[#20332A] flex items-center justify-between">
+      <div className="mt-6 pt-5 border-t border-[#E2EAE6] dark:border-[#20332A] flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-[#5B7066] dark:text-[#7F9C8E]">{footerNote}</span>
-        <AppLink
-          href={ctaHref}
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-[#00B386] dark:text-[#00D09C] hover:underline"
-        >
-          <span>{ctaText}</span>
-          <ArrowRight className="w-4 h-4" />
-        </AppLink>
+        <div className="flex items-center gap-3">
+          {footerAction}
+          <AppLink
+            href={ctaHref}
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-[#00B386] dark:text-[#00D09C] hover:underline"
+          >
+            <span>{ctaText}</span>
+            <ArrowRight className="w-4 h-4" />
+          </AppLink>
+        </div>
       </div>
     </div>
   );

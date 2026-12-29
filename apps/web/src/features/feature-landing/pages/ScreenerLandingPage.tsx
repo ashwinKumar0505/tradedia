@@ -41,6 +41,8 @@ export const ScreenerLandingPage: React.FC = () => {
         paragraphs={SCREENER_LANDING_CONTENT.whatIsParagraphs}
       />
 
+      <ProductVideoSection video={PRODUCT_VIDEOS.stockScreener} surfaceTint={false} />
+
       <section aria-labelledby="screener-modules-heading" className="py-14 sm:py-18 px-4 sm:px-6 lg:px-8">
         <div className="max-w-[1880px] mx-auto space-y-8 text-left">
           <div className="max-w-3xl space-y-2">
@@ -124,8 +126,6 @@ export const ScreenerLandingPage: React.FC = () => {
           </div>
         </div>
       </section>
-
-      <ProductVideoSection video={PRODUCT_VIDEOS.stockScreener} />
 
       <FeatureStepsSection
         title={SCREENER_LANDING_CONTENT.stepsTitle}

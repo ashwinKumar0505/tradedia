@@ -53,7 +53,7 @@ const ALLOWED_QUERY_PARAMS = new Set<string>([
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'Tradedia – One Place to Learn Trading',
   '/blog': 'Tradedia Blog – Stock Market Guides & Trading Education',
-  '/help': 'Tradedia Help Center – Paper Trading Guides',
+  '/help': 'Tradedia Help Center – How to Use Tradedia',
   '/tools/stock-profit-calculator': 'Stock Profit & Loss Calculator India | Tradedia',
   '/paper-trading-india': 'Paper Trading in India | Tradedia',
   '/stock-screener': 'AI Powered Stock Screener | Tradedia',

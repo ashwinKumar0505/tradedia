@@ -64,6 +64,11 @@ export const ScreenerPillarLandingPage: React.FC<ScreenerPillarLandingPageProps>
           eyebrowIcon={<Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
         />
         <FeatureWhatIsSection title={content.whatIsTitle} paragraphs={content.whatIsParagraphs} />
+        <ProductVideoSection
+          video={kind === 'analysis' ? PRODUCT_VIDEOS.stockAnalysis : PRODUCT_VIDEOS.stockScreener}
+          headingId={`${kind}-video-heading`}
+          surfaceTint={false}
+        />
         <FeatureCardsSection
           id={`${kind}-features`}
           title={content.featuresTitle}
@@ -76,10 +81,6 @@ export const ScreenerPillarLandingPage: React.FC<ScreenerPillarLandingPageProps>
           steps={content.steps}
         />
         <ScreenerPillarWalkthrough kind={kind} />
-        <ProductVideoSection
-          video={PRODUCT_VIDEOS.stockScreener}
-          headingId={`${kind}-video-heading`}
-        />
         <div className="max-w-[1880px] mx-auto px-4 sm:px-6 lg:px-8 pb-4">
           <EducationalDisclaimer variant={disclaimerVariant} />
         </div>
