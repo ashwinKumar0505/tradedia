@@ -59,16 +59,16 @@ export const QuickStartCard: React.FC = () => {
   return (
     <section
       aria-label="Quick start checklist"
-      className="rounded-2xl border border-[#CFE3D9] dark:border-[#1E352B] bg-gradient-to-br from-white via-[#F6FBF8] to-[#EEF8F3] dark:from-[#101C16] dark:via-[#111E18] dark:to-[#0D1712] p-5 sm:p-6 shadow-xs space-y-4"
+      className="rounded-2xl border border-[#CFE3D9] dark:border-[#1E352B] bg-gradient-to-br from-white via-[#F6FBF8] to-[#EEF8F3] dark:from-[#101C16] dark:via-[#111E18] dark:to-[#0D1712] p-4 sm:p-6 shadow-xs space-y-3.5 sm:space-y-4"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
+      <div className="space-y-2">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00B386]/12 dark:bg-[#00D09C]/15 border border-[#00B386]/25 dark:border-[#00D09C]/30 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#008F6B] dark:text-[#00D09C]">
               <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
               <span>Quick Start · 60 Seconds</span>
             </span>
-            <span className="text-[11px] font-bold text-[#5B7066] dark:text-[#8EA69A] tabular-nums">
+            <span className="hidden md:inline text-[11px] font-bold text-[#5B7066] dark:text-[#8EA69A] tabular-nums">
               {completedCount} of 2 starter steps done
             </span>
             {!marketStatus.isOpen && (
@@ -78,27 +78,31 @@ export const QuickStartCard: React.FC = () => {
               </span>
             )}
           </div>
-          <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[#15241D] dark:text-white">
-            Make your first move with ₹1,00,000 virtual capital
-          </h2>
+
+          <button
+            type="button"
+            onClick={handleDismiss}
+            aria-label="Dismiss quick start checklist"
+            className="shrink-0 -mr-1 -mt-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#CFE3D9] bg-white/80 text-[#5B7066] hover:border-[#00B386]/50 hover:bg-white hover:text-[#15241D] dark:border-[#243D32] dark:bg-[#14231C]/90 dark:text-[#9AB0A5] dark:hover:border-[#00D09C]/40 dark:hover:bg-[#1B2F26] dark:hover:text-white transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={handleDismiss}
-          aria-label="Dismiss quick start checklist"
-          className="p-1.5 rounded-lg text-[#6B8578] hover:text-[#15241D] hover:bg-black/5 dark:text-[#8EA69A] dark:hover:text-white dark:hover:bg-white/5 transition-colors cursor-pointer"
-        >
-          <X className="w-4 h-4" aria-hidden="true" />
-        </button>
+        <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[#15241D] dark:text-white leading-snug">
+          Make your first move with ₹1,00,000 virtual capital
+        </h2>
       </div>
 
       <div className={`grid grid-cols-1 gap-3 ${trialEligible ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
         {/* Step 1: First Paper Trade */}
-        <div className="rounded-xl border border-[#DCEAE3] dark:border-[#1E332A] bg-white/90 dark:bg-[#14231C] p-4 flex flex-col justify-between gap-3">
+        <div className="rounded-xl border border-[#DCEAE3] dark:border-[#1E332A] bg-white/90 dark:bg-[#14231C] p-3.5 sm:p-4 flex flex-col justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-extrabold text-[#15241D] dark:text-white">
-              <span className="w-5 h-5 rounded-full bg-[#00B386]/15 text-[#008F6B] dark:text-[#00D09C] inline-flex items-center justify-center text-[11px]">
+              <span className="inline-flex md:hidden w-5 h-5 rounded-full bg-[#00B386]/15 text-[#008F6B] dark:text-[#00D09C] items-center justify-center shrink-0">
+                <TrendingUp className="w-3 h-3" aria-hidden="true" />
+              </span>
+              <span className="hidden md:inline-flex w-5 h-5 rounded-full bg-[#00B386]/15 text-[#008F6B] dark:text-[#00D09C] items-center justify-center text-[11px] shrink-0">
                 1
               </span>
               <span>{marketStatus.isOpen ? 'Place your 1st Paper Trade' : 'Schedule your 1st AMO Trade'}</span>
@@ -123,7 +127,7 @@ export const QuickStartCard: React.FC = () => {
         </div>
 
         {/* Step 2: Run 1 AI Stock Analysis */}
-        <div className="rounded-xl border border-[#DCEAE3] dark:border-[#1E332A] bg-white/90 dark:bg-[#14231C] p-4 flex flex-col justify-between gap-3">
+        <div className="hidden md:flex rounded-xl border border-[#DCEAE3] dark:border-[#1E332A] bg-white/90 dark:bg-[#14231C] p-4 flex-col justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-extrabold text-[#15241D] dark:text-white">
               {hasAnalysed ? (
@@ -158,7 +162,7 @@ export const QuickStartCard: React.FC = () => {
 
         {/* Step 3: Optional ₹9 Trial Highlight */}
         {trialEligible && (
-          <div className="rounded-xl border border-amber-500/35 dark:border-amber-400/30 bg-gradient-to-br from-amber-50/90 to-white dark:from-[#1B1A10] dark:to-[#121A14] p-4 flex flex-col justify-between gap-3">
+          <div className="hidden md:flex rounded-xl border border-amber-500/35 dark:border-amber-400/30 bg-gradient-to-br from-amber-50/90 to-white dark:from-[#1B1A10] dark:to-[#121A14] p-4 flex-col justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-800 dark:text-amber-300">
                 <Crown className="w-4 h-4 shrink-0" aria-hidden="true" />

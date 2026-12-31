@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check } from 'lucide-react';
+import { Check, Info } from 'lucide-react';
 import { formatINR } from '../../utils/pricing';
 
 interface CheckoutTrialDetailsProps {
@@ -69,5 +69,15 @@ export const CheckoutTrialDetails: React.FC<CheckoutTrialDetailsProps> = ({
         </li>
       ))}
     </ul>
+
+    <div className="rounded-xl bg-[#0A1410] border border-[#1E352B] px-2.5 py-2 flex items-start gap-2 text-[11px] leading-snug text-[#9DB6AA]">
+      <Info className="h-3.5 w-3.5 text-[#00D09C] shrink-0 mt-0.5" aria-hidden="true" />
+      <p>
+        UPI shows{' '}
+        <span className="font-semibold text-white">{formatINR(monthlyPriceINR)}/mo</span> AutoPay —
+        only <span className="font-semibold text-[#00D09C]">{formatINR(amountINR)}</span> charged
+        today. Cancel anytime if you don&apos;t like it.
+      </p>
+    </div>
   </>
 );

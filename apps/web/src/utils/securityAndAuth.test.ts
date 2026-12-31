@@ -12,6 +12,7 @@ import {
 import {
   createRateLimiter,
   createRequireAuth,
+  securityHeadersAndCors,
   type AuthenticatedRequest,
 } from '../server/middleware/security';
 import { DurableStore } from '../server/storage/durableStore';
@@ -213,5 +214,33 @@ test('getSessionSecret fails closed in production and never falls back to RAZORP
       RAZORPAY_KEY_SECRET: 'live_razorpay_secret_24chars',
     }),
     'dedicated_prod_session_secret_32chars'
+  );
+});
+
+test('securityHeadersAndCors allows Razorpay origins in payment Permissions-Policy while keeping other sensors blocked', () => {
+  const headers: Record<string, string> = {};
+  let nextCalled = false;
+  const req = {
+    headers: {},
+    method: 'GET',
+    path: '/',
+    protocol: 'https',
+    get: () => 'www.tradedia.in',
+  } as unknown as AuthenticatedRequest;
+  const res = {
+    setHeader(name: string, value: string) {
+      headers[name] = value;
+      return this;
+    },
+  } as unknown as Response;
+
+  securityHeadersAndCors(req, res, () => {
+    nextCalled = true;
+  });
+
+  assert.equal(nextCalled, true);
+  assert.equal(
+    headers['Permissions-Policy'],
+    'camera=(), microphone=(), geolocation=(), payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com")'
   );
 });

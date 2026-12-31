@@ -32,7 +32,10 @@ export function securityHeadersAndCors(req: Request, res: Response, next: NextFu
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(self)');
+  res.setHeader(
+    'Permissions-Policy',
+    'camera=(), microphone=(), geolocation=(), payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com")'
+  );
   res.setHeader('X-DNS-Prefetch-Control', 'off');
 
   const origin = req.headers.origin;
