@@ -1,8 +1,8 @@
 ---
 title: "Chart Patterns Cheat Sheet: Reversal, Continuation & Breakout Guide"
 slug: "chart-patterns-cheat-sheet-guide"
-description: "A complete December 2026 trading chart patterns cheat sheet covering reversal, continuation, and bilateral breakout setups — with entry triggers, stop-loss invalidation, measured targets, volume rules, and a free printable PDF."
-excerpt: "Quick-reference chart patterns cheat sheet (Dec 2026): master Double Tops, Double Bottoms, Head & Shoulders, Flags, Pennants, Rectangles, Triangles, and breakout confirmation."
+description: "A complete January 2027 trading chart patterns cheat sheet covering reversal, continuation, and bilateral breakout setups — with entry triggers, stop-loss invalidation, measured targets, volume rules, and a free printable PDF."
+excerpt: "Quick-reference chart patterns cheat sheet (Jan 2027): master Double Tops, Double Bottoms, Head & Shoulders, Flags, Pennants, Rectangles, Triangles, and breakout confirmation."
 category: "Chart Patterns"
 tags:
   - "chart patterns cheat sheet"
@@ -13,14 +13,14 @@ tags:
   - "breakout patterns"
 author: "Tradedia Editorial Team"
 publishedAt: "2026-12-12"
-updatedAt: "2026-12-12"
+updatedAt: "2027-01-02"
 coverImage: "/images/blog/chart-patterns-cheat-sheet-guide.webp"
 coverImageAlt: "Tradedia Chart Patterns Cheat Sheet cover showcasing Double Bottom, Head and Shoulders, Bullish Flag, and Ascending Triangle candlestick formations"
 coverImageWidth: 1200
 coverImageHeight: 630
 ogImage: "/images/blog/chart-patterns-cheat-sheet-guide-og.jpg"
-seoTitle: "Chart Patterns Cheat Sheet & Complete Guide 2026 | Tradedia"
-seoDescription: "Master bullish, bearish, reversal, continuation, and breakout chart patterns with this Dec 2026 cheat sheet covering entries, stop-loss, targets, and PDF."
+seoTitle: "Chart Patterns Cheat Sheet & Complete Guide 2027 | Tradedia"
+seoDescription: "Master bullish, bearish, reversal, continuation, and breakout chart patterns with this Jan 2027 cheat sheet covering entries, stop-loss, targets, and PDF."
 primaryKeyword: "chart patterns cheat sheet"
 secondaryKeywords:
   - "trading chart patterns"
@@ -79,7 +79,7 @@ A **chart patterns cheat sheet** organizes recurring price formations on stock c
 
 Whether you study daily NSE swing charts or 15-minute intraday candles, recognizing structure turns messy price bars into clear, testable rules. If you want a printable copy beside your screen, download our free 10-page [Trading Chart Patterns PDF](/chart-patterns-pdf) (no sign-up needed) or practise interactively inside [Tradedia Learn Chart Patterns](/learn).
 
-## Master Chart Patterns Cheat Sheet Table (Dec 2026)
+## Master Chart Patterns Cheat Sheet Table (Jan 2027)
 
 | Pattern Name | Family | Directional Bias | Confirmation Trigger | Common Invalidation (Stop-Loss) | Measured Move Target |
 | --- | --- | --- | --- | --- | --- |

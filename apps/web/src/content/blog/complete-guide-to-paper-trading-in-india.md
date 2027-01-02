@@ -1,8 +1,8 @@
 ---
 title: "Learn Paper Trading in India: Complete Beginner to Strategy Guide"
 slug: "complete-guide-to-paper-trading-in-india"
-description: "A structured December 2026 curriculum to learn paper trading in India — covering how virtual NSE trading works, CNC vs MIS orders, testable equity strategies, key performance metrics, and risk-free practice on Tradedia."
-excerpt: "Learn paper trading in India from scratch (Dec 2026): follow a 4-stage curriculum covering NSE orders, statutory charges, beginner strategies, performance metrics, and Tradedia."
+description: "A structured January 2027 curriculum to learn paper trading in India — covering how virtual NSE trading works, CNC vs MIS orders, testable equity strategies, key performance metrics, and risk-free practice on Tradedia."
+excerpt: "Learn paper trading in India from scratch (Jan 2027): follow a 4-stage curriculum covering NSE orders, statutory charges, beginner strategies, performance metrics, and Tradedia."
 category: "Paper Trading"
 tags:
   - "learn paper trading"
@@ -12,14 +12,14 @@ tags:
   - "virtual stock trading"
 author: "Tradedia Editorial Team"
 publishedAt: "2026-12-11"
-updatedAt: "2026-12-11"
+updatedAt: "2027-01-02"
 coverImage: "/images/blog/complete-guide-to-paper-trading-in-india.webp"
 coverImageAlt: "Tradedia Learn Paper Trading in India roadmap cover showing four progressive stages from Order Basics and Chart Patterns to Virtual Execution and Trade Review"
 coverImageWidth: 1200
 coverImageHeight: 630
 ogImage: "/images/blog/complete-guide-to-paper-trading-in-india-og.jpg"
-seoTitle: "Learn Paper Trading in India: Complete 2026 Guide | Tradedia"
-seoDescription: "Learn paper trading in India step by step (Dec 2026): how virtual NSE trading works, order types, strategy testing, metrics, and risk-free Tradedia practice."
+seoTitle: "Learn Paper Trading in India: Complete 2027 Guide | Tradedia"
+seoDescription: "Learn paper trading in India step by step (Jan 2027): how virtual NSE trading works, order types, strategy testing, metrics, and risk-free Tradedia practice."
 primaryKeyword: "learn paper trading"
 secondaryKeywords:
   - "what is paper trading"
@@ -44,7 +44,7 @@ primaryCta:
   href: "/paper-trading-india"
   ctaType: "paper_trading_primary"
 secondaryCta:
-  label: "Read Platform Comparison (Dec 2026)"
+  label: "Read Platform Comparison (Jan 2027)"
   href: "/blog/best-paper-trading-platforms-in-india"
   ctaType: "platform_comparison_secondary"
 inlineCta:
@@ -76,7 +76,7 @@ references:
 
 To **learn paper trading in India** effectively, treat virtual capital like a structured flight simulator rather than a video game: master NSE order mechanics and statutory charges first, learn to read price structure, test one clear rule-based strategy at a time, and audit your decisions across dozens of logged trades.
 
-Most beginners open a free simulator, click Buy on five random stocks with 100% of their virtual cash, and walk away learning nothing. This December 2026 guide lays out a complete beginner-to-strategy paper trading curriculum tailored specifically to **Indian NSE cash equities** — and shows how every stage connects inside **Tradedia**.
+Most beginners open a free simulator, click Buy on five random stocks with 100% of their virtual cash, and walk away learning nothing. This January 2027 guide lays out a complete beginner-to-strategy paper trading curriculum tailored specifically to **Indian NSE cash equities** — and shows how every stage connects inside **Tradedia**.
 
 ## How Paper Trading Works Under the Hood in India
 
@@ -175,7 +175,7 @@ Stop measuring your virtual account solely by total rupee profit. Track these fi
 
 ## Bridging Paper Trading Safely Toward Real Markets
 
-When comparing simulators for your practice journey, see our [December 2026 Best Paper Trading Platforms in India comparison](/blog/best-paper-trading-platforms-in-india), and study the psychological and execution differences inside [Paper Trading vs Real Trading](/blog/paper-trading-vs-real-trading).
+When comparing simulators for your practice journey, see our [January 2027 Best Paper Trading Platforms in India comparison](/blog/best-paper-trading-platforms-in-india), and study the psychological and execution differences inside [Paper Trading vs Real Trading](/blog/paper-trading-vs-real-trading).
 
 Before ever considering real market participation:
 - Complete multiple weeks of documented virtual execution across both rising and choppy NSE phases.
