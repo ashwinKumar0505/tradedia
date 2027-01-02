@@ -13,6 +13,7 @@ import {
 import { pruneUserActivityCache } from './activity/userActivityTracker';
 import { pruneFirebaseIdentityCache } from './admin/firebaseIdentityClient';
 import { pruneOtpRateLimits } from './auth/otpService';
+import { reconcileAllExpiredSubscriptions } from './payments/trialLifecycle';
 import { marketDataRegistry } from './providers/providerRegistry';
 import { createAdminRouter, type AdminRouterOptions } from './routes/adminRoutes';
 import { createAuthRouter } from './routes/authRoutes';
@@ -46,6 +47,7 @@ export function pruneServerIdleCaches(
   pruneUserActivityCache(now);
   pruneFirebaseIdentityCache(now);
   store.pruneExpiredState(now);
+  reconcileAllExpiredSubscriptions(store, now);
 }
 
 export function createExpressApp(

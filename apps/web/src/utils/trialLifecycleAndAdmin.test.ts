@@ -19,6 +19,7 @@ import {
   computeAuthoritativePrice,
   isUserEligibleForTrial,
   processRazorpayWebhook,
+  reconcileAllExpiredSubscriptions,
   reconcileTrialExpiryIfNeeded,
   resolveTrialConfig,
   verifyAndActivatePayment,
@@ -496,4 +497,143 @@ test('Expired paid Beginner/Advanced plans and already-expired Free accounts wit
   pureFreeLedger.balance = 180_000;
   assert.equal(reconcileTrialExpiryIfNeeded(pureFree, store, afterAdvExpiry), false);
   assert.equal(Boolean(pureFree.trialPortfolioResetPending), false);
+});
+
+test('Unpaid Razorpay subscription.activated -> pending -> cancelled (paid_count=0) never converts trial or grants free month', async () => {
+  const store = new DurableStore({ inMemoryOnly: true });
+  const t0 = Date.UTC(2026, 11, 25, 16, 0, 0);
+  const trialEndsAt = t0 + 7 * DAY_MS;
+  const unpaidNextMonthEnd = t0 + 37 * DAY_MS;
+  const subId = 'sub_unpaid_trial_001';
+
+  const user = resolveOrCreateCanonicalUser(
+    { preferredUid: 'u_unpaid_trial', email: 'unpaid.trial@example.com', name: 'Unpaid Trial', authProvider: 'google' },
+    store,
+    t0
+  );
+  store.getState().paymentIntents[subId] = {
+    intentId: subId, userId: user.uid, userEmail: user.email,
+    tier: 'advanced', billingCycle: 'monthly', paymentType: 'subscription',
+    expectedAmountPaise: 900, fullPriceINR: 599, creditAppliedINR: 0,
+    currency: 'INR', status: 'created', isTrial: true, trialDays: 7, trialEndsAt, createdAt: t0,
+  };
+
+  // Day 0: Trial starts with ₹50L capital
+  const authPayload = {
+    event: 'subscription.authenticated',
+    created_at: Math.floor(t0 / 1000),
+    payload: {
+      subscription: {
+        entity: { id: subId, paid_count: 0, start_at: Math.floor(trialEndsAt / 1000), notes: { userId: user.uid, tier: 'advanced', isTrial: 'true' } },
+      },
+    },
+  };
+  const rawAuth = Buffer.from(JSON.stringify(authPayload), 'utf8');
+  await processRazorpayWebhook({
+    rawBody: rawAuth, signature: signWebhook(rawAuth), eventIdHeader: 'evt_unpaid_auth',
+    payload: authPayload, store, env: TEST_ENV, now: t0,
+  });
+  assert.equal(user.subscriptionStatus, 'trialing');
+  assert.equal(getOrCreateTradingLedger(user.uid, store, t0).balance, 5_000_000);
+
+  // Day 6 (24h pre-debit): Razorpay fires subscription.activated with paid_count=0 and future current_end
+  const day6 = t0 + 6 * DAY_MS;
+  const activatedPayload = {
+    event: 'subscription.activated',
+    created_at: Math.floor(day6 / 1000),
+    payload: {
+      subscription: {
+        entity: {
+          id: subId,
+          paid_count: 0,
+          current_end: Math.floor(unpaidNextMonthEnd / 1000),
+          notes: { userId: user.uid, tier: 'advanced', isTrial: 'true' },
+        },
+      },
+    },
+  };
+  const rawAct = Buffer.from(JSON.stringify(activatedPayload), 'utf8');
+  await processRazorpayWebhook({
+    rawBody: rawAct, signature: signWebhook(rawAct), eventIdHeader: 'evt_unpaid_act',
+    payload: activatedPayload, store, env: TEST_ENV, now: day6,
+  });
+  assert.equal(user.trialConvertedAt, undefined);
+  assert.equal(user.subscriptionStatus, 'trialing');
+  assert.equal(user.subscriptionExpiresAt, trialEndsAt);
+
+  // Day 7 + 3h: Renewal payment fails -> subscription.pending with paid_count=0 -> immediately downgrades & gates ₹50L
+  const afterTrial = trialEndsAt + 3 * 3600_000;
+  const pendingPayload = {
+    event: 'subscription.pending',
+    created_at: Math.floor(afterTrial / 1000),
+    payload: {
+      subscription: {
+        entity: {
+          id: subId,
+          paid_count: 0,
+          current_end: Math.floor(unpaidNextMonthEnd / 1000),
+          notes: { userId: user.uid, tier: 'advanced', isTrial: 'true' },
+        },
+      },
+      payment: { entity: { id: 'pay_failed_599', subscription_id: subId, amount: 59900 } },
+    },
+  };
+  const rawPend = Buffer.from(JSON.stringify(pendingPayload), 'utf8');
+  await processRazorpayWebhook({
+    rawBody: rawPend, signature: signWebhook(rawPend), eventIdHeader: 'evt_unpaid_pend',
+    payload: pendingPayload, store, env: TEST_ENV, now: afterTrial,
+  });
+  assert.equal(user.subscriptionTier, 'free');
+  assert.equal(user.subscriptionStatus, 'expired');
+  assert.equal(user.trialConvertedAt, undefined);
+  assert.equal(user.trialPortfolioResetPending, true);
+  assert.equal(resolveAuthoritativeUserTier(user, afterTrial).tier, 'free');
+
+  // Day 7 + 9h: Razorpay sends subscription.cancelled with paid_count=0 and unpaid current_end -> must STAY free/expired
+  const cancelTs = afterTrial + 6 * 3600_000;
+  const cancelPayload = {
+    event: 'subscription.cancelled',
+    created_at: Math.floor(cancelTs / 1000),
+    payload: {
+      subscription: {
+        entity: {
+          id: subId,
+          paid_count: 0,
+          current_end: Math.floor(unpaidNextMonthEnd / 1000),
+          ended_at: Math.floor(cancelTs / 1000),
+          notes: { userId: user.uid, tier: 'advanced', isTrial: 'true' },
+        },
+      },
+    },
+  };
+  const rawCancel = Buffer.from(JSON.stringify(cancelPayload), 'utf8');
+  await processRazorpayWebhook({
+    rawBody: rawCancel, signature: signWebhook(rawCancel), eventIdHeader: 'evt_unpaid_cancel',
+    payload: cancelPayload, store, env: TEST_ENV, now: cancelTs,
+  });
+  assert.equal(user.subscriptionTier, 'free');
+  assert.equal(user.subscriptionStatus, 'expired');
+  assert.equal(user.subscriptionExpiresAt, trialEndsAt);
+  assert.equal(user.trialConvertedAt, undefined);
+  assert.equal(user.trialPortfolioResetPending, true);
+
+  // Batch proactive reconciliation downgrades other expired trials automatically
+  const expiredSilent = resolveOrCreateCanonicalUser(
+    { preferredUid: 'u_silent_exp', email: 'silent.exp@example.com', name: 'Silent Exp', authProvider: 'email' },
+    store,
+    t0
+  );
+  expiredSilent.subscriptionTier = 'advanced';
+  expiredSilent.subscriptionStatus = 'cancelled';
+  expiredSilent.trialStartedAt = t0;
+  expiredSilent.trialUsedAt = t0;
+  expiredSilent.trialEndsAt = trialEndsAt;
+  expiredSilent.subscriptionExpiresAt = trialEndsAt;
+  getOrCreateTradingLedger(expiredSilent.uid, store, t0);
+
+  const reconciledCount = reconcileAllExpiredSubscriptions(store, cancelTs);
+  assert.equal(reconciledCount, 1);
+  assert.equal(expiredSilent.subscriptionTier, 'free');
+  assert.equal(expiredSilent.subscriptionStatus, 'expired');
+  assert.equal(expiredSilent.trialPortfolioResetPending, true);
 });

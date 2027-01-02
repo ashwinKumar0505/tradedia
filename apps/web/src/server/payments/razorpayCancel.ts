@@ -1,6 +1,7 @@
 import type { DurableStore } from '../storage/durableStore';
 import { defaultStore } from '../storage/durableStore';
 import { resolveRazorpayCredentials } from './razorpayConfig';
+import { reconcileTrialExpiryIfNeeded } from './trialLifecycle';
 
 export interface CancelSubscriptionResult {
   status: number;
@@ -61,6 +62,7 @@ export async function cancelUserSubscription(params: {
     ? user?.trialEndsAt ?? user?.subscriptionExpiresAt ?? undefined
     : user?.subscriptionExpiresAt ?? undefined;
   let endedAtMs: number | undefined;
+  let paidCount: number | null = null;
   let mode: 'razorpay_api' | 'local' = 'local';
 
   if (subscriptionId.startsWith('sub_')) {
@@ -100,7 +102,13 @@ export async function cancelUserSubscription(params: {
     if (rzpRes.ok) {
       const subData = (await rzpRes.json()) as Record<string, unknown>;
       mode = 'razorpay_api';
-      if (!isTrialCancel && typeof subData.current_end === 'number') currentEndMs = subData.current_end * 1000;
+      if (typeof subData.paid_count === 'number') paidCount = subData.paid_count;
+      const isUnpaidCycle = paidCount === 0;
+      if (!isTrialCancel && !isUnpaidCycle && typeof subData.current_end === 'number') {
+        currentEndMs = subData.current_end * 1000;
+      } else if (isUnpaidCycle) {
+        currentEndMs = user?.trialEndsAt ?? Math.min(user?.subscriptionExpiresAt ?? now, now);
+      }
       if (typeof subData.ended_at === 'number') endedAtMs = subData.ended_at * 1000;
     } else {
       const errText = await rzpRes.text().catch(() => '');
@@ -123,25 +131,30 @@ export async function cancelUserSubscription(params: {
     if (lockedUser) {
       lockedUser.subscriptionStatus = 'cancelled';
       lockedUser.subscriptionAutoPay = false;
+      if (paidCount === 0 && lockedUser.trialStartedAt && lockedUser.trialConvertedAt) {
+        delete lockedUser.trialConvertedAt;
+      }
       if (currentEndMs) lockedUser.subscriptionExpiresAt = currentEndMs;
       lockedUser.subscriptionUpdatedAt = now;
       lockedUser.updatedAt = now;
+      reconcileTrialExpiryIfNeeded(lockedUser, store, now);
       store.appendAudit({
         userId: lockedUser.uid,
         category: 'SUBSCRIPTION',
         action: 'SUBSCRIPTION_CANCELLED_BY_USER',
-        details: { subscriptionId, currentEndMs, mode },
+        details: { subscriptionId, currentEndMs, mode, ...(paidCount !== null ? { paidCount } : {}) },
         timestamp: now,
       });
     }
 
+    const finalStatus = lockedUser?.subscriptionStatus || 'cancelled';
     return {
       status: 200,
       success: true,
       cancelled: true,
       mode,
       subscriptionId,
-      subscriptionStatus: 'cancelled',
+      subscriptionStatus: finalStatus,
       currentEndMs,
       endedAtMs,
     };

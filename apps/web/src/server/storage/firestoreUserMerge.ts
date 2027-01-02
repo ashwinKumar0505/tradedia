@@ -50,6 +50,9 @@ export function mergeNewerRemoteSubscriptionState(
       target[field] = source[field];
     }
   }
+  if (remoteSubUpdated > localSubUpdated && source.trialConvertedAt === undefined) {
+    delete target.trialConvertedAt;
+  }
   return true;
 }
 

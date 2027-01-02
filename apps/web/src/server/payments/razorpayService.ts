@@ -13,6 +13,7 @@ export { processRazorpayWebhook } from './razorpayWebhook';
 export {
   activateUserTrial,
   isUserEligibleForTrial,
+  reconcileAllExpiredSubscriptions,
   reconcileTrialExpiryIfNeeded,
   resolveTrialConfig,
   type TrialConfig,

@@ -272,3 +272,16 @@ export function reconcileTrialExpiryIfNeeded(
   if (changed) store.persist();
   return changed;
 }
+
+export function reconcileAllExpiredSubscriptions(
+  store: DurableStore = defaultStore,
+  now = Date.now()
+): number {
+  let updatedCount = 0;
+  for (const user of Object.values(store.getState().users)) {
+    if (reconcileTrialExpiryIfNeeded(user, store, now)) {
+      updatedCount += 1;
+    }
+  }
+  return updatedCount;
+}

@@ -30,6 +30,7 @@ cachePruneTimer.unref?.();
 
 async function startServer() {
   await defaultStore.init(process.env);
+  pruneServerIdleCaches(defaultStore, Date.now());
 
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
