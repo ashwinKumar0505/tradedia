@@ -69,3 +69,25 @@ def test_add_trading_days_and_candle_completion():
     contract = get_market_calendar_contract(IST.localize(datetime(2026, 11, 9, 10, 30, 0)))
     assert contract.exchange == "NSE"
     assert "2026-11-10" in contract.holidays
+    assert 2027 in contract.supported_years
+    assert "2027-01-26" in contract.holidays
+    assert "2027-10-29" in contract.holidays
+
+
+def test_2027_official_nse_holidays():
+    # Back-to-back April 2027 holidays (Apr 14 Ambedkar Jayanti & Apr 15 Ram Navami) -> Fri Apr 16
+    dt_ambedkar = IST.localize(datetime(2027, 4, 14, 11, 0, 0))
+    status = get_market_status(dt_ambedkar)
+    assert status.is_trading_day is False
+    assert status.is_market_open is False
+    assert status.session_phase == "HOLIDAY_CLOSED"
+    assert status.holiday_name == "Dr. Baba Saheb Ambedkar Jayanti"
+    assert status.next_trading_session_open_ist == "2027-04-16 09:15:00 IST"
+    assert add_trading_days(date(2027, 4, 13), 1) == date(2027, 4, 16)
+
+    # Diwali Laxmi Pujan on Friday 2027-10-29 -> next trading day Monday 2027-11-01
+    dt_diwali = IST.localize(datetime(2027, 10, 29, 11, 0, 0))
+    diwali_status = get_market_status(dt_diwali)
+    assert diwali_status.session_phase == "HOLIDAY_CLOSED"
+    assert diwali_status.holiday_name == "Diwali Laxmi Pujan"
+    assert diwali_status.next_trading_session_open_ist == "2027-11-01 09:15:00 IST"

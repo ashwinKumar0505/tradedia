@@ -8,8 +8,8 @@ from app.config import settings
 from app.models.market import MarketCalendarContract, MarketStatusResponse
 
 IST = pytz.timezone("Asia/Kolkata")
-CALENDAR_VERSION = "NSE-EQ-2025-2026-v2"
-SUPPORTED_CALENDAR_YEARS: List[int] = [2025, 2026]
+CALENDAR_VERSION = "NSE-EQ-2025-2027-v3"
+SUPPORTED_CALENDAR_YEARS: List[int] = [2025, 2026, 2027]
 
 PRE_OPEN_START_TIME = time(9, 0, 0)
 PRE_OPEN_END_TIME = time(9, 8, 0)
@@ -18,7 +18,8 @@ MARKET_CLOSE_TIME = time(15, 30, 0)
 INTRADAY_ENTRY_CUTOFF_TIME = time(14, 45, 0)
 INTRADAY_SQUARE_OFF_TIME = time(15, 15, 0)
 
-# Official NSE Equity Trading Holidays (2025 & 2026)
+# Official NSE Equity Trading Holidays (2025, 2026 & 2027)
+# 2027 sourced from NSE Circular Ref. No: 173/2026 (Download Ref No: NSE/CMTR/78111)
 NSE_HOLIDAYS: Dict[date, str] = {
     # 2025 NSE Holidays
     date(2025, 2, 26): "Mahashivratri",
@@ -52,6 +53,17 @@ NSE_HOLIDAYS: Dict[date, str] = {
     date(2026, 11, 10): "Diwali-Balipratipada",
     date(2026, 11, 24): "Prakash Gurpurb Sri Guru Nanak Dev",
     date(2026, 12, 25): "Christmas",
+    # 2027 NSE Holidays (10 weekday trading holidays; Diwali Muhurat Trading timings notified separately)
+    date(2027, 1, 26): "Republic Day",
+    date(2027, 3, 10): "Id-Ul-Fitr (Ramadan Eid)",
+    date(2027, 3, 22): "Holi",
+    date(2027, 3, 26): "Good Friday",
+    date(2027, 4, 14): "Dr. Baba Saheb Ambedkar Jayanti",
+    date(2027, 4, 15): "Shri Ram Navami",
+    date(2027, 4, 19): "Shri Mahavir Jayanti",
+    date(2027, 5, 17): "Bakri Id",
+    date(2027, 6, 16): "Muharram",
+    date(2027, 10, 29): "Diwali Laxmi Pujan",
 }
 
 
