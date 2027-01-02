@@ -233,6 +233,22 @@ test('centralized NSE market calendar handles weekdays, weekends, holidays, and 
   assert.equal(specialStatus.isOpen, true);
   assert.equal(specialStatus.isSpecialSession, true);
   assert.equal(specialStatus.statusLabel, 'Market Open');
+
+  // Official 2027 NSE Holidays: Back-to-back Wed 2027-04-14 (Ambedkar Jayanti) & Thu 2027-04-15 (Ram Navami) -> Fri 2027-04-16
+  const hol2027Ts = istDateMinuteToTimestamp('2027-04-14', 11 * 60);
+  const hol2027Status = getIndianMarketStatus(hol2027Ts);
+  assert.equal(hol2027Status.isOpen, false);
+  assert.equal(hol2027Status.isHoliday, true);
+  assert.equal(hol2027Status.holidayName, 'Dr. Baba Saheb Ambedkar Jayanti');
+  assert.equal(hol2027Status.nextSessionDateKey, '2027-04-16');
+
+  // Official 2027 NSE Holiday: Diwali Laxmi Pujan on Friday 2027-10-29 -> skips weekend to Monday 2027-11-01
+  const diwali2027Ts = istDateMinuteToTimestamp('2027-10-29', 11 * 60);
+  const diwali2027Status = getIndianMarketStatus(diwali2027Ts);
+  assert.equal(diwali2027Status.isOpen, false);
+  assert.equal(diwali2027Status.isHoliday, true);
+  assert.equal(diwali2027Status.holidayName, 'Diwali Laxmi Pujan');
+  assert.equal(diwali2027Status.nextSessionDateKey, '2027-11-01');
 });
 
 test('quote freshness distinguishes LIVE, DELAYED, LAST_AVAILABLE, and STALE quotes', () => {

@@ -39,8 +39,8 @@ test('pattern catalog generates 21 unique slugs and exposes all 21 chart pattern
 test('dynamic sitemap includes only valid public canonical URLs and accurate lastmod values', () => {
   const entries = getSitemapEntries();
   const locs = entries.map((e) => e.loc);
-  assert.equal(entries.length, 135);
-  assert.equal(new Set(locs).size, 135);
+  assert.equal(entries.length, 136);
+  assert.equal(new Set(locs).size, 136);
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/stock-market-fundamentals`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/study/technical-analysis`));
@@ -72,6 +72,7 @@ test('dynamic sitemap includes only valid public canonical URLs and accurate las
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/help/nse-market-timings-and-amo`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/help/paper-trading-on-mobile`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog`));
+  assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog/indian-stock-market-holidays-2027`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog/best-paper-trading-platforms-in-india`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog/best-free-stock-screeners-in-india`));
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog/chart-patterns-cheat-sheet-guide`));
@@ -79,8 +80,8 @@ test('dynamic sitemap includes only valid public canonical URLs and accurate las
   assert.ok(locs.includes(`${CANONICAL_ORIGIN}/blog/practise-stock-trading-without-real-money`));
   assert.equal(
     locs.filter((loc) => loc.startsWith(`${CANONICAL_ORIGIN}/blog/`)).length,
-    9,
-    'Must include all nine published blog articles in sitemap'
+    10,
+    'Must include all ten published blog articles in sitemap'
   );
 
   for (const loc of locs) {
@@ -122,7 +123,7 @@ test('dynamic sitemap includes only valid public canonical URLs and accurate las
   const xml = renderSitemapXml(entries);
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.ok(xml.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
-  assert.equal((xml.match(/<url>/g) || []).length, 135);
+  assert.equal((xml.match(/<url>/g) || []).length, 136);
   assert.ok(!xml.includes('TradeDia'));
 });
 

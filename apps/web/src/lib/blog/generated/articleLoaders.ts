@@ -2,6 +2,7 @@
 import type { BlogPostFull } from '../types';
 
 const ARTICLE_LOADERS: Record<string, () => Promise<BlogPostFull>> = {
+  "indian-stock-market-holidays-2027": () => import('./articles/indian-stock-market-holidays-2027').then((m) => m.default),
   "best-paper-trading-platforms-in-india": () => import('./articles/best-paper-trading-platforms-in-india').then((m) => m.default),
   "best-free-stock-screeners-in-india": () => import('./articles/best-free-stock-screeners-in-india').then((m) => m.default),
   "chart-patterns-cheat-sheet-guide": () => import('./articles/chart-patterns-cheat-sheet-guide').then((m) => m.default),

@@ -55,6 +55,7 @@ import { createProductionPageMiddleware } from '../server/seo/seoRoutes';
 import { DurableStore } from '../server/storage/durableStore';
 
 const EXPECTED_SLUGS = [
+  'indian-stock-market-holidays-2027',
   'best-paper-trading-platforms-in-india',
   'best-free-stock-screeners-in-india',
   'chart-patterns-cheat-sheet-guide',
@@ -183,7 +184,7 @@ Intro paragraph with [safe link](/paper-trading-india) and [bad](javascript:aler
   assert.throws(() => compileBlogMarkdownFile(sample.replace('Tradedia', 'TradeDia'), 'bad-brand.md'));
 });
 
-test('all nine published blog articles have valid metadata, unique SEO tags, verified assets, and complete content', () => {
+test('all ten published blog articles have valid metadata, unique SEO tags, verified assets, and complete content', () => {
   const posts = getPublishedBlogPosts();
   assert.equal(posts.length, EXPECTED_SLUGS.length);
   assert.deepEqual(
@@ -262,7 +263,7 @@ test('all nine published blog articles have valid metadata, unique SEO tags, ver
   );
 });
 
-test('Express serves full SEO HTML for /blog and all nine articles, omits meta keywords, and returns 404 for invalid slugs', async () => {
+test('Express serves full SEO HTML for /blog and all ten articles, omits meta keywords, and returns 404 for invalid slugs', async () => {
   const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8');
   const app = createExpressApp(new DurableStore({ inMemoryOnly: true }));
   app.use(

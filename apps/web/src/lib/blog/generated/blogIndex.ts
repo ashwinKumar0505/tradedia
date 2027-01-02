@@ -3,6 +3,49 @@ import type { BlogCategory, BlogPostSummary } from '../types';
 
 export const BLOG_POSTS: readonly BlogPostSummary[] = [
   {
+    "title": "Indian Stock Market Holidays 2027: Complete NSE & BSE List",
+    "slug": "indian-stock-market-holidays-2027",
+    "description": "Complete 2027 NSE and BSE stock market holiday calendar — including all 10 weekday equity trading closures, 9 weekend festival holidays, Diwali Muhurat Trading date, market timings, and AMO rules.",
+    "excerpt": "Check the official 2027 NSE & BSE stock market holidays list: 10 weekday closures, 9 weekend festivals, Diwali Muhurat Trading on 29 Oct, and AMO rules.",
+    "category": "Stock Market Basics",
+    "tags": [
+      "indian stock market holidays 2027",
+      "nse holidays 2027",
+      "bse holidays 2027",
+      "share market holidays 2027",
+      "muhurat trading 2027"
+    ],
+    "author": "Tradedia Editorial Team",
+    "publishedAt": "2027-01-02",
+    "updatedAt": "2027-01-02",
+    "coverImage": "/images/blog/indian-stock-market-holidays-2027.webp",
+    "coverImageAlt": "Tradedia Indian Stock Market Holidays 2027 cover showing NSE and BSE calendar summary with 10 weekday closures and Diwali Muhurat Trading on 29 October 2027",
+    "coverImageWidth": 1200,
+    "coverImageHeight": 630,
+    "ogImage": "/images/blog/indian-stock-market-holidays-2027-og.jpg",
+    "seoTitle": "Indian Stock Market Holidays 2027 (NSE & BSE List) | Tradedia",
+    "seoDescription": "Complete NSE & BSE stock market holidays list for 2027: 10 weekday closures, 9 weekend holidays, Diwali Muhurat Trading date, market timings, and AMO rules.",
+    "primaryKeyword": "indian stock market holidays 2027",
+    "secondaryKeywords": [
+      "nse holidays 2027",
+      "bse holidays 2027",
+      "stock market holiday list 2027 india",
+      "share market holiday 2027",
+      "diwali muhurat trading 2027",
+      "nse equity trading holidays 2027"
+    ],
+    "featured": false,
+    "published": true,
+    "relatedArticles": [
+      "complete-guide-to-paper-trading-in-india",
+      "best-paper-trading-platforms-in-india",
+      "best-free-stock-screeners-in-india"
+    ],
+    "wordCount": 1954,
+    "readingTime": 9,
+    "readingTimeLabel": "9 min read"
+  },
+  {
     "title": "Best Paper Trading Platforms & Websites in India (Jan 2027)",
     "slug": "best-paper-trading-platforms-in-india",
     "description": "An updated January 2027 comparison of the best paper trading platforms and websites in India — evaluating free virtual capital, NSE equity vs F&O support, Indian brokerage and tax modeling, and integrated learning tools.",
